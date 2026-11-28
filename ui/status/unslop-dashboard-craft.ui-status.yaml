@@ -1,0 +1,20 @@
+schema: uis.status/v2
+ui_system: {version: 4.0.0}
+declaration: "UI_SYSTEM: APPLIES"
+cycle_state: BUILD
+spec_id: unslop-dashboard-craft
+profile: LITE
+head: pendiente
+head_note: "Se completa al empujar la rama; las evidencias del Auditor viven fuera del repo (evidencia/<head8>/)."
+retana_ui:
+  sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+  registry_source: git-sha
+red:
+  manifest: ui-tests/expected-red.yaml
+  commits: [634f447d05220c50dfe3929fb4081f1d36555a14]
+plan: ui/specs/unslop-dashboard-craft.md
+decision: "Eduardo, 'Va, trabajo end to end y mételo al sistema UI' (2026-11-28, t150u)"
+source_license: "unslop (Damir Sokolovsky, @heydamir), CC BY 4.0; atribución en NOTICE y registry.json docs"
+related: "propuesta 0004-unslop-learnings; las reglas nuevas las lleva VibeBot al hub"
+auditor: pendiente
+auditor_is_builder: false
