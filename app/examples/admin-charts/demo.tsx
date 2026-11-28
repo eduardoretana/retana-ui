@@ -32,9 +32,9 @@ export function AdminChartsDemo() {
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-4 bg-background p-6">
       <h1 className="text-xl font-semibold">Analítica</h1>
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Visitantes" value={1284} previous={1100} sparkline={[20, 24, 22, 30, 28, 36]} tone={1} caption="vs. periodo anterior" />
-        <StatCard label="Páginas" value={2408} previous={2600} sparkline={[40, 32, 36, 30, 28, 26]} tone={2} caption="vs. periodo anterior" />
-        <StatCard label="Clics" value={86} previous={70} tone={3} caption="vs. periodo anterior" />
+        <StatCard label="Visitantes" value={1284} previous={1100} tone={1} caption="vs el periodo anterior" />
+        <StatCard label="Páginas" value={2408} previous={2600} tone={2} caption="vs el periodo anterior" />
+        <StatCard label="Clics" value={86} previous={70} tone={3} caption="vs el periodo anterior" />
       </div>
       <TrendChart
         title="Tráfico"

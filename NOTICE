@@ -8,6 +8,25 @@ code and behavior that this registry does include are below.
 
 ---
 
+unslop (design criteria for dashboards)
+
+The dashboard craft rules applied in metric-card, admin-charts and
+overview-dashboard come from unslop by Damir Sokolovsky (@heydamir),
+licensed CC BY 4.0:
+
+  https://github.com/heydamir/unslop
+  https://creativecommons.org/licenses/by/4.0/
+
+Changes: no code, text, or assets were copied. The criteria were reduced to
+checks of our own and applied to these pieces: no mini chart under a metric
+figure by default (opt-in `showSparkline`), a comparison base next to every
+delta (`comparisonLabel` in es-MX and EN), one lead metric instead of a row of
+identical cards (`featured` / `featureFirst`), and no text under 12 px in
+previews. Those checks live in __tests__/unslop-*.test.tsx and in
+ui/specs/unslop-dashboard-craft.md.
+
+---
+
 Arc UI free tier
 
 Retana UI includes components adapted from the free tier of Arc UI by Elia
