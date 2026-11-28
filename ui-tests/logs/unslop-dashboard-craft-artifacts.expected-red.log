@@ -1,0 +1,1933 @@
+
+ RUN  v5.0.2 /workspace/reel-2026-11-28/retana-ui
+
+ × __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-ES: el demo de metric-card dice '+12 % vs el mes pasado' en es-MX 272ms
+   → expected 'Piezas cocidas+12+1212800123456789001…' to contain '+12 % vs el mes pasado'
+stderr | __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-ADMIN: el demo de admin-charts no trae mini-gráficos bajo la cifra
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-OVERVIEW: el demo de overview rompe la fila de gemelas con una protagonista
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ × __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-EN: el demo de metric-card trae también el juego EN 126ms
+   → expected 'Piezas cocidas+12+1212800123456789001…' to match /\+12 % vs last month/
+ × __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-ADMIN: el demo de admin-charts no trae mini-gráficos bajo la cifra 53ms
+   → Target cannot be null or undefined.
+ × __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-OVERVIEW: el demo de overview rompe la fila de gemelas con una protagonista 14ms
+   → expected  to have a length of 1 but got +0
+ × __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-USAGE: ni el uso ni el demo piden sparkline sin pedir showSparkline 1ms
+   → app/examples/admin-charts/demo.tsx: expected '"use client"\n\nimport { useState } f…' not to match /sparkline[=:]/
+ × __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-METRIC: metric-card documenta comparisonLabel y los juegos 1ms
+   → expected [ 'label', 'value', 'suffix', …(4) ] to include 'comparisonLabel'
+ × __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-STAT: admin-charts documenta showSparkline (opt-in desaconsejado) y featured 2ms
+   → expected [ 'tone', 'StatCard', …(4) ] to deeply equal ArrayContaining{…}
+ × __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-OVERVIEW: overview-dashboard documenta featureFirst y showSparkline 1ms
+   → expected [ 'stats', 'trend', …(4) ] to deeply equal ArrayContaining{…}
+ × __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-BUILD: public/r refleja las props nuevas (registry:build al día) 3ms
+   → expected '{\n  "$schema": "https://ui.shadcn.co…' to contain 'comparisonLabel'
+ × __tests__/unslop-artifacts.test.tsx > atribución CC BY 4.0 · unslop-dashboard-craft > UDC-NOTICE: NOTICE atribuye a unslop con autor, enlace y nota de cambios 2ms
+   → unslop: expected 'Retana UI is Copyright (c) 2026 Eduar…' to contain 'unslop'
+ × __tests__/unslop-artifacts.test.tsx > atribución CC BY 4.0 · unslop-dashboard-craft > UDC-DOCS: cada pieza tocada lleva la atribución en su docs 1ms
+   → metric-card: unslop: expected 'Adapted from Arc UI (MIT). Answer no …' to contain 'unslop'
+ × __tests__/unslop-artifacts.test.tsx > flujo ui-system · unslop-dashboard-craft > UDC-SPEC: spec LITE y estado con el id 1ms
+   → expected false to be true // Object.is equality
+ × __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: registry/ui/admin-charts.tsx sin texto bajo 12 px 1ms
+   → expected '"use client"\n\nimport * as React fro…' not to match /text-\[(?:[0-9]|1[01])px\]/
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: registry/ui/metric-card.tsx sin texto bajo 12 px 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: registry/ui/overview-dashboard.tsx sin texto bajo 12 px 0ms
+ × __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/admin-charts/preview.tsx sin texto bajo 12 px 0ms
+   → expected 'export default function AdminChartsPr…' not to match /text-\[(?:[0-9]|1[01])px\]/
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/metric-card/preview.tsx sin texto bajo 12 px 0ms
+ × __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/overview-dashboard/preview.tsx sin texto bajo 12 px 0ms
+   → expected 'export default function OverviewDashb…' not to match /text-\[(?:[0-9]|1[01])px\]/
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/admin-charts/demo.tsx sin texto bajo 12 px 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/metric-card/demo.tsx sin texto bajo 12 px 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/overview-dashboard/demo.tsx sin texto bajo 12 px 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: registry/ui/admin-charts.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: registry/ui/metric-card.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: registry/ui/overview-dashboard.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: app/examples/admin-charts/preview.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: app/examples/metric-card/preview.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: app/examples/overview-dashboard/preview.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: app/examples/admin-charts/demo.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: app/examples/metric-card/demo.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CASE: app/examples/overview-dashboard/demo.tsx sin versalitas con tracking en etiquetas de producto 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: registry/ui/admin-charts.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: registry/ui/metric-card.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: registry/ui/overview-dashboard.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: app/examples/admin-charts/preview.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: app/examples/metric-card/preview.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: app/examples/overview-dashboard/preview.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: app/examples/admin-charts/demo.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: app/examples/metric-card/demo.tsx sin degradados, glow ni pulso decorativos 0ms
+ ✓ __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP-CHROME: app/examples/overview-dashboard/demo.tsx sin degradados, glow ni pulso decorativos 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-ES: el demo de metric-card dice '+12 % vs el mes pasado' en es-MX
+AssertionError: expected 'Piezas cocidas+12+1212800123456789001…' to contain '+12 % vs el mes pasado'
+
+Expected: "+12 % vs el mes pasado"
+Received: "Piezas cocidas+12+12128001234567890012345678900123456789Kiln 2 · stoneware · OaxacaCambiar valor320px · long valueNorthPacificClayBodySpecificationWithoutSpacesOrBreaksForStressLayout-3-3120001234567890012345678900123456789NorthPacificClayBodySpecificationWithoutSpacesOrBreaksForStressLayoutEmptyVacío000123456789Sin quemaTenInés Calderón-1-1240012345678900123456789Kiln leadMateo Ruiz+1+1640012345678900123456789GlazeLucía Peña-1-1120001234567890012345678900123456789PackingOmar Vidal+1+1240012345678900123456789GallerySara Neri-1-1640012345678900123456789AccountsTeo Ibáñez+1+1120001234567890012345678900123456789PhotosNoa Beltrán-1-1240012345678900123456789ShippingIva Solís+1+1640012345678900123456789RepairLeo Marín-1-1120001234567890012345678900123456789WholesalePía Ortega+1+1240012345678900123456789Workshops"
+
+ ❯ __tests__/unslop-artifacts.test.tsx:51:57
+     49|   it("UDC-DEMO-ES: el demo de metric-card dice '+12 % vs el mes pasado…
+     50|     const { container } = render(<MetricCardDemo />)
+     51|     expect(container.textContent?.replace(/\s+/g, " ")).toContain("+12…
+       |                                                         ^
+     52|   })
+     53|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-EN: el demo de metric-card trae también el juego EN
+AssertionError: expected 'Piezas cocidas+12+1212800123456789001…' to match /\+12 % vs last month/
+
+- Expected:
+/\+12 % vs last month/
+
++ Received:
+"Piezas cocidas+12+12128001234567890012345678900123456789Kiln 2 · stoneware · OaxacaCambiar valor320px · long valueNorthPacificClayBodySpecificationWithoutSpacesOrBreaksForStressLayout-3-3120001234567890012345678900123456789NorthPacificClayBodySpecificationWithoutSpacesOrBreaksForStressLayoutEmptyVacío000123456789Sin quemaTenInés Calderón-1-1240012345678900123456789Kiln leadMateo Ruiz+1+1640012345678900123456789GlazeLucía Peña-1-1120001234567890012345678900123456789PackingOmar Vidal+1+1240012345678900123456789GallerySara Neri-1-1640012345678900123456789AccountsTeo Ibáñez+1+1120001234567890012345678900123456789PhotosNoa Beltrán-1-1240012345678900123456789ShippingIva Solís+1+1640012345678900123456789RepairLeo Marín-1-1120001234567890012345678900123456789WholesalePía Ortega+1+1240012345678900123456789Workshops"
+
+ ❯ __tests__/unslop-artifacts.test.tsx:56:57
+     54|   it("UDC-DEMO-EN: el demo de metric-card trae también el juego EN", (…
+     55|     const { container } = render(<MetricCardDemo />)
+     56|     expect(container.textContent?.replace(/\s+/g, " ")).toMatch(/\+12 …
+       |                                                         ^
+     57|   })
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-ADMIN: el demo de admin-charts no trae mini-gráficos bajo la cifra
+AssertionError: Target cannot be null or undefined.
+ ❯ __tests__/unslop-artifacts.test.tsx:63:47
+     61|     const firstRow = container.querySelector("[data-slot='stat-card']"…
+     62|     expect(firstRow).not.toBeNull()
+     63|     expect(firstRow?.querySelectorAll("svg")).toHaveLength(0)
+       |                                               ^
+     64|   })
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-OVERVIEW: el demo de overview rompe la fila de gemelas con una protagonista
+AssertionError: expected  to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ __tests__/unslop-artifacts.test.tsx:68:82
+     66|   it("UDC-DEMO-OVERVIEW: el demo de overview rompe la fila de gemelas …
+     67|     const { container } = render(<OverviewDashboardDemo />)
+     68|     expect(container.querySelectorAll("[data-slot='stat-card'][data-fe…
+       |                                                                                  ^
+     69|     expect(container.querySelector("[data-slot='overview-stats']")).no…
+     70|     expect(container.querySelector("[data-slot='overview-stats'] svg")…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > demos y fixtures · unslop-dashboard-craft > UDC-DEMO-USAGE: ni el uso ni el demo piden sparkline sin pedir showSparkline
+AssertionError: app/examples/admin-charts/demo.tsx: expected '"use client"\n\nimport { useState } f…' not to match /sparkline[=:]/
+
+- Expected:
+/sparkline[=:]/
+
++ Received:
+"\"use client\"
+
+import { useState } from \"react\"
+
+import {
+  FunnelChart,
+  Heatmap,
+  RankedBars,
+  ScrollDepthChart,
+  StatCard,
+  TrendChart,
+} from \"@/registry/ui/admin-charts\"
+
+const points = [
+  { label: \"Lun\", visitors: 120, views: 240 },
+  { label: \"Mar\", visitors: 140, views: 260 },
+  { label: \"Mié\", visitors: 110, views: 210 },
+  { label: \"Jue\", visitors: 180, views: 320 },
+  { label: \"Vie\", visitors: 160, views: 280 },
+  { label: \"Sáb\", visitors: 70, views: 120 },
+  { label: \"Dom\", visitors: 60, views: 100 },
+]
+
+const heat = Array.from({ length: 7 }, (_, day) =>
+  Array.from({ length: 24 }, (_, hour) => ((day + 1) * (hour % 5)) % 8),
+)
+
+export function AdminChartsDemo() {
+  const [range, setRange] = useState(\"7d\")
+
+  return (
+    <main className=\"mx-auto flex min-h-dvh max-w-6xl flex-col gap-4 bg-background p-6\">
+      <h1 className=\"text-xl font-semibold\">Analítica</h1>
+      <div className=\"grid gap-3 sm:grid-cols-3\">
+        <StatCard label=\"Visitantes\" value={1284} previous={1100} sparkline={[20, 24, 22, 30, 28, 36]} tone={1} caption=\"vs. periodo anterior\" />
+        <StatCard label=\"Páginas\" value={2408} previous={2600} sparkline={[40, 32, 36, 30, 28, 26]} tone={2} caption=\"vs. periodo anterior\" />
+        <StatCard label=\"Clics\" value={86} previous={70} tone={3} caption=\"vs. periodo anterior\" />
+      </div>
+      <TrendChart
+        title=\"Tráfico\"
+        description=\"Visitantes y páginas vistas.\"
+        visitorsLabel=\"Visitantes\"
+        viewsLabel=\"Páginas vistas\"
+        rangeLabel=\"Periodo\"
+        points={points}
+        range={range}
+        onRangeChange={setRange}
+        ranges={[
+          { key: \"7d\", label: \"7 días\" },
+          { key: \"30d\", label: \"30 días\" },
+        ]}
+      />
+      <div className=\"grid gap-3 lg:grid-cols-2\">
+        <FunnelChart
+          title=\"Embudo\"
+          steps={[
+            { label: \"Sesiones\", value: 420, tone: 1 },
+            { label: \"Vieron precios\", value: 160, tone: 2 },
+            { label: \"Reservaron\", value: 28, tone: 3 },
+          ]}
+        />
+        <RankedBars
+          title=\"Fuentes\"
+          tone={2}
+          emptyLabel=\"Sin datos\"
+          items={[
+            { label: \"Directo\", value: 180 },
+            { label: \"example.test\", value: 90 },
+            { label: \"noticias.example\", value: 40 },
+          ]}
+        />
+      </div>
+      <Heatmap
+        grid={heat}
+        title=\"Día y hora\"
+        description=\"Las celdas más oscuras tuvieron más visitas.\"
+        dayLabels={[\"Lun\", \"Mar\", \"Mié\", \"Jue\", \"Vie\", \"Sáb\", \"Dom\"]}
+      />
+      <ScrollDepthChart
+        title=\"Profundidad de scroll\"
+        description=\"Parte de las visitas que llegó a cada marca.\"
+        valueLabel=\"Alcanzaron\"
+        marks={[
+          { label: \"25%\", value: 0.9 },
+          { label: \"50%\", value: 0.7 },
+          { label: \"75%\", value: 0.4 },
+          { label: \"100%\", value: 0.18 },
+        ]}
+      />
+    </main>
+  )
+}
+"
+
+ ❯ __tests__/unslop-artifacts.test.tsx:75:34
+     73|   it("UDC-DEMO-USAGE: ni el uso ni el demo piden sparkline sin pedir s…
+     74|     for (const rel of ["app/examples/admin-charts/demo.tsx", "app/exam…
+     75|       expect(read(rel), rel).not.toMatch(/sparkline[=:]/)
+       |                                  ^
+     76|     }
+     77|     expect(item("admin-charts").meta?.usage ?? "").not.toMatch(/sparkl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-METRIC: metric-card documenta comparisonLabel y los juegos
+AssertionError: expected [ 'label', 'value', 'suffix', …(4) ] to include 'comparisonLabel'
+ ❯ __tests__/unslop-artifacts.test.tsx:83:37
+     81| describe("registry.json · unslop-dashboard-craft", () => {
+     82|   it("UDC-API-METRIC: metric-card documenta comparisonLabel y los jueg…
+     83|     expect(apiProps("metric-card")).toContain("comparisonLabel")
+       |                                     ^
+     84|     const text = JSON.stringify(item("metric-card"))
+     85|     expect(text).toContain("metricCardComparisonEs")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-STAT: admin-charts documenta showSparkline (opt-in desaconsejado) y featured
+AssertionError: expected [ 'tone', 'StatCard', …(4) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   "showSparkline",
+-   "featured",
++ [
++   "tone",
++   "StatCard",
++   "TrendChart",
++   "FunnelChart / RankedBars",
++   "Heatmap",
++   "ScrollDepthChart",
+  ]
+
+ ❯ __tests__/unslop-artifacts.test.tsx:90:38
+     88|
+     89|   it("UDC-API-STAT: admin-charts documenta showSparkline (opt-in desac…
+     90|     expect(apiProps("admin-charts")).toEqual(expect.arrayContaining(["…
+       |                                      ^
+     91|     const row = (item("admin-charts").meta?.api ?? []).find((entry) =>…
+     92|     expect(row?.description ?? "").toMatch(/desaconsej|discourag/i)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-OVERVIEW: overview-dashboard documenta featureFirst y showSparkline
+AssertionError: expected [ 'stats', 'trend', …(4) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   "featureFirst",
+-   "showSparkline",
++ [
++   "stats",
++   "trend",
++   "upcoming / counts",
++   "trendTitle",
++   "visitorsLabel / viewsLabel",
++   "emptyUpcoming",
+  ]
+
+ ❯ __tests__/unslop-artifacts.test.tsx:96:44
+     94|
+     95|   it("UDC-API-OVERVIEW: overview-dashboard documenta featureFirst y sh…
+     96|     expect(apiProps("overview-dashboard")).toEqual(expect.arrayContain…
+       |                                            ^
+     97|   })
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > registry.json · unslop-dashboard-craft > UDC-API-BUILD: public/r refleja las props nuevas (registry:build al día)
+AssertionError: expected '{\n  "$schema": "https://ui.shadcn.co…' to contain 'comparisonLabel'
+
+- Expected
++ Received
+
+- comparisonLabel
++ {
++   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
++   "name": "metric-card",
++   "title": "Metric card",
++   "author": "Eduardo Retana",
++   "description": "A compact summary for a number that needs a label and context.",
++   "dependencies": [
++     "motion"
++   ],
++   "registryDependencies": [
++     "badge",
++     "card"
++   ],
++   "files": [
++     {
++       "path": "registry/ui/metric-card.tsx",
++       "content": "\"use client\"\n\n/** Adapted from Arc UI (MIT). */\n\nimport * as React from \"react\"\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Variants } from \"motion/react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Card, CardContent, CardHeader } from \"@/components/ui/card\"\nimport { cn } from \"@/lib/utils\"\nimport { motionPresets } from \"@/lib/motion\"\nimport { AnimatedCounter } from \"@/components/ui/animated-counter\"\n\nexport type MetricCardClassNames = {\n  root?: string\n  label?: string\n  change?: string\n  value?: string\n  context?: string\n}\n\nexport type MetricCardProps = {\n  label: string\n  value: number\n  suffix?: string\n  context: string\n  change?: string\n  /** Inverted surface. Stays on foreground so it differs from primary. */\n  featured?: boolean\n  className?: string\n  classNames?: MetricCardClassNames\n}\n\nconst rise: Variants = {\n  hidden: (direction: number) => ({\n    opacity: 0,\n    y: `${0.3 * direction}em`,\n    filter: `blur(${motionPresets.blur.soft}px)`,\n  }),\n  shown: {\n    opacity: 1,\n    y: 0,\n    filter: \"blur(0px)\",\n    transition: { duration: motionPresets.duration.standard, ease: [...motionPresets.ease.enter] },\n  },\n  gone: (direction: number) => ({\n    opacity: 0,\n    y: `${-0.3 * direction}em`,\n    filter: `blur(${motionPresets.blur.subtle}px)`,\n    transition: { duration: motionPresets.duration.fast, ease: [...motionPresets.ease.standard] },\n  }),\n}\n\nconst fade: Variants = {\n  hidden: { opacity: 0, y: 0, filter: \"blur(0px)\" },\n  shown: { opacity: 1, y: 0, filter: \"blur(0px)\", transition: { duration: motionPresets.duration.instant } },\n  gone: { opacity: 0, y: 0, filter: \"blur(0px)\", transition: { duration: motionPresets.duration.instant } },\n}\n\nfunction amountIn(text: string) {\n  return Number(text.replace(/,/g, \"\").match(/-?\\d+(?:\\.\\d+)?/)?.[0] ?? NaN)\n}\n\nfunction Swap({ text, morph = false, block = false }: { text: string; morph?: boolean; block?: boolean }) {\n  const reduceMotion = !!useReducedMotion()\n  const sizer = React.useRef<HTMLSpanElement>(null)\n  const width = useMotionValue<number | \"auto\">(\"auto\")\n  const [shown, setShown] = React.useState({ text, direction: 1 })\n  if (shown.text !== text) setShown({ text, direction: amountIn(text) < amountIn(shown.text) ? -1 : 1 })\n  React.useEffect(() => {\n    const node = sizer.current\n    if (!node || typeof ResizeObserver === \"undefined\") return\n    let measured: string | null = null\n    const observer = new ResizeObserver(([entry]) => {\n      const next = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth\n      if (next && measured !== null && measured !== node.textContent && !reduceMotion) animate(width, next, motionPresets.spring.morph)\n      else width.jump(next || \"auto\")\n      measured = next ? node.textContent : null\n    })\n    observer.observe(node)\n    return () => observer.disconnect()\n  }, [morph, reduceMotion, width])\n  return (\n    <motion.span className={cn(\"relative max-w-full\", block ? \"block\" : \"inline-flex overflow-x-clip align-top whitespace-nowrap\")} style={morph ? { width } : undefined}>\n      {morph ? (\n        <span ref={sizer} className=\"pointer-events-none absolute top-0 left-0 invisible whitespace-nowrap\" aria-hidden=\"true\">\n          {text}\n        </span>\n      ) : null}\n      <AnimatePresence mode=\"popLayout\" initial={false} custom={shown.direction}>\n        <motion.span key={text} className={cn(\"min-w-0 wrap-anywhere\", block ? \"block\" : \"inline-block\")} custom={shown.direction} variants={reduceMotion ? fade : rise} initial=\"hidden\" animate=\"shown\" exit=\"gone\">\n          {text}\n        </motion.span>\n      </AnimatePresence>\n    </motion.span>\n  )\n}\n\nfunction trendOf(change: string) {\n  if (/^[+]/.test(change)) return \"up\"\n  if (/^[-−]/.test(change)) return \"down\"\n  return undefined\n}\n\nexport function MetricCard({ label, value, suffix, context, change, featured = false, className, classNames }: MetricCardProps) {\n  const reduceMotion = !!useReducedMotion()\n  const trend = change ? trendOf(change) : undefined\n  return (\n    <Card\n      data-slot=\"metric-card\"\n      data-featured={featured ? \"\" : undefined}\n      className={cn(\n        \"min-w-0 gap-0 py-6 shadow-sm ring-border max-[380px]:py-4\",\n        featured && \"bg-foreground text-background ring-0\",\n        className,\n        classNames?.root,\n      )}\n    >\n      <CardHeader className=\"flex-row items-start justify-between gap-3\">\n        <span data-slot=\"metric-card-label\" className={cn(\"min-w-0 text-sm text-muted-foreground\", classNames?.label)}>\n          <Swap text={label} block />\n        </span>\n        <AnimatePresence initial={false}>\n          {change ? (\n            <motion.span\n              key=\"change\"\n              className=\"inline-flex shrink-0\"\n              initial={{ opacity: 0, scale: 0.96 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={{ opacity: 0, scale: 0.96, transition: { duration: motionPresets.duration.fast } }}\n              transition={reduceMotion ? { duration: 0 } : motionPresets.spring.snappy}\n            >\n              <Badge\n                variant=\"outline\"\n                data-slot=\"metric-card-change\"\n                data-trend={trend}\n                className={cn(\n                  \"h-auto border-border px-2 py-0.5 font-normal text-muted-foreground tabular-nums\",\n                  trend === \"up\" && \"border-transparent bg-primary/10 text-primary\",\n                  trend === \"down\" && \"border-transparent bg-destructive/10 text-destructive\",\n                  classNames?.change,\n                )}\n              >\n                <Swap text={change} morph />\n              </Badge>\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </CardHeader>\n      <CardContent className=\"flex flex-col gap-4\">\n        <AnimatedCounter value={value} suffix={suffix} animateOnView className={classNames?.value} />\n        <p data-slot=\"metric-card-context\" className={cn(\"text-sm text-muted-foreground\", classNames?.context)}>\n          <Swap text={context} block />\n        </p>\n      </CardContent>\n    </Card>\n  )\n}\n",
++       "type": "registry:component",
++       "target": "@ui/metric-card.tsx"
++     },
++     {
++       "path": "registry/lib/motion.ts",
++       "content": "/**\n * Timing presets for pieces adapted from Arc UI (MIT).\n * Durations and springs only. No colors, fonts, or theme tokens.\n */\nexport const motionPresets = {\n  duration: {\n    instant: 0.12,\n    fast: 0.16,\n    exit: 0.18,\n    standard: 0.24,\n    considered: 0.48,\n  },\n  ease: {\n    enter: [0.16, 1, 0.3, 1] as const,\n    // Exit decelerates, the same curve as CSS ease-out.\n    exit: [0, 0, 0.58, 1] as const,\n    standard: [0.22, 1, 0.36, 1] as const,\n    inOut: [0.65, 0, 0.35, 1] as const,\n  },\n  spring: {\n    responsive: { type: \"spring\" as const, stiffness: 520, damping: 38 },\n    gentle: { type: \"spring\" as const, stiffness: 340, damping: 34 },\n    snappy: { type: \"spring\" as const, visualDuration: 0.26, bounce: 0.12 },\n    smooth: { type: \"spring\" as const, visualDuration: 0.4, bounce: 0 },\n    morph: { type: \"spring\" as const, visualDuration: 0.42, bounce: 0.16 },\n  },\n  stagger: { char: 0.016, word: 0.04, line: 0.08, item: 0.035 },\n  blur: { subtle: 2, soft: 4, text: 8 },\n}\n",
++       "type": "registry:lib",
++       "target": "@lib/motion.ts"
++     },
++     {
++       "path": "registry/ui/animated-counter.tsx",
++       "content": "\"use client\"\n\n/** Adapted from Arc UI (MIT). */\n\nimport * as React from \"react\"\nimport {\n  AnimatePresence,\n  animate,\n  motion,\n  useInView,\n  useMotionValue,\n  useReducedMotion,\n  useTransform,\n  type MotionValue,\n  type Variants,\n} from \"motion/react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { motionPresets } from \"@/lib/motion\"\n\nexport type AnimatedCounterClassNames = {\n  root?: string\n  label?: string\n  value?: string\n}\n\nexport type AnimatedCounterProps = {\n  value: number\n  label?: string\n  prefix?: string\n  suffix?: string\n  decimals?: number\n  /** Roll every digit up from zero the first time the counter scrolls into view. */\n  animateOnView?: boolean\n  /** Formatting locale. Fixed by default so server and client render the same digits. */\n  locale?: string\n  className?: string\n  classNames?: AnimatedCounterClassNames\n}\n\ntype Part = { key: string; digit: number; order: number } | { key: string; text: string }\n\nconst DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n\nconst rise: Variants = {\n  hidden: { opacity: 0, y: \"0.3em\", filter: `blur(${motionPresets.blur.soft}px)` },\n  shown: {\n    opacity: 1,\n    y: 0,\n    filter: \"blur(0px)\",\n    transition: { duration: motionPresets.duration.standard, ease: [...motionPresets.ease.enter] },\n  },\n  gone: {\n    opacity: 0,\n    y: \"-0.3em\",\n    filter: `blur(${motionPresets.blur.subtle}px)`,\n    transition: { duration: motionPresets.duration.fast, ease: [...motionPresets.ease.standard] },\n  },\n}\n\nconst fade: Variants = {\n  hidden: { opacity: 0, y: 0, filter: \"blur(0px)\" },\n  shown: { opacity: 1, y: 0, filter: \"blur(0px)\", transition: { duration: motionPresets.duration.instant } },\n  gone: { opacity: 0, y: 0, filter: \"blur(0px)\", transition: { duration: motionPresets.duration.instant } },\n}\n\nconst reveal = { ...motionPresets.spring.smooth, visualDuration: motionPresets.duration.considered }\n\nconst presence = {\n  initial: { width: 0, opacity: 0 },\n  animate: { width: \"auto\", opacity: 1 },\n  exit: { width: 0, opacity: 0 },\n}\n\nconst wheelMask: React.CSSProperties = {\n  maskImage:\n    \"linear-gradient(to bottom, transparent, black calc(var(--feather) * 1.5), black calc(100% - var(--feather) * 1.5), transparent)\",\n}\n\nfunction partsFor(value: number, decimals: number, locale: string): Part[] {\n  const parts = new Intl.NumberFormat(locale, {\n    minimumFractionDigits: decimals,\n    maximumFractionDigits: decimals,\n    numberingSystem: \"latn\",\n  }).formatToParts(value)\n  let place = parts.reduce((count, part) => count + (part.type === \"integer\" ? part.value.length : 0), 0)\n  let fraction = 0\n  let order = 0\n  return parts.flatMap((part, index): Part[] => {\n    if (part.type === \"integer\") {\n      return [...part.value].map((char) => ({ key: `i${--place}`, digit: Number(char), order: order++ }))\n    }\n    if (part.type === \"fraction\") {\n      return [...part.value].map((char) => ({ key: `f${fraction++}`, digit: Number(char), order: order++ }))\n    }\n    return [\n      {\n        key: part.type === \"group\" ? `g${place}` : part.type === \"decimal\" ? \"d\" : `${part.type}${index}`,\n        text: part.value,\n      },\n    ]\n  })\n}\n\nfunction Glyph({ position, digit }: { position: MotionValue<number>; digit: number }) {\n  const offset = useTransform(position, (current) => ((((digit - current) % 10) + 15) % 10) - 5)\n  const y = useTransform(offset, (current) => `${current}em`)\n  const opacity = useTransform(offset, (current) => Math.max(0, 1 - Math.abs(current)))\n  const visibility = useTransform(offset, (current) => (Math.abs(current) >= 1 ? \"hidden\" : \"visible\"))\n  const filter = useTransform(offset, (current) =>\n    Math.abs(current) < 0.02 || Math.abs(current) >= 1 ? \"none\" : `blur(${(Math.abs(current) * motionPresets.blur.subtle).toFixed(2)}px)`,\n  )\n  return (\n    <motion.span className=\"absolute inset-(--feather) text-center\" style={{ y, opacity, filter, visibility }} aria-hidden=\"true\">\n      {digit}\n    </motion.span>\n  )\n}\n\nfunction Column({\n  digit,\n  direction,\n  armed,\n  delay,\n  reduceMotion,\n}: {\n  digit: number\n  direction: number\n  armed: boolean\n  delay: number\n  reduceMotion: boolean\n}) {\n  const position = useMotionValue(armed ? 0 : digit)\n  const wheel = React.useRef({ digit: armed ? 0 : digit, target: armed ? 0 : digit, revealed: !armed })\n  React.useEffect(() => {\n    const state = wheel.current\n    if (armed || state.digit === digit) {\n      if (!armed) state.revealed = true\n      return\n    }\n    state.target += direction < 0 && state.revealed ? -((state.digit - digit + 10) % 10) : (digit - state.digit + 10) % 10\n    state.digit = digit\n    if (reduceMotion) position.jump(state.target)\n    else animate(position, state.target, state.revealed ? motionPresets.spring.smooth : { ...reveal, delay })\n    state.revealed = true\n  }, [armed, delay, digit, direction, position, reduceMotion])\n  return (\n    <motion.span\n      className=\"relative inline-block overflow-hidden [--feather:0.16em] -my-(--feather) py-(--feather)\"\n      style={wheelMask}\n      {...presence}\n      transition={reduceMotion ? { duration: 0 } : motionPresets.spring.morph}\n    >\n      <span className=\"invisible\" aria-hidden=\"true\">\n        0\n      </span>\n      {DIGITS.map((item) => (\n        <Glyph key={item} position={position} digit={item} />\n      ))}\n    </motion.span>\n  )\n}\n\nexport function AnimatedCounter({\n  value,\n  label,\n  prefix = \"\",\n  suffix = \"\",\n  decimals = 0,\n  animateOnView = false,\n  locale = \"en-US\",\n  className,\n  classNames,\n}: AnimatedCounterProps) {\n  const ref = React.useRef<HTMLSpanElement>(null)\n  const inView = useInView(ref, { once: true, amount: 0.6 })\n  const reduceMotion = !!useReducedMotion()\n  const [previous, setPrevious] = React.useState(value)\n  const [direction, setDirection] = React.useState(1)\n  if (value !== previous) {\n    setPrevious(value)\n    setDirection(value > previous ? 1 : -1)\n  }\n  const parts = partsFor(value, decimals, locale)\n  const text = `${prefix}${parts.map((part) => (\"text\" in part ? part.text : part.digit)).join(\"\")}${suffix}`\n  const armed = animateOnView && !inView\n  return (\n    <span\n      ref={ref}\n      data-slot=\"animated-counter\"\n      className={cn(\n        \"relative inline-flex min-w-0 flex-col text-3xl leading-none font-medium text-foreground tabular-nums\",\n        className,\n        classNames?.root,\n      )}\n    >\n      {label ? (\n        <span data-slot=\"animated-counter-label\" className={cn(\"mb-2 block text-xs leading-normal font-normal text-muted-foreground\", classNames?.label)}>\n          <span className=\"relative block min-w-0\">\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              <motion.span\n                key={label}\n                className=\"block wrap-anywhere\"\n                variants={reduceMotion ? fade : rise}\n                initial=\"hidden\"\n                animate=\"shown\"\n                exit=\"gone\"\n              >\n                {label}\n              </motion.span>\n            </AnimatePresence>\n          </span>\n        </span>\n      ) : null}\n      <span className=\"sr-only\">{text}</span>\n      <span data-slot=\"animated-counter-value\" className={cn(\"inline-flex items-start whitespace-nowrap select-none\", classNames?.value)} aria-hidden=\"true\">\n        {prefix ? <span className=\"inline-block overflow-x-clip\">{prefix}</span> : null}\n        <AnimatePresence initial={false}>\n          {parts.map((part) =>\n            \"digit\" in part ? (\n              <Column\n                key={part.key}\n                digit={part.digit}\n                direction={direction}\n                armed={armed}\n                delay={Math.min(part.order * motionPresets.stagger.item, 0.25)}\n                reduceMotion={reduceMotion}\n              />\n            ) : (\n              <motion.span\n                key={part.key}\n                className=\"inline-block overflow-x-clip\"\n                {...presence}\n                transition={reduceMotion ? { duration: 0 } : motionPresets.spring.morph}\n              >\n                {part.text}\n              </motion.span>\n            ),\n          )}\n        </AnimatePresence>\n        {suffix ? <span className=\"inline-block overflow-x-clip\">{suffix}</span> : null}\n      </span>\n    </span>\n  )\n}\n",
++       "type": "registry:component",
++       "target": "@ui/animated-counter.tsx"
++     }
++   ],
++   "meta": {
++     "titleEs": "Tarjeta de métrica",
++     "descriptionEs": "Un resumen compacto de un número, con etiqueta y contexto.",
++     "preview": "app/examples/metric-card/preview.tsx",
++     "previewHref": "/examples/metric-card",
++     "examples": [
++       {
++         "title": "Tarjeta de métrica",
++         "href": "/examples/metric-card",
++         "description": "Un resumen compacto de un número, con etiqueta y contexto."
++       }
++     ],
++     "usage": "<MetricCard label=\"Orders\" value={128} context=\"This week\" change=\"+12\" />",
++     "api": [
++       {
++         "name": "label",
++         "type": "string",
++         "description": "label"
++       },
++       {
++         "name": "value",
++         "type": "number",
++         "description": "value"
++       },
++       {
++         "name": "suffix",
++         "type": "string",
++         "description": "suffix"
++       },
++       {
++         "name": "context",
++         "type": "string",
++         "description": "context"
++       },
++       {
++         "name": "change",
++         "type": "string",
++         "description": "change"
++       },
++       {
++         "name": "className / classNames",
++         "type": "string",
++         "description": "Root class and slot classes."
++       },
++       {
++         "name": "featured",
++         "type": "boolean",
++         "description": "Inverts the card with the host foreground and background."
++       }
++     ]
++   },
++   "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion.",
++   "categories": [
++     "dashboard"
++   ],
++   "type": "registry:ui"
++ }
+
+ ❯ __tests__/unslop-artifacts.test.tsx:100:47
+     98|
+     99|   it("UDC-API-BUILD: public/r refleja las props nuevas (registry:build…
+    100|     expect(read("public/r/metric-card.json")).toContain("comparisonLab…
+       |                                               ^
+    101|     expect(read("public/r/admin-charts.json")).toContain("showSparklin…
+    102|     expect(read("public/r/overview-dashboard.json")).toContain("featur…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > atribución CC BY 4.0 · unslop-dashboard-craft > UDC-NOTICE: NOTICE atribuye a unslop con autor, enlace y nota de cambios
+AssertionError: unslop: expected 'Retana UI is Copyright (c) 2026 Eduar…' to contain 'unslop'
+
+- Expected
++ Received
+
+- unslop
++ Retana UI is Copyright (c) 2026 Eduardo Retana and is licensed under the MIT
++ License. See LICENSE.
++
++ Paid component libraries are never ported. When a reference has no license
++ that allows reuse, the piece is a clean-room implementation of the behavior:
++ no source, sample data, icons, or assets are copied. Third-party notices for
++ code and behavior that this registry does include are below.
++
++ ---
++
++ Arc UI free tier
++
++ Retana UI includes components adapted from the free tier of Arc UI by Elia
++ Kuratli (MIT):
++
++   https://github.com/kuratlielia/arc-library
++
++ Copyright (c) 2026 Elia Kuratli
++
++ The pieces are adapted onto shadcn semantic classes. This registry does not
++ include the Arc stylesheet, Arc tokens, cssVars, or Pro components and blocks.
++ Pro items were not fetched, ported, or reconstructed. Adapted motion uses the
++ `motion` package. Durations live in registry/lib/motion.ts and carry no colors,
++ fonts, or theme tokens. Motion is skipped when the reader prefers reduced
++ motion.
++
++ Adapted items:
++
++ - theme-switch
++ - password-field
++ - search-field
++ - copy-button
++ - segmented-control
++ - text-reveal
++ - text-morph
++ - text-shimmer
++ - in-view-title
++ - slot-text
++ - expandable-card
++ - action-button
++ - split-button
++ - hold-to-confirm
++ - swipe-actions
++ - user-menu
++ - confirm-morph
++ - number-field
++ - tag-input
++ - time-picker
++ - inline-edit
++ - expanding-search
++ - chip-group
++ - password-strength
++ - signature-pad
++ - date-range-picker
++ - phone-input
++ - shortcut-recorder
++ - mention-input
++ - rich-text-editor
++ - billing-toggle
++ - radio-cards
++ - avatar-group
++ - metric-card
++ - empty-state
++ - tree-view
++ - filter-toolbar
++ - sparkline
++ - gauge
++ - animated-counter
++ - image-compare
++ - carousel
++ - card-stack
++ - activity-heatmap
++ - timeline
++ - toast-stack
++ - usage-meter
++ - stepper
++ - announcement-bar
++ - command-palette
++ - bar-chart
++ - line-chart
++ - donut-chart
++ - streamgraph
++ - brush-chart
++ - ridgeline
++ - treemap
++ - waffle-chart
++ - slope-chart
++ - bottom-sheet
++ - json-viewer
++ - comment-thread
++ - signup-form
++ - plan-comparison
++ - notification-center
++ - changelog-feed
++ - sign-in
++ - page-header
++ - empty-states
++ - login-centered
++ - site-header
++ - site-footer
++ - hero-section
++ - faq-section
++ - contact-section
++ - blog-grid
++ - comparison-table
++ - stats-band
++ - cta-section
++ - newsletter-signup
++
++ Supporting files for those items, not separate catalog entries:
++
++ - registry/lib/motion.ts
++ - registry/hooks/use-copy-feedback.ts
++ - the *-data.ts modules that ship beside the page blocks
++
++ Optional behaviors from the same free tier, added to pieces that already
++ existed:
++
++ - chat-message — reaction chips
++ - code-block — collapse after maxLines
++ - color-picker — saved swatches and the EyeDropper API when the browser has it
++ - multi-select — field label, hint, and a chip overflow count
++ - magnetic-dropzone — upload progress, abort, and retry
++ - logo-marquee — pause and play. Brand color assets are not included
++ - otp-field — focus on mount and the keypad input mode
++
++ The adapted portions are licensed under the MIT License below. The year and
++ copyright holder match the original repository's LICENSE file.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2026 Elia Kuratli
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ Admin panel
++
++ Retana UI includes interaction patterns adapted from the MIT-licensed
++ admin panel by Maniruzzaman Jubayer:
++
++   https://github.com/jubayer910/Admin-panel
++
++ The original work is a Next.js admin with its own CSS modules. This registry
++ reimplements the behavior on shadcn primitives. It does not include the
++ original stylesheet, the Roobert font, Hugeicons, or the author's brand assets.
++
++ Adapted behavior:
++
++ - Reordering a filtered list only permutes the visible rows. Hidden rows
++   keep their slots (`reorderVisible` in registry/lib/reorder.ts).
++ - Keyboard drag announcements, move up/down/top/bottom, and a position number.
++ - A per-row "show on homepage" switch on a project board.
++ - A sticky save bar that warns with `beforeunload` while the form is dirty.
++ - Content tables shaped around position, show_on_homepage, and published.
++
++ The adapted portions are licensed under the MIT License below. The year and
++ copyright holder match the original repository's LICENSE file.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2026 Maniruzzaman Jubayer
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ Sakani Design System
++
++ rail-sidebar behavior is inspired by the Sakani Design System by Samuel Okpere
++ (MIT):
++
++   https://github.com/samzydd/Sakani-design-system
++
++ No code, CSS modules, tokens, Geist, or logo were copied. The piece is built
++ on the host shadcn sidebar and the host's semantic classes.
++
++ ---
++
++ Clean-room pieces
++
++ Affect UI — interfaces
++
++ app-shell, assistant-home, agent-chat, agent-run, settings-billing,
++ onboarding, integrations, crm, analytics, and evals are inspired by public
++ screen previews on Affect UI:
++
++   https://www.affectui.com/screens
++
++ Affect Pro is a paid product and was not purchased, fetched, or ported.
++ These pieces are a clean-room reimplementation of the observed arrangement
++ only. No Affect source, sample data, icons, assets, or internal strings
++ were copied. Colors come from the host shadcn tokens.
++
++ agent-tree is a separate clean-room reimplementation of the observed
++ agent-tree arrangement (who launched whom), inspired by a public Flo / Affect
++ UI preview. No source, sample data, icons, assets, or internal strings were
++ copied. Status color uses the host semantic tokens. The demos use an original
++ lighthouse-bulletin scenario.
++
++ agent-queue, agent-ledger, agent-steering, autonomy-dial, decision-inbox, and
++ delegate-board are a clean-room reading of public behavior descriptions on
++ Affect UI (a queue with worker slots, a reversible change log, notes during a
++ run, a three-stop permission dial, open calls, and handing work to agents):
++
++   https://www.affectui.com/components
++
++ Affect Pro was not purchased, fetched, or ported. No source, sample data,
++ icons, assets, or internal strings were copied. The demos use an original
++ Guanajuato workshop scenario. Colors come from the host shadcn tokens.
++
++ agent-inbox, agent-plan, plan-vs-actual, trace-waterfall, agent-lanes, and
++ approval-card are a clean-room reading of public behavior descriptions on
++ Affect UI (a calm list of background tasks, a plan reviewed before it runs,
++ planned time against what happened, a trace of one run, a lane per agent, and
++ a gate with a countdown that does not send on its own):
++
++   https://www.affectui.com/components
++
++ Affect Pro was not purchased, fetched, or ported. No source, sample data,
++ icons, assets, or internal strings were copied. The demos continue the same
++ Guanajuato workshop scenario. Colors come from the host shadcn tokens.
++ approval-card is not a tool receipt; tool calls stay on tool-approval.
++
++ agent-graph, agent-cursors, fan-out-grid, parallel-attempts, conflict-radar,
++ and decision-tree are a clean-room reading of public behavior descriptions on
++ Affect UI (a call network that is not a launch tree, pointers and suggestions
++ on a shared note, one job split into cells, several tries of the same task,
++ overlaps to settle before filing, and a fork with a marked preference):
++
++   https://www.affectui.com/components
++
++ Affect Pro was not purchased, fetched, or ported. No source, sample data,
++ icons, assets, or internal strings were copied. The demos continue the same
++ Guanajuato workshop scenario. Colors come from the host shadcn tokens.
++ agent-graph is not agent-tree: it shows who is calling whom, not who launched
++ whom.
++
++ context-map, context-window, memory-panel, cited-answer, and prompt-library
++ are a clean-room reading of public behavior descriptions on Affect UI (tiles
++ of what fills one window, including free space and a before/after of
++ compaction; a cell field where a file can be dropped and the chat compacted;
++ memories kept across chats; a finished answer wired to the passage behind
++ each sentence; and saved prompts with blanks):
++
++   https://www.affectui.com/components
++
++ Affect Pro was not purchased, fetched, or ported. No source, sample data,
++ icons, assets, or internal strings were copied. The demos continue the same
++ Guanajuato workshop scenario. Colors come from the host shadcn tokens.
++ context-map is not the usage ring. context-window is not that ring either:
++ the cells are decorative and the list is what can be changed. memory-panel
++ is what lasts across chats. cited-answer is not inline-citation and not
++ source-list. prompt-library is not a row of suggestion chips.
++
++ review-center, permission-request, inline-diff, email-draft, and
++ message-actions are a clean-room reading of public behavior descriptions on
++ Affect UI (a queue of what an agent wants signed, highest risk first; one
++ asked right with a concrete preview; a word-level prose edit; a letter that
++ waits for a person; and the bar under a finished answer):
++
++   https://www.affectui.com/components
++
++ Affect Pro was not purchased, fetched, or ported. No source, sample data,
++ icons, assets, or internal strings were copied. The demos continue the same
++ Guanajuato workshop scenario. Colors come from the host shadcn tokens.
++ review-center is not agent-inbox and not approval-card. permission-request
++ is not tool-approval: it asks for one right before the action. inline-diff
++ is prose, not a code gutter. The host owns the clock, the grant, and undo.
++
++ adaptive-table is a clean-room reimplementation from a behavior description
++ only. No names, icons, or rows from that reference were copied. Columns drop,
++ fold, and stretch to the container width.
++
++ data-table-grouping is a clean-room reimplementation of grouped-table
++ behavior (group headers, collapse, nested subtotals, master-detail, grand
++ total). Shadcn Studio Pro was not purchased, fetched, or ported. No source,
++ class names, sample rows, icons, or assets were copied. The obrador, tide
++ archive, and pier log in the demo are fictional. Colors come from the host
++ shadcn tokens. The table is built on this repo's TanStack Table v8-compatible
++ API (useLegacyTable in @tanstack/react-table v9).
++
++ expandable-table is a clean-room reading of an expandable datatable: a row
++ opens into a checklist, a nested total, or subtasks on an L rail. Shadcn
++ Studio Pro was not purchased, fetched, or ported. No source, sample rows,
++ icons, or assets were copied. The orders belong to the same fictional
++ Guanajuato workshop. Colors come from the host shadcn tokens. The piece uses
++ useLegacyTable and getExpandedRowModel. The host owns which rows are open.
++
++ time-off-core, time-off-stats, time-off-request, and the time-off block
++ count business days and show a balance, a request, and an agenda of
++ requests. The holiday list for Mexico follows the Ley Federal del Trabajo,
++ article 74, and the host can replace it. The event popover can edit,
++ duplicate, or delete; duplicate and delete toast. The calendar at
++ https://github.com/kargulstudio/calender-app-design is MIT and was used as a
++ behavior reference only. No source, sample data, or assets were copied.
++ approval-card stays the countdown gate.
++
++ planning-grid is a clean-room planning sheet: groups, actual and forecast
++ periods, a top-down growth slider, spreadsheet editing, and a heat map.
++ A public post about a planning block was the behavior reference only. No
++ ReUI source, sample rows, icons, or assets were copied. The host owns the
++ numbers. Colors come from the host shadcn tokens.
++
++ The multi-view pieces (multi-view-core, use-multi-view, view-table,
++ view-kanban, view-calendar, view-timeline, view-grouped-list, view-gallery,
++ record-properties, and the multi-view block) are an independent implementation
++ of the common pattern: one collection shown as a table, board, calendar,
++ timeline, list, or gallery. No shadcn/studio code, data, or assets were
++ consulted.
++
++ work-table, work-table-toolbar, work-table-cells, work-table-board,
++ work-table-tree, work-table-queue, and work-table-support are a clean-room
++ reimplementation of a work table with drag and drop: reorderable columns and
++ rows, layout presets, grouped status, a section tree, and a flat queue. The
++ behavior was described, not copied. No shadcn/studio or other paid-library
++ source, sample rows, icons, screenshots, or assets were used. The Spanish
++ rows in the demos are fictional. Tones are the host semantic names from
++ status-tone.ts. The pieces use @dnd-kit and @tanstack/react-table, both
++ permissively licensed, and they ship no theme.
++
++ ---
++
++ Sales CRM
++
++ crm-companies-table, crm-toolbar, crm-company-detail, crm-command-menu,
++ crm-new-company-dialog, crm-notifications, and crm-dashboard are a clean-room
++ implementation of sales-CRM behavior. The reference repository publishes no
++ license that allows reuse:
++
++   https://github.com/kargulstudio/sales-crm
++
++ No source, class names, colors, copy, sample rows, icons, or assets were
++ copied. The pieces are composed from this registry's existing sidebar, table
++ cells, sparkline, gauge, line chart, command dialog, and form primitives, and
++ they use only the host shadcn tokens. The Spanish companies in the demo are
++ fictional.
++
++ ---
++
++ Liveblocks
++
++ presence-liveblocks uses @liveblocks/client and @liveblocks/react, both
++ Apache-2.0. @liveblocks/node is also Apache-2.0. It is documented in
++ registry/lib/presence/README.md for a host auth route and for server-side
++ agent presence. It is not a dependency of this repository.
++
++ @liveblocks/server and the liveblocks CLI are AGPL-3.0. They are not
++ dependencies, and this registry does not include them.
++
++ The Liveblocks Free plan needs a visible Liveblocks badge and allows 10
++ concurrent connections per room. Confirm the current plan limits before
++ shipping.
++
++ Supabase Realtime Presence uses @supabase/supabase-js, already used by the
++ admin adapter. Presence payloads are not an authorization source.
++
++ ---
++
++ Magnetic bento
++
++ The shared highlight in magnetic-bento follows a technique idea from jh3yy
++ (Jhey Tompkins):
++
++   https://x.com/jh3yy/status/2105823926978814273
++
++ The post shows anchor-name on the active card and one indicator positioned
++ with position-anchor and inset: anchor(inside). That idea is inspiration
++ only. This registry does not include the post's demo code, labels, icons, or
++ layout copy. The component, the measurement fallback, and the studio cards
++ are an independent implementation.
++
++ ---
++
++ Design & Code With AV
++
++ two-factor-card and notification-stack take visual inspiration from Facebook
++ reels by Design & Code With AV ("2FA UI Upgrade" and "Notification Stack UI
++ Upgrade"). No code, class names, icons, or assets from those reels were used.
++ Both pieces are clean-room implementations of the observed behavior, styled
++ only with the host shadcn tokens.
++
++ bug-report-form, tree-nav, and mega-menu take visual inspiration from
++ Facebook reels published by "Design & Code With AV":
++
++   Bug Report Form UI Upgrade | Basic vs Premium
++   Tree Navigation UI Upgrade | Basic vs Premium
++   Mega Menu UI Upgrade | Basic vs Premium
++
++ The premium source is sold and is not included. No code, class names, hex
++ colors, images, or Bootstrap Icons were copied. Each piece is an independent
++ implementation of the described behavior, using the host shadcn tokens and
++ lucide-react.
++
++ ---
++
++ Proposal builder
++
++ proposal-shell, proposal-dashboard, proposal-opportunity, proposal-analyze,
++ proposal-workspace, proposal-discovery, proposal-clarify, proposal-scope,
++ proposal-similar, proposal-estimate, proposal-risks, proposal-document,
++ proposal-sow, proposal-activity, proposal-send, and proposal-builder are a
++ clean-room implementation of a discovery-to-statement-of-work flow. The
++ behavior was observed in an unlicensed design demonstration. No source,
++ product names, sample copy, icons, or assets from that demonstration were
++ copied. Catalog labels are fictional Spanish. The pieces use the host shadcn
++ tokens and reuse pieces already in this registry.
++
++ ---
++
++ Inbox desks
++
++ reply-composer, inbox-list, ticket-properties, contact-panel,
++ view-customizer, support-inbox, ticket-desk, and notification-inbox are
++ original clean-room works. The behavior was observed. No source, file
++ structure, markup, copy, icons, or illustrations from those observations
++ were copied. Demo records belong to Estudio Bruma, a fictional studio.
++ The pieces use the host shadcn tokens and reuse pieces already in this
++ registry. chat-message, segmented-control, use-multi-view, and multi-view
++ gained optional fields and stay compatible when those fields are omitted.
++
++ ---
++
++ Review desk
++
++ status-pill, accent-callout, insight-card, workspace-switcher,
++ assistant-status-card, record-card, score-card, check-tiles, member-list,
++ event-callout, document-list, issue-list, issue-detail, compare-panel,
++ action-footer, status-banner, destination-card, next-steps, and review-desk
++ are a clean-room, domain-agnostic review workflow. The behavior was observed
++ in an unlicensed operations-dashboard demonstration. No source, product name,
++ sample copy, icons, photos, or assets were copied. Labels, statuses, steps,
++ and the final action come from a typed config. The solar, sales, and credit
++ demos are fictional presets of that same block. The period switch reuses
++ segmented-control. The notes tab reuses reply-composer. The pieces use the
++ host shadcn tokens. Inverted surfaces use foreground and background. Highlight
++ uses the host primary. Answer no if the CLI asks to overwrite a primitive
++ the host already has. The items ship no theme.
++
++ ---
++
++ LocalMode UI
++
++ Retana UI includes pieces adapted from LocalMode UI (MIT):
++
++   https://github.com/LocalMode-AI/LocalMode (apps/ui/registry/localmode)
++
++ LocalMode UI — https://github.com/LocalMode-AI/LocalMode (apps/ui/registry/localmode) — MIT License, Copyright (c) 2025 LocalMode. Portions of tool-call, tool-approval, message-branch, context-meter, prompt-suggestions, source-list, message-error, system-notice, slash-menu, char-limit, parameter-slider, confidence-badge, voice-orb, push-to-talk, audio-bars, audio-player, synced-transcript, mic-select, use-device-capabilities, capability-gate, capability-grid, storage-meter, network-status, download-progress, use-webcam, webcam-canvas, detection-overlay, scan-overlay, entity-text, force-graph, confusion-matrix, event-log, error-boundary, passphrase-gate, artifact-panel, language-pair, install-command, and demo-collage adapted.
++
++ Their bundled shadcn primitives were not copied. Host primitives are reused
++ through registryDependencies. Palette colors and hex values in the upstream
++ sources were replaced with the host's semantic tokens. use-local-chat and
++ local-ai-chat were not added: they require the @localmode SDK as a hard
++ dependency.
++
++ The adapted portions are licensed under the MIT License below. The year and
++ copyright holder match the original repository's LICENSE file.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2025 LocalMode
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ Gauge UI
++
++ Retana UI includes the composable SVG gauge kit and the dashboard scenes
++ adapted from Gauge UI by Thordur (MIT):
++
++   https://github.com/thordursk/gauge-ui
++   https://gauge-ui.dev
++
++ The catalog item named gauge stays the Arc filled arc. gauge-kit is the
++ Gauge UI primitive set (arcs, ticks, zones, needles, labels, value readouts,
++ nested dials, spring and tween motion, and the keyboard slider). gauge-scenes
++ is the car cluster, cockpit, health day, server monitor, smart home, clocks,
++ and weather board. gauge-studio is the live editor: template grid, undo and
++ redo, generated code, nested gauges, play modes, and the control accordion. Palette colors in the upstream studio were replaced with
++ the host's semantic tokens. The upstream icon package was not added; scenes
++ use lucide-react. The kit ships no typeface: the rounded font option uses the
++ host sans. Motion snaps when the reader prefers reduced motion.
++
++ The adapted portions are licensed under the MIT License below. The year and
++ copyright holder match the original repository's LICENSE file.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2026 Thordur
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++
++ ---
++
++ Micro-interactions
++
++ Retana UI includes a small set of interaction pieces adapted from the projects
++ below. Each port keeps the upstream license. Host semantic tokens replace
++ upstream colors. Sound and haptics are optional and never play on mount.
++
++ cuelume — MIT — Copyright (c) 2026 Daniel Belyi
++   https://github.com/danielwh2/cuelume
++   npm package cuelume@0.2.4, exact pin, git caf15480081da9432a4a982446ce44c9daf3a288
++   Files: registry/ui/ui-sounds.tsx (wrapper), registry/ui/press-sound.tsx (facade)
++   The published 0.2.4 tarball already exports the 14-cue palette the README
++   describes as v0.3, plus the legacy aliases. The package version was not
++   bumped, and main is still labeled 0.2.4. The engine is not vendored.
++   cuelume leaves preference storage to the app. The wrapper persists mute,
++   volume, theme, and emphasis, and refuses playback before a user gesture.
++   press-sound keeps its previous exports. tap, tick, and pop map onto cuelume
++   cues and share the same mute store, including the legacy retana-press-muted key.
++
++ theme-toggles — MIT — Copyright (c) Alfie Jones
++   https://github.com/AlfieJones/theme-toggles
++   https://toggles.dev
++   @theme-toggles/react@5.0.5, upstream commit b6f8b5f8217b
++   The repository publishes no LICENSE file. MIT is declared in the README
++   ("## License MIT") and in the package.json license field. The MIT text with
++   this copyright is included below.
++   Files: registry/ui/theme-toggle-icons.tsx and registry/ui/theme-toggles/*.tsx
++   (around, classic, dark-inner, dark-side, eclipse, expand, half-sun, horizon,
++   inner-moon, light-switch, lightbulb, simple, spin, within).
++   Changes: dark-mode utilities follow the toggled prop instead of the host
++   page's dark class; children render after the icon so theme-switch can add a
++   label; each button is marked data-toggled and group/tt. theme-switch stays
++   backwards compatible. Its default icon is still the lucide sun and moon.
++   Passing icon selects one of these fourteen, and the icon duration matches
++   the page transition (fade 280ms, eclipse 520ms, split 480ms, rise 480ms).
++
++ Monoco — MIT — Copyright © 2024 Monokai (monokai.com)
++   https://github.com/Monokai/monoco
++   @monokai/monoco@0.3.2, upstream commit 83c6d8d8c17f
++   File: registry/lib/squircle-path.ts (createPath and squirclePathString only)
++   The corner math is Monokai's adaptation of figma-squircle (MIT), Copyright
++   (c) 2021 Tien Pham, https://github.com/phamfoo/figma-squircle. That original
++   MIT header is kept in squircle-path.ts. registry/ui/squircle.tsx is original
++   and uses CSS corner-shape: squircle when the browser supports it (Chromium
++   139 and later). Other browsers use the Monoco path as a clip-path, with an
++   SVG stroke for the border and a drop shadow that follows the shape.
++
++ blendy — MIT — Copyright 2024 Taha Shashtari
++   https://github.com/TahaSh/blendy
++   Not a dependency, and no source was copied. morph-dialog and morph-popover
++   are a clean-room shared-element morph using motion layoutId, which this
++   catalog already uses. Reduced motion skips the morph. The dialog traps
++   focus, closes on Escape and the backdrop, and restores focus. The popover
++   is non-modal.
++
++ Evil Buttons — Apache License 2.0 — radiumcoders
++   https://github.com/radiumcoders/Evil-Buttons
++   Upstream commit ec0fa86f8d06. The repository has no NOTICE file to propagate.
++   https://evilbuttons.com/r/slide-to-detonate.json
++   Files:
++     registry/ui/shortcut-button.tsx (from command-button)
++     registry/ui/spotlight-button.tsx (from highlight-button)
++     registry/ui/slide-to-confirm.tsx (from slide-to-detonate)
++   Each file keeps the Apache-2.0 header and states the changes:
++     - Renamed to ShortcutButton, SpotlightButton, and SlideToConfirm.
++     - Hardcoded colors were replaced with host button variants and semantic tokens.
++     - Spotlight ripple is skipped when the reader prefers reduced motion.
++     - Slide-to-confirm dropped the dark and light color variants and the
++       automatic vibration tick. Haptics stay opt-in through the haptics item.
++     - Reduced motion snaps the slide handle and stops the label shimmer.
++   Licensed under the Apache License, Version 2.0.
++   You may obtain a copy of the License at
++     http://www.apache.org/licenses/LICENSE-2.0
++
++ seamui — MIT — Copyright (c) 2026 Mikhail Villamor
++   https://github.com/meiskv/seamui
++   Upstream commit 7c57149f327d
++   Files: registry/ui/haptics.tsx, registry/ui/motion-preference.tsx
++   Only the small pieces were ported. haptics uses navigator.vibrate and is a
++   no-op where the Vibration API is missing. The web-haptics package is not a
++   dependency. Mute is persisted. motion-preference resolves an explicit user
++   choice (reduce or full) before the operating-system reduced-motion query,
++   and persists that choice. Springs and the rest of the seamui motion theme
++   are not included.
++   registry/hooks/use-feedback.ts is original. It wires a cuelume cue, an
++   optional haptic, and a motion hint. Reduced motion drops the hint only.
++
++ ssgoi (MIT, MeurSyphus) and Amicro (MIT, Syed Subhan Uddin) were reviewed and
++ are not included. ssgoi is application transition infrastructure. Amicro was
++ not needed for these items.
++
++ Scroll vocabulary — clean-room
++
++ use-scroll-progress, scroll-progress, reveal-on-scroll, stagger-reveal,
++ scroll-snap-rail, sticky-section-list, parallax-layers,
++ horizontal-scroll-rail, use-min-width, pinned-steps, scroll-linked, and
++ text-reveal (scroll trigger) implement common scroll behaviors: a 0–1 reading
++ position, a viewport entrance, staggered children, CSS scroll-snap, sticky
++ group headers, transform-only parallax, a horizontal rail driven by vertical
++ scroll, a sticky scrollytelling column, and a scroll-linked fade, rise, scale,
++ or rotate. The ten names (scroll-triggered, scroll-linked, parallax, sticky,
++ pin, scroll snap, horizontal scroll, stagger, text reveal, progress bar) are
++ industry vocabulary. A public note from @Voxyz_ai listed those ten terms
++ together, and an earlier tip from @gabriell_lab suggested the first six. No
++ frames, wireframes, copy, or assets from those posts were copied. Motion UI
++ and Motion+ are not included. Supported browsers drive the reading bar with
++ animation-timeline scroll(root) and scaleX, parallax with a view() timeline,
++ and the scroll-linked presets with view() or scroll(). The hook remains the
++ fallback and, for the bar, the source of aria-valuenow. Reduced motion shows
++ entrances and text reveals immediately, holds parallax still, stacks pinned
++ steps, shows scroll-linked effects in their finished state, and uses a native
++ horizontal scroller. The reading bar still reports scroll position. Sticky
++ headers and scroll-snap alignment are CSS, not tweens.
++
++ ---
++
++ MIT License
++
++ Copyright (c) Alfie Jones
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2026 Daniel Belyi
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ MIT License
++
++ Copyright © 2024 Monokai (monokai.com)
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2021 Tien Pham
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ ---
++
++ MIT License
++
++ Copyright (c) 2026 Mikhail Villamor
++
++ Permission is hereby granted, free of charge, to any person obtaining a copy
++ of this software and associated documentation files (the "Software"), to deal
++ in the Software without restriction, including without limitation the rights
++ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ copies of the Software, and to permit persons to whom the Software is
++ furnished to do so, subject to the following conditions:
++
++ The above copyright notice and this permission notice shall be included in all
++ copies or substantial portions of the Software.
++
++ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ SOFTWARE.
++
++ AE dashboards (stat-sparkline-card, radial-pair-card, highlight-cta-card, quick-notes-card,
++ state-distribution-card, bar-trend-card, day-scroller-schedule, pill-top-nav, floating-pill-sidebar,
++ process-card, multi-area-chart-card, task-progress-card, leaderboard-card, dashboard-analitico-ae,
++ dashboard-capacitacion-ae): clean-room implementation of a dashboard style seen in a public
++ "Code XR" video ("Dashboard V15"). Its source code is not published. No code, copy, colors,
++ sample data, icons or assets were copied. All sample data is fictional.
++
++ ---
++
++ Task board
++
++ task-board-core, task-card, task-detail, and task-board are a clean-room
++ task board for a CRM. The arrangement was observed in an unlicensed
++ kanban mock (a public social post of a Dribbble-style board and a task
++ detail drawer). No source, markup, copy, colors, icons, photos, or assets
++ were copied. Columns, priorities, categories, and labels are props.
++ Spanish is the default chrome. taskBoardLabelsEn is the English set.
++ The catalog demo is Cooperativa Lumen, a fictional workshop. The people,
++ dates, and files are invented. view-kanban remains the schema board
++ inside multi-view. The card reuses the host Avatar and priority-badge.
++ The board reuses search-field and segmented-control. The sheet is the
++ host sheet. Answer no if the CLI asks to overwrite a primitive the host
++ already has. The items ship no theme.
++
++ ---
++
++ Agenda
++
++ agenda-core, agenda-event, agenda-detail, and agenda are a clean-room
++ time-grid agenda for a CRM. The arrangement was observed in an unlicensed
++ calendar mock (a public social post of a week dashboard). No source, markup,
++ copy, colors, icons, photos, or assets were copied. Views, categories, time
++ zone, and labels are props. Spanish is the default chrome. agendaLabelsEn is
++ the English set. The default zone is America/Mexico_City, the week starts on
++ Monday, and formats use es-MX. Time zones reuse the existing date-range
++ helpers. The catalog demo is Estudio Cálamo, a fictional workshop. The
++ people, rooms, and dates are invented. view-calendar remains the date-field
++ month inside multi-view. The block reuses the host button, switch, sheet,
++ tabs, and scroll area. Answer no if the CLI asks to overwrite a primitive
++ the host already has. The items ship no theme.
++
++ ---
++
++ Applicant tracking
++
++ ats-core, candidate-card, candidate-row, candidate-detail, assessment-form,
++ pipeline-board, and ats are a clean-room hiring board for a CRM. The
++ arrangement was observed in an unlicensed recruiting mock (a public social
++ post of a candidate kanban, a list, and an evaluation drawer). No source,
++ markup, copy, colors, icons, photos, or assets were copied. Stages are
++ derived by the host with getStage. A move is onMoveCandidate and may
++ reject. Tones and extra actions are props. Spanish is the default chrome.
++ atsLabelsEn is the English set. The default zone is America/Mexico_City
++ and formats use es-MX. Dates reuse the existing date-range helpers. The
++ catalog demo is Taller Nube, a fictional studio. The people, jobs, and
++ scorecards are invented. A second example at /examples/ats/eduardoretana
++ dresses the same pieces with stage labels and badge classes observed on
++ the public eduardoretana.com app. The people, phones, and scorecards on
++ that page are invented. The board reuses search-field, segmented-control,
++ and the host sheet. Answer no if the CLI asks to overwrite a primitive
++ the host already has, or date-range when the host already has it. The
++ items ship no theme.
++
++ ---
++
++ OrganUI (healthcare and life sciences)
++
++ Retana UI includes components adapted from OrganUI (MIT):
++
++   https://organui.com  ·  https://organui.com/docs/licences
++
++ Copyright (c) 2026 OrganUI
++
++ OrganUI has no paid or Pro tier; every registry item is MIT. The pieces were
++ ported from OrganUI's Base UI style onto this registry's Radix primitives.
++ By colour exception EX-01 (docs/color-exceptions.md), the
++ anatomy, imaging and molecular scenes keep OrganUI's original realistic
++ colours and 3D lighting (organ-*, organ-viewer, molecule-viewer, dna-helix,
++ dermatome-map, image-viewer). UI chrome stays on host theme tokens.
++ Interface text stays in English and can be overridden by props.
++
++ 3D models are NOT copied into this repository. Each organ item loads a GLB at
++ runtime from a commit-pinned URL in the matching github.com/organui/*-3d
++ repository, and the model keeps its own licence (CC0 1.0, CC BY 4.0,
++ CC BY-SA 2.1 JP or CC BY-SA 4.0, per model). The BY licences require credit:
++ the viewer shows it by default. If you pass `attribution={false}`, credit the
++ model elsewhere in your interface. ShareAlike applies to adapted models.
++
++ Sample data: the growth-chart demo uses an illustrative curve, not WHO data
++ (WHO standards are GPL-3 and need permission for commercial use). The
++ molecule demo fetches PDB 1CRN (wwPDB, CC0). The head phantom, synthetic ECG,
++ vitals, lab and medication examples are generated and MIT.
++
++ Adapted items:
++
++ - anatomy-tree, vital-signs, ecg-trace, body-map, dermatome-map, lab-results,
++   growth-chart, medication-schedule, image-viewer, organ-viewer,
++   molecule-viewer, dna-helix
++ - organ-* (43 organ and tissue models)
++ - organ-explorer, anatomy-workspace, organ-switcher (blocks)
++
++ ---
++
++ Craft desk
++
++ tooltip-card, timeline-gantt, data-table-reorder, activity-chat,
++ inline-approve-button, and portfolio-desk are a clean-room reading of a
++ high-detail SaaS schedule (a public panel known as Bolton). No source,
++ markup, copy, colors, icons, photos, or assets were copied. Spanish is the
++ default chrome. Each piece exports an English label set. The catalog demo is
++ Taller Bruma, a fictional print shop in Guadalajara. People, dates, hours,
++ and messages are invented. The gantt does not drag; selection and hover are
++ callbacks. The table sorts in place and slides rows with layout motion. The
++ voice note draws a waveform from numeric peaks and does not play a file.
++ Answer no if the CLI asks to overwrite a primitive the host already has.
++ The items ship no theme.
++
++ ---
++
++ Map browser
++
++ map-browser and its internal geo-map surface. Behavior reference: PropXYZ
++ "Map Browser", a Pro component that was not purchased. PropXYZ: referencia
++ clean-room, no se copió código ni assets. No source, markup, copy, colors,
++ icons, data, or images were copied. The catalog demo is an invented valley
++ with fictitious places and a local, tile-free style built from theme tokens.
++
++ registry/ui/geo-map.tsx is adapted from MapCN (https://github.com/AnmolSaini16/mapcn,
++ commit b243a4d3e99164e37428f7ac3b30592eb46c21ea):
++
++   MIT License · Copyright (c) 2025 Anmoldeep Singh
++
++   Permission is hereby granted, free of charge, to any person obtaining a copy
++   of this software and associated documentation files (the "Software"), to deal
++   in the Software without restriction, including without limitation the rights
++   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++   copies of the Software, and to permit persons to whom the Software is
++   furnished to do so, subject to the following conditions:
++
++   The above copyright notice and this permission notice shall be included in all
++   copies or substantial portions of the Software.
++
++   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++   SOFTWARE.
++
++ The item depends on maplibre-gl 6.18.0 (npm, not vendored), BSD-3-Clause:
++
++   Copyright (c) 2023, MapLibre contributors
++   All rights reserved.
++
++   Redistribution and use in source and binary forms, with or without
++   modification, are permitted provided that the following conditions are met:
++   * Redistributions of source code must retain the above copyright notice,
++     this list of conditions and the following disclaimer.
++   * Redistributions in binary form must reproduce the above copyright notice,
++     this list of conditions and the following disclaimer in the documentation
++     and/or other materials provided with the distribution.
++   * Neither the name of MapLibre GL JS nor the names of its contributors may be
++     used to endorse or promote products derived from this software without
++     specific prior written permission.
++
++   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
++   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
++   ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
++   LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++   CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++   SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++   INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++   CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++   ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++   POSSIBILITY OF SUCH DAMAGE.
++
++ maplibre-gl also carries code from mapbox-gl-js v1.13 and earlier
++ (BSD-3-Clause, Copyright (c) 2020, Mapbox); its own LICENSE.txt ships with
++ the npm package. No tile provider is bundled. Hosts that use CARTO basemaps
++ bring their own API key and follow CARTO's terms (attribution visible,
++ commercial cap of 1M tiles per month, no tile cache or proxy).
++
+
+ ❯ __tests__/unslop-artifacts.test.tsx:110:53
+    108|   it("UDC-NOTICE: NOTICE atribuye a unslop con autor, enlace y nota de…
+    109|     const notice = read("NOTICE")
+    110|     for (const piece of need) expect(notice, piece).toContain(piece)
+       |                                                     ^
+    111|     expect(notice).toMatch(/cambios|changes/i)
+    112|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > atribución CC BY 4.0 · unslop-dashboard-craft > UDC-DOCS: cada pieza tocada lleva la atribución en su docs
+AssertionError: metric-card: unslop: expected 'Adapted from Arc UI (MIT). Answer no …' to contain 'unslop'
+
+Expected: "unslop"
+Received: "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion."
+
+ ❯ __tests__/unslop-artifacts.test.tsx:117:67
+    115|     for (const name of ["metric-card", "admin-charts", "overview-dashb…
+    116|       const docs = item(name).docs ?? ""
+    117|       for (const piece of need) expect(docs, `${name}: ${piece}`).toCo…
+       |                                                                   ^
+    118|     }
+    119|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > flujo ui-system · unslop-dashboard-craft > UDC-SPEC: spec LITE y estado con el id
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ __tests__/unslop-artifacts.test.tsx:124:79
+    122| describe("flujo ui-system · unslop-dashboard-craft", () => {
+    123|   it("UDC-SPEC: spec LITE y estado con el id", () => {
+    124|     expect(existsSync(path.join(root, "ui/specs/unslop-dashboard-craft…
+       |                                                                               ^
+    125|     expect(read("ui/specs/unslop-dashboard-craft.md")).toContain("prof…
+    126|     expect(read("ui/status/unslop-dashboard-craft.ui-status.yaml")).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: registry/ui/admin-charts.tsx sin texto bajo 12 px
+AssertionError: expected '"use client"\n\nimport * as React fro…' not to match /text-\[(?:[0-9]|1[01])px\]/
+
+- Expected:
+/text-\[(?:[0-9]|1[01])px\]/
+
++ Received:
+"\"use client\"
+
+import * as React from \"react\"
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from \"recharts\"
+
+import { cn } from \"@/lib/utils\"
+import { Button } from \"@/components/ui/button\"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from \"@/components/ui/card\"
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from \"@/components/ui/chart\"
+import { chartBgClass, chartVar, type ChartTone } from \"@/registry/retana/lib/chart-tone\"
+import { formatNumber, formatPercentDelta, percentDelta } from \"@/registry/retana/lib/format\"
+
+export type StatCardProps = {
+  label: string
+  value: number
+  previous?: number
+  tone?: ChartTone
+  sparkline?: readonly number[]
+  caption?: string
+  className?: string
+  format?: (value: number) => string
+}
+
+export function StatCard({
+  label,
+  value,
+  previous,
+  tone = 1,
+  sparkline,
+  caption,
+  className,
+  format = (n) => formatNumber(n),
+}: StatCardProps) {
+  const delta = previous == null ? null : percentDelta(value, previous)
+  const up = delta != null && delta > 0
+  const down = delta != null && delta < 0
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardDescription>{label}</CardDescription>
+        <CardTitle className=\"text-2xl tabular-nums\">{format(value)}</CardTitle>
+      </CardHeader>
+      <CardContent className=\"flex items-end justify-between gap-3\">
+        <p className={cn(\"text-xs\", up || down ? \"text-foreground\" : \"text-muted-foreground\")}>
+          {delta == null ? (caption ?? \"\") : formatPercentDelta(delta)}
+          {caption && delta != null ? <span className=\"text-muted-foreground\"> {caption}</span> : null}
+        </p>
+        {sparkline && sparkline.length > 1 ? (
+          <Sparkline values={sparkline} tone={tone} />
+        ) : null}
+      </CardContent>
+    </Card>
+  )
+}
+
+function Sparkline({ values, tone }: { values: readonly number[]; tone: ChartTone }) {
+  const width = 96
+  const height = 32
+  const max = Math.max(...values, 1)
+  const min = Math.min(...values, 0)
+  const span = max - min || 1
+  const d = values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * width
+      const y = height - ((value - min) / span) * (height - 2) - 1
+      return `${index === 0 ? \"M\" : \"L\"}${x.toFixed(1)},${y.toFixed(1)}`
+    })
+    .join(\"\")
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className=\"shrink-0\">
+      <path d={d} fill=\"none\" stroke={chartVar(tone)} strokeWidth=\"1.5\" />
+    </svg>
+  )
+}
+
+export type TrendPoint = {
+  label: string
+  visitors: number
+  views: number
+}
+
+export type TrendChartProps = {
+  points: readonly TrendPoint[]
+  ranges?: readonly { key: string; label: string }[]
+  range?: string
+  onRangeChange?: (key: string) => void
+  className?: string
+  title?: string
+  description?: string
+  visitorsLabel?: string
+  viewsLabel?: string
+  rangeLabel?: string
+}
+
+export function TrendChart({
+  points,
+  ranges,
+  range,
+  onRangeChange,
+  className,
+  title = \"Traffic\",
+  description,
+  visitorsLabel = \"Visitors\",
+  viewsLabel = \"Page views\",
+  rangeLabel = \"Range\",
+}: TrendChartProps) {
+  const trendConfig = {
+    visitors: { label: visitorsLabel, color: \"var(--chart-1)\" },
+    views: { label: viewsLabel, color: \"var(--chart-2)\" },
+  } satisfies ChartConfig
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <div className=\"flex flex-wrap items-start justify-between gap-2\">
+          <div>
+            <CardTitle>{title}</CardTitle>
+            {description ? <CardDescription>{description}</CardDescription> : null}
+          </div>
+          {ranges && ranges.length > 0 ? (
+            <div className=\"flex flex-wrap gap-1\" role=\"group\" aria-label={rangeLabel}>
+              {ranges.map((item) => (
+                <Button
+                  key={item.key}
+                  type=\"button\"
+                  size=\"xs\"
+                  variant={range === item.key ? \"secondary\" : \"ghost\"}
+                  aria-pressed={range === item.key}
+                  onClick={() => onRangeChange?.(item.key)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer config={trendConfig} className=\"aspect-auto h-56 w-full\">
+          <AreaChart data={[...points]} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey=\"label\" tickLine={false} axisLine={false} minTickGap={24} />
+            <YAxis width={32} tickLine={false} axisLine={false} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Area
+              dataKey=\"views\"
+              type=\"monotone\"
+              stroke=\"var(--color-views)\"
+              fill=\"var(--color-views)\"
+              fillOpacity={0.15}
+              strokeWidth={1.5}
+            />
+            <Area
+              dataKey=\"visitors\"
+              type=\"monotone\"
+              stroke=\"var(--color-visitors)\"
+              fill=\"var(--color-visitors)\"
+              fillOpacity={0.2}
+              strokeWidth={1.5}
+            />
+          </AreaChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  )
+}
+
+export type FunnelStep = {
+  label: string
+  value: number
+  tone?: ChartTone
+}
+
+export function FunnelChart({
+  steps,
+  title = \"Funnel\",
+  className,
+}: {
+  steps: readonly FunnelStep[]
+  title?: string
+  className?: string
+}) {
+  const max = Math.max(...steps.map((step) => step.value), 1)
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent className=\"flex flex-col gap-3\">
+        {steps.map((step, index) => (
+          <div key={step.label} className=\"flex flex-col gap-1\">
+            <div className=\"flex items-baseline justify-between text-sm\">
+              <span>{step.label}</span>
+              <span className=\"tabular-nums\">{formatNumber(step.value)}</span>
+            </div>
+            <div className=\"h-2 overflow-hidden rounded-full bg-muted\">
+              <div
+                className={cn(\"h-full rounded-full\", chartBgClass(step.tone ?? ((index % 5) + 1) as ChartTone))}
+                style={{ width: `${Math.max(4, (step.value / max) * 100)}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  )
+}
+
+export function RankedBars({
+  items,
+  title = \"Sources\",
+  tone = 2,
+  emptyLabel = \"No data\",
+  className,
+}: {
+  items: readonly { label: string; value: number }[]
+  title?: string
+  tone?: ChartTone
+  emptyLabel?: string
+  className?: string
+}) {
+  const max = Math.max(...items.map((item) => item.value), 1)
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent className=\"flex flex-col gap-3\">
+        {items.length === 0 ? (
+          <p className=\"text-sm text-muted-foreground\">{emptyLabel}</p>
+        ) : (
+          items.map((item) => (
+            <div key={item.label} className=\"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm\">
+              <div className=\"min-w-0\">
+                <div className=\"mb-1 flex justify-between gap-2\">
+                  <span className=\"truncate\">{item.label}</span>
+                  <span className=\"tabular-nums text-muted-foreground\">{formatNumber(item.value)}</span>
+                </div>
+                <div className=\"h-1.5 overflow-hidden rounded-full bg-muted\">
+                  <div
+                    className={cn(\"h-full rounded-full\", chartBgClass(tone))}
+                    style={{ width: `${(item.value / max) * 100}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+const DAYS = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]
+
+export function Heatmap({
+  grid,
+  title = \"Day and hour\",
+  description = \"Darker cells had more views.\",
+  tone = 1,
+  dayLabels = DAYS,
+  className,
+}: {
+  /** 7 rows (Monday first) of 24 hours. */
+  grid: readonly (readonly number[])[]
+  title?: string
+  description?: string
+  tone?: ChartTone
+  dayLabels?: readonly string[]
+  className?: string
+}) {
+  const max = Math.max(0, ...grid.flat())
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent className=\"overflow-x-auto\">
+        <div className=\"min-w-[36rem]\">
+          <div className=\"grid grid-cols-[2.5rem_repeat(24,minmax(0,1fr))] gap-0.5 text-[10px] text-muted-foreground\">
+            <span />
+            {Array.from({ length: 24 }, (_, hour) => (
+              <span key={hour} className=\"text-center\">
+                {hour % 3 === 0 ? String(hour).padStart(2, \"0\") : \"\"}
+              </span>
+            ))}
+            {grid.map((row, day) => (
+              <React.Fragment key={dayLabels[day] ?? day}>
+                <span className=\"flex items-center\">{dayLabels[day]}</span>
+                {Array.from({ length: 24 }, (_, hour) => {
+                  const value = row[hour] ?? 0
+                  const level = max === 0 || value === 0 ? 0 : Math.ceil((value / max) * 4)
+                  return (
+                    <span
+                      key={hour}
+                      title={`${dayLabels[day] ?? \"\"} ${String(hour).padStart(2, \"0\")}:00 · ${value}`}
+                      className={cn(
+                        \"aspect-square rounded-sm\",
+                        level === 0 && \"bg-muted\",
+                        level > 0 && chartBgClass(tone),
+                        level === 1 && \"opacity-30\",
+                        level === 2 && \"opacity-50\",
+                        level === 3 && \"opacity-75\",
+                        level >= 4 && \"opacity-100\",
+                      )}
+                    />
+                  )
+                })}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export function ScrollDepthChart({
+  marks,
+  title = \"Scroll depth\",
+  description = \"Share of views that reached each mark.\",
+  valueLabel = \"Reached\",
+  className,
+}: {
+  marks: readonly { label: string; value: number }[]
+  title?: string
+  description?: string
+  valueLabel?: string
+  className?: string
+}) {
+  const scrollConfig = {
+    value: { label: valueLabel, color: \"var(--chart-3)\" },
+  } satisfies ChartConfig
+  const data = marks.map((mark) => ({
+    label: mark.label,
+    value: Math.round(mark.value * (mark.value <= 1 ? 100 : 1)),
+  }))
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer config={scrollConfig} className=\"aspect-auto h-48 w-full\">
+          <BarChart data={data}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey=\"label\" tickLine={false} axisLine={false} />
+            <YAxis width={32} tickLine={false} axisLine={false} unit=\"%\" />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Bar dataKey=\"value\" fill=\"var(--color-value)\" radius={4} />
+          </BarChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  )
+}
+"
+
+ ❯ __tests__/unslop-artifacts.test.tsx:143:27
+    141|   ]
+    142|   it.each(files)("UDC-SWEEP: %s sin texto bajo 12 px", (rel) => {
+    143|     expect(read(rel)).not.toMatch(/text-\[(?:[0-9]|1[01])px\]/)
+       |                           ^
+    144|   })
+    145|   it.each(files)("UDC-SWEEP-CASE: %s sin versalitas con tracking en et…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/admin-charts/preview.tsx sin texto bajo 12 px
+AssertionError: expected 'export default function AdminChartsPr…' not to match /text-\[(?:[0-9]|1[01])px\]/
+
+- Expected:
+/text-\[(?:[0-9]|1[01])px\]/
+
++ Received:
+"export default function AdminChartsPreview() {
+  return (
+    <div className=\"grid h-full min-h-36 grid-cols-2 gap-2 bg-background p-3 text-[11px]\">
+      <div className=\"rounded-md border border-border p-2\">
+        <p className=\"text-muted-foreground\">Visitantes</p>
+        <p className=\"text-base font-semibold tabular-nums\">1.284</p>
+        <div className=\"mt-2 h-1.5 w-3/4 rounded-full bg-chart-1\" />
+      </div>
+      <div className=\"rounded-md border border-border p-2\">
+        <p className=\"text-muted-foreground\">Clics</p>
+        <p className=\"text-base font-semibold tabular-nums\">86</p>
+        <div className=\"mt-2 h-1.5 w-1/2 rounded-full bg-chart-2\" />
+      </div>
+      <div className=\"col-span-2 flex h-10 items-end gap-1\">
+        {[40, 70, 55, 90, 60, 80].map((height) => (
+          <span key={height} className=\"flex-1 rounded-sm bg-chart-1/70\" style={{ height: `${height}%` }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+"
+
+ ❯ __tests__/unslop-artifacts.test.tsx:143:27
+    141|   ]
+    142|   it.each(files)("UDC-SWEEP: %s sin texto bajo 12 px", (rel) => {
+    143|     expect(read(rel)).not.toMatch(/text-\[(?:[0-9]|1[01])px\]/)
+       |                           ^
+    144|   })
+    145|   it.each(files)("UDC-SWEEP-CASE: %s sin versalitas con tracking en et…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  __tests__/unslop-artifacts.test.tsx > oficio · barrido de fuente (RUI-TYPE-002, RUI-CHROME-001, RUI-TYPE-001) > UDC-SWEEP: app/examples/overview-dashboard/preview.tsx sin texto bajo 12 px
+AssertionError: expected 'export default function OverviewDashb…' not to match /text-\[(?:[0-9]|1[01])px\]/
+
+- Expected:
+/text-\[(?:[0-9]|1[01])px\]/
+
++ Received:
+"export default function OverviewDashboardPreview() {
+  return (
+    <div className=\"flex h-full min-h-36 flex-col gap-2 bg-background p-3 text-[11px]\">
+      <p className=\"font-medium\">Resumen</p>
+      <div className=\"grid grid-cols-4 gap-1\">
+        {[\"1.2k\", \"86\", \"4\", \"12\"].map((value) => (
+          <div key={value} className=\"rounded-md border border-border p-1.5\">
+            <p className=\"font-semibold tabular-nums\">{value}</p>
+            <span className=\"mt-1 block h-1 w-2/3 rounded-full bg-chart-1\" />
+          </div>
+        ))}
+      </div>
+      <div className=\"grid flex-1 grid-cols-[2fr_1fr] gap-2\">
+        <div className=\"rounded-md border border-border\" />
+        <div className=\"rounded-md border border-border p-2 text-muted-foreground\">Próximas llamadas</div>
+      </div>
+    </div>
+  )
+}
+"
+
+ ❯ __tests__/unslop-artifacts.test.tsx:143:27
+    141|   ]
+    142|   it.each(files)("UDC-SWEEP: %s sin texto bajo 12 px", (rel) => {
+    143|     expect(read(rel)).not.toMatch(/text-\[(?:[0-9]|1[01])px\]/)
+       |                           ^
+    144|   })
+    145|   it.each(files)("UDC-SWEEP-CASE: %s sin versalitas con tracking en et…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 24 passed (39)
+   Start at  13:27:29
+   Duration  1.86s (tests 29%, environment 28%, import 26%, transform 10%, setup 6%)
+

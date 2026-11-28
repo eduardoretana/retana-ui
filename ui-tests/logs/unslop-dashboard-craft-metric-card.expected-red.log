@@ -1,0 +1,92 @@
+
+ RUN  v5.0.2 /workspace/reel-2026-11-28/retana-ui
+
+ × __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-BASE: el delta lleva su base de comparación al lado 83ms
+   → expected undefined to be '+12 % vs el mes pasado' // Object.is equality
+ ✓ __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-TREND: la base no cambia la tendencia ni el badge 13ms
+ × __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-PRESETS: juegos es-MX y EN con las mismas claves 1ms
+   → Cannot convert undefined or null to object
+ ✓ __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-NOBASE: sin comparisonLabel no inventa ninguna base 12ms
+ ✓ __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-NOCHANGE: una base sin delta no se pinta 10ms
+ × __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-LONG: una base larga sin espacios no desborda la tarjeta (envuelve) 11ms
+   → expected null not to be null
+ × __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-FEATURED: sobre la tarjeta invertida la base se lee con el color de fondo 12ms
+   → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ × __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-SIZE: la base usa al menos text-xs (piso 12 px) y color muted 10ms
+   → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-BASE: el delta lleva su base de comparación al lado
+AssertionError: expected undefined to be '+12 % vs el mes pasado' // Object.is equality
+
+- Expected:
+"+12 % vs el mes pasado"
+
++ Received:
+undefined
+
+ ❯ __tests__/unslop-metric-card.test.tsx:42:40
+     40|     render(<MetricCard label="Piezas cocidas" value={128} context="Hor…
+     41|     const group = document.querySelector("[data-slot='metric-card-chan…
+     42|     expect(visibleText(group ?? null)).toBe("+12 % vs el mes pasado")
+       |                                        ^
+     43|     expect(document.querySelector("[data-slot='metric-card-comparison'…
+     44|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-PRESETS: juegos es-MX y EN con las mismas claves
+TypeError: Cannot convert undefined or null to object
+ ❯ __tests__/unslop-metric-card.test.tsx:54:19
+     52|   it("UDC-METRIC-PRESETS: juegos es-MX y EN con las mismas claves", ()…
+     53|     const { metricCardComparisonEs: es, metricCardComparisonEn: en } =…
+     54|     expect(Object.keys(es).sort()).toEqual(["lastMonth", "lastPeriod",…
+       |                   ^
+     55|     expect(Object.keys(en).sort()).toEqual(Object.keys(es).sort())
+     56|     expect(es.lastMonth).toBe("vs el mes pasado")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-LONG: una base larga sin espacios no desborda la tarjeta (envuelve)
+AssertionError: expected null not to be null
+ ❯ __tests__/unslop-metric-card.test.tsx:76:22
+     74|     render(<MetricCard label="Piezas" value={5} context="Horno" change…
+     75|     const base = document.querySelector("[data-slot='metric-card-compa…
+     76|     expect(base).not.toBeNull()
+       |                      ^
+     77|     expect(base?.className).toMatch(/wrap-anywhere|break-words|break-a…
+     78|     expect(base?.className).toContain("min-w-0")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-FEATURED: sobre la tarjeta invertida la base se lee con el color de fondo
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ __tests__/unslop-metric-card.test.tsx:84:29
+     82|     render(<MetricCard featured label="Piezas" value={5} context="Horn…
+     83|     const base = document.querySelector("[data-slot='metric-card-compa…
+     84|     expect(base?.className).toContain("text-background")
+       |                             ^
+     85|     expect(base?.className).not.toContain("text-muted-foreground")
+     86|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  __tests__/unslop-metric-card.test.tsx > MetricCard · unslop-dashboard-craft > UDC-METRIC-SIZE: la base usa al menos text-xs (piso 12 px) y color muted
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ __tests__/unslop-metric-card.test.tsx:91:29
+     89|     render(<MetricCard label="Piezas" value={5} context="Horno" change…
+     90|     const base = document.querySelector("[data-slot='metric-card-compa…
+     91|     expect(base?.className).toContain("text-xs")
+       |                             ^
+     92|     expect(base?.className).toContain("text-muted-foreground")
+     93|     expect(base?.className).not.toMatch(/text-\[\d+px\]/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+   Start at  13:27:22
+   Duration  1.08s (environment 45%, import 17%, tests 16%, transform 12%, setup 10%)
+

@@ -1,0 +1,281 @@
+
+ RUN  v5.0.2 /workspace/reel-2026-11-28/retana-ui
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-SLOTS: pinta una stat-card por métrica dentro de overview-stats
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-NOSPARK: ninguna tarjeta de métrica lleva mini-gráfico por defecto
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-OPTIN: showSparkline devuelve el mini-gráfico solo a quien trae datos
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-SLOTS: pinta una stat-card por métrica dentro de overview-stats 74ms
+   → expected null not to be null
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-NOSPARK: ninguna tarjeta de métrica lleva mini-gráfico por defecto 13ms
+   → expected null not to be null
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-HIERARCHY: la primera métrica es la protagonista y el resto no
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-EXPLICIT: una métrica con featured gana sobre la primera
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-FEATURE-OFF: featureFirst={false} conserva la cuadrícula pareja
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-NOTWINS: la fila de métricas ya no es una cuadrícula de 4 columnas iguales
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-ONE: con una sola métrica no hay jerarquía que fingir
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-OPTIN: showSparkline devuelve el mini-gráfico solo a quien trae datos 14ms
+   → expected  to have a length of 2 but got +0
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-HIERARCHY: la primera métrica es la protagonista y el resto no 12ms
+   → expected [] to deeply equal [ true, false, false, false ]
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-EXPLICIT: una métrica con featured gana sobre la primera 11ms
+   → expected [] to deeply equal [ false, false, true, false ]
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-FEATURE-OFF: featureFirst={false} conserva la cuadrícula pareja 9ms
+   → expected  to have a length of 4 but got +0
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-NOTWINS: la fila de métricas ya no es una cuadrícula de 4 columnas iguales 8ms
+   → expected null not to be null
+ × __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-ONE: con una sola métrica no hay jerarquía que fingir 7ms
+   → expected  to have a length of 1 but got +0
+ × __tests__/unslop-overview.test.tsx > previews · unslop-dashboard-craft > UDC-PREVIEW-OVERVIEW: sin barras h-1, sin texto bajo 12 px y con jerarquía 5ms
+   → expected <span …(1)></span> to be null
+ × __tests__/unslop-overview.test.tsx > previews · unslop-dashboard-craft > UDC-PREVIEW-OVERVIEW-NOTWINS: la fila de métricas no son 4 columnas iguales 4ms
+   → expected '<div class="flex h-full min-h-36 flex…' not to contain 'grid-cols-4'
+ × __tests__/unslop-overview.test.tsx > previews · unslop-dashboard-craft > UDC-PREVIEW-ADMIN: admin-charts sin barras h-1.5 bajo la cifra ni texto bajo 12 px 3ms
+   → expected <div …(1)></div> to be null
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-SLOTS: pinta una stat-card por métrica dentro de overview-stats
+AssertionError: expected null not to be null
+ ❯ __tests__/unslop-overview.test.tsx:31:21
+     29|     const { container } = renderOverview()
+     30|     const row = container.querySelector("[data-slot='overview-stats']")
+     31|     expect(row).not.toBeNull()
+       |                     ^
+     32|     expect(row?.querySelectorAll("[data-slot='stat-card']")).toHaveLen…
+     33|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-NOSPARK: ninguna tarjeta de métrica lleva mini-gráfico por defecto
+AssertionError: expected null not to be null
+ ❯ __tests__/unslop-overview.test.tsx:38:21
+     36|     const { container } = renderOverview()
+     37|     const row = container.querySelector("[data-slot='overview-stats']")
+     38|     expect(row).not.toBeNull()
+       |                     ^
+     39|     expect(row?.querySelector("svg")).toBeNull()
+     40|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-OPTIN: showSparkline devuelve el mini-gráfico solo a quien trae datos
+AssertionError: expected  to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ __tests__/unslop-overview.test.tsx:44:76
+     42|   it("UDC-OV-OPTIN: showSparkline devuelve el mini-gráfico solo a quie…
+     43|     const { container } = renderOverview({ showSparkline: true })
+     44|     expect(container.querySelectorAll("[data-slot='overview-stats'] sv…
+       |                                                                            ^
+     45|   })
+     46|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-HIERARCHY: la primera métrica es la protagonista y el resto no
+AssertionError: expected [] to deeply equal [ true, false, false, false ]
+
+- Expected
++ Received
+
+- [
+-   true,
+-   false,
+-   false,
+-   false,
+- ]
++ []
+
+ ❯ __tests__/unslop-overview.test.tsx:50:69
+     48|     const { container } = renderOverview()
+     49|     const cards = [...container.querySelectorAll("[data-slot='stat-car…
+     50|     expect(cards.map((card) => card.hasAttribute("data-featured"))).to…
+       |                                                                     ^
+     51|   })
+     52|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-EXPLICIT: una métrica con featured gana sobre la primera
+AssertionError: expected [] to deeply equal [ false, false, true, false ]
+
+- Expected
++ Received
+
+- [
+-   false,
+-   false,
+-   true,
+-   false,
+- ]
++ []
+
+ ❯ __tests__/unslop-overview.test.tsx:57:69
+     55|     const { container } = renderOverview({}, list)
+     56|     const cards = [...container.querySelectorAll("[data-slot='stat-car…
+     57|     expect(cards.map((card) => card.hasAttribute("data-featured"))).to…
+       |                                                                     ^
+     58|   })
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-FEATURE-OFF: featureFirst={false} conserva la cuadrícula pareja
+AssertionError: expected  to have a length of 4 but got +0
+
+- Expected
++ Received
+
+- 4
++ 0
+
+ ❯ __tests__/unslop-overview.test.tsx:62:67
+     60|   it("UDC-OV-FEATURE-OFF: featureFirst={false} conserva la cuadrícula …
+     61|     const { container } = renderOverview({ featureFirst: false })
+     62|     expect(container.querySelectorAll("[data-slot='stat-card']")).toHa…
+       |                                                                   ^
+     63|     expect(container.querySelectorAll("[data-slot='stat-card'][data-fe…
+     64|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-NOTWINS: la fila de métricas ya no es una cuadrícula de 4 columnas iguales
+AssertionError: expected null not to be null
+ ❯ __tests__/unslop-overview.test.tsx:69:21
+     67|     const { container } = renderOverview()
+     68|     const row = container.querySelector("[data-slot='overview-stats']")
+     69|     expect(row).not.toBeNull()
+       |                     ^
+     70|     expect(row?.className).not.toContain("xl:grid-cols-4")
+     71|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > OverviewDashboard · unslop-dashboard-craft > UDC-OV-ONE: con una sola métrica no hay jerarquía que fingir
+AssertionError: expected  to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ __tests__/unslop-overview.test.tsx:75:67
+     73|   it("UDC-OV-ONE: con una sola métrica no hay jerarquía que fingir", (…
+     74|     const { container } = renderOverview({}, stats.slice(0, 1))
+     75|     expect(container.querySelectorAll("[data-slot='stat-card']")).toHa…
+       |                                                                   ^
+     76|     expect(container.querySelectorAll("[data-slot='stat-card'][data-fe…
+     77|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > previews · unslop-dashboard-craft > UDC-PREVIEW-OVERVIEW: sin barras h-1, sin texto bajo 12 px y con jerarquía
+AssertionError: expected <span …(1)></span> to be null
+
+- Expected:
+null
+
++ Received:
+<span
+  class="mt-1 block h-1 w-2/3 rounded-full bg-chart-1"
+/>
+
+ ❯ __tests__/unslop-overview.test.tsx:83:55
+     81|   it("UDC-PREVIEW-OVERVIEW: sin barras h-1, sin texto bajo 12 px y con…
+     82|     const { container } = render(<OverviewPreview />)
+     83|     expect(container.querySelector(".h-1, .h-1\\.5")).toBeNull()
+       |                                                       ^
+     84|     expect(container.innerHTML).not.toMatch(/text-\[(?:[0-9]|1[01])px\…
+     85|     expect(container.querySelectorAll("[data-featured]")).toHaveLength…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > previews · unslop-dashboard-craft > UDC-PREVIEW-OVERVIEW-NOTWINS: la fila de métricas no son 4 columnas iguales
+AssertionError: expected '<div class="flex h-full min-h-36 flex…' not to contain 'grid-cols-4'
+
+Expected: "grid-cols-4"
+Received: "<div class="flex h-full min-h-36 flex-col gap-2 bg-background p-3 text-[11px]"><p class="font-medium">Resumen</p><div class="grid grid-cols-4 gap-1"><div class="rounded-md border border-border p-1.5"><p class="font-semibold tabular-nums">1.2k</p><span class="mt-1 block h-1 w-2/3 rounded-full bg-chart-1"></span></div><div class="rounded-md border border-border p-1.5"><p class="font-semibold tabular-nums">86</p><span class="mt-1 block h-1 w-2/3 rounded-full bg-chart-1"></span></div><div class="rounded-md border border-border p-1.5"><p class="font-semibold tabular-nums">4</p><span class="mt-1 block h-1 w-2/3 rounded-full bg-chart-1"></span></div><div class="rounded-md border border-border p-1.5"><p class="font-semibold tabular-nums">12</p><span class="mt-1 block h-1 w-2/3 rounded-full bg-chart-1"></span></div></div><div class="grid flex-1 grid-cols-[2fr_1fr] gap-2"><div class="rounded-md border border-border"></div><div class="rounded-md border border-border p-2 text-muted-foreground">Próximas llamadas</div></div></div>"
+
+ ❯ __tests__/unslop-overview.test.tsx:90:37
+     88|   it("UDC-PREVIEW-OVERVIEW-NOTWINS: la fila de métricas no son 4 colum…
+     89|     const { container } = render(<OverviewPreview />)
+     90|     expect(container.innerHTML).not.toContain("grid-cols-4")
+       |                                     ^
+     91|   })
+     92|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  __tests__/unslop-overview.test.tsx > previews · unslop-dashboard-craft > UDC-PREVIEW-ADMIN: admin-charts sin barras h-1.5 bajo la cifra ni texto bajo 12 px
+AssertionError: expected <div …(1)></div> to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  class="mt-2 h-1.5 w-3/4 rounded-full bg-chart-1"
+/>
+
+ ❯ __tests__/unslop-overview.test.tsx:95:55
+     93|   it("UDC-PREVIEW-ADMIN: admin-charts sin barras h-1.5 bajo la cifra n…
+     94|     const { container } = render(<AdminChartsPreview />)
+     95|     expect(container.querySelector(".h-1, .h-1\\.5")).toBeNull()
+       |                                                       ^
+     96|     expect(container.innerHTML).not.toMatch(/text-\[(?:[0-9]|1[01])px\…
+     97|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed (11)
+   Start at  13:27:26
+   Duration  1.17s (environment 43%, import 21%, tests 16%, transform 12%, setup 8%)
+

@@ -94,3 +94,81 @@
       signatures:
         - "MB-CARD-CONTRAST: every text on the hover card reaches 4.5:1 in light"
         - "MB-CARD-CONTRAST: every text on the active card reaches 4.5:1 in light"
+- schema: uis.expected-red/v1
+  spec_id: unslop-dashboard-craft
+  profile: LITE
+  green_forbidden: true
+  note: "Rojo de feat/unslop-dashboard-craft. Corre sobre la fuente de CPL bf1682d4 (StatCard con sparkline por defecto, MetricCard sin base de comparación, previews con barras h-1 y texto de 11 px, sin NOTICE de unslop). Los casos que pasan en rojo son contratos que ya se cumplen (sparkline opt-in, base del delta en StatCard, sin base inventada) y los barridos de fuente que ya estaban limpios. Los tests no se ejecutan contra tipos: el rojo es de comportamiento."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/admin-charts.tsx, registry/ui/metric-card.tsx, registry/ui/overview-dashboard.tsx@bf1682d4"
+  commands:
+    - name: stat-card
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/unslop-stat-card.test.tsx
+      exit: 1
+      failed: 4
+      passed: 3
+      log: ui-tests/logs/unslop-dashboard-craft-stat-card.expected-red.log
+    - name: metric-card
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/unslop-metric-card.test.tsx
+      exit: 1
+      failed: 5
+      passed: 3
+      log: ui-tests/logs/unslop-dashboard-craft-metric-card.expected-red.log
+    - name: overview
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/unslop-overview.test.tsx
+      exit: 1
+      failed: 11
+      passed: 0
+      log: ui-tests/logs/unslop-dashboard-craft-overview.expected-red.log
+    - name: artefactos
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/unslop-artifacts.test.tsx
+      exit: 1
+      failed: 15
+      passed: 24
+      log: ui-tests/logs/unslop-dashboard-craft-artifacts.expected-red.log
+  log: ui-tests/logs/unslop-dashboard-craft-stat-card.expected-red.log
+  signatures:
+    - UDC-STAT-DEFAULT
+    - UDC-STAT-SLOT
+    - UDC-STAT-FEATURED
+    - UDC-STAT-PLAIN
+    - UDC-METRIC-BASE
+    - UDC-METRIC-PRESETS
+    - UDC-METRIC-LONG
+    - UDC-METRIC-FEATURED
+    - UDC-METRIC-SIZE
+    - UDC-OV-SLOTS
+    - UDC-OV-NOSPARK
+    - UDC-OV-OPTIN
+    - UDC-OV-HIERARCHY
+    - UDC-OV-EXPLICIT
+    - UDC-OV-FEATURE-OFF
+    - UDC-OV-NOTWINS
+    - UDC-OV-ONE
+    - UDC-PREVIEW-OVERVIEW
+    - UDC-PREVIEW-OVERVIEW-NOTWINS
+    - UDC-PREVIEW-ADMIN
+    - UDC-DEMO-ES
+    - UDC-DEMO-EN
+    - UDC-DEMO-ADMIN
+    - UDC-DEMO-OVERVIEW
+    - UDC-DEMO-USAGE
+    - UDC-API-METRIC
+    - UDC-API-STAT
+    - UDC-API-OVERVIEW
+    - UDC-API-BUILD
+    - UDC-NOTICE
+    - UDC-DOCS
+    - UDC-SPEC
+    - "UDC-SWEEP (admin-charts.tsx, previews de admin-charts y overview-dashboard: text-[10px] y text-[11px])"
+  passing_in_red:
+    - UDC-STAT-OPTIN
+    - UDC-STAT-BASE
+    - UDC-STAT-NOBARS
+    - UDC-METRIC-TREND
+    - UDC-METRIC-NOBASE
+    - UDC-METRIC-NOCHANGE
+    - "UDC-SWEEP (6 de 9 archivos)"
+    - "UDC-SWEEP-CASE (9 de 9)"
+    - "UDC-SWEEP-CHROME (9 de 9)"
