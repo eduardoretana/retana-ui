@@ -872,7 +872,7 @@
             "description": "Cifras ficticias. El selector cambia el rango activo."
           }
         ],
-        "usage": "<StatCard label=\"Visitantes\" value={1284} previous={1100} sparkline={[12, 18, 22]} tone={1} />\n<TrendChart points={points} range={range} onRangeChange={setRange} ranges={ranges} />",
+        "usage": "<StatCard label=\"Visitantes\" value={1284} previous={1100} caption=\"vs la semana anterior\" tone={1} />\n<TrendChart points={points} range={range} onRangeChange={setRange} ranges={ranges} />",
         "api": [
           {
             "name": "tone",
@@ -882,7 +882,17 @@
           {
             "name": "StatCard",
             "type": "component",
-            "description": "Value, percent delta, optional sparkline."
+            "description": "Value, percent delta with its comparison base (caption). No mini chart by default."
+          },
+          {
+            "name": "showSparkline",
+            "type": "boolean",
+            "description": "Opt in to the mini line next to the delta (needs sparkline data). Discouraged on metric cards: the delta and its base already carry the trend. Default false."
+          },
+          {
+            "name": "featured",
+            "type": "boolean",
+            "description": "StatCard lead metric: larger figure and data-featured, so a row of cards is not four identical twins. Default false."
           },
           {
             "name": "TrendChart",
@@ -906,7 +916,7 @@
           }
         ]
       },
-      "docs": "Charts read the host --chart-1 through --chart-5 tokens. No hex colors ship with the item."
+      "docs": "Charts read the host --chart-1 through --chart-5 tokens. No hex colors ship with the item. Dashboard craft criteria follow unslop by Damir Sokolovsky (@heydamir, https://github.com/heydamir/unslop), CC BY 4.0; changes: criteria reduced to our own checks, no code or text copied (see NOTICE)."
     },
     {
       "author": "Eduardo Retana",
@@ -965,7 +975,17 @@
           {
             "name": "stats",
             "type": "OverviewStat[]",
-            "description": "Passed through to StatCard, including tone and sparkline."
+            "description": "Passed through to StatCard: tone, caption (the comparison base) and featured. sparkline data is drawn only with showSparkline."
+          },
+          {
+            "name": "featureFirst",
+            "type": "boolean",
+            "description": "Make the first stat the lead metric when none sets featured, so the row is not four identical cards. false keeps the even grid. Default true."
+          },
+          {
+            "name": "showSparkline",
+            "type": "boolean",
+            "description": "Draw each stat's sparkline data. Discouraged: the delta and its base already carry the trend. Default false."
           },
           {
             "name": "trend",
@@ -994,7 +1014,7 @@
           }
         ]
       },
-      "docs": "Presentational. The admin-kit block is what fills it from the in-memory adapter."
+      "docs": "Presentational. The admin-kit block is what fills it from the in-memory adapter. Dashboard craft criteria follow unslop by Damir Sokolovsky (@heydamir, https://github.com/heydamir/unslop), CC BY 4.0; changes: criteria reduced to our own checks, no code or text copied (see NOTICE)."
     },
     {
       "author": "Eduardo Retana",
@@ -5397,7 +5417,7 @@
             "description": "Un resumen compacto de un número, con etiqueta y contexto."
           }
         ],
-        "usage": "<MetricCard label=\"Orders\" value={128} context=\"This week\" change=\"+12\" />",
+        "usage": "<MetricCard label=\"Orders\" value={128} context=\"This week\" change=\"+12 %\" comparisonLabel={metricCardComparisonEn.lastMonth} />",
         "api": [
           {
             "name": "label",
@@ -5422,7 +5442,17 @@
           {
             "name": "change",
             "type": "string",
-            "description": "change"
+            "description": "Signed delta, e.g. +12 %. Colors the badge up or down."
+          },
+          {
+            "name": "comparisonLabel",
+            "type": "string",
+            "description": "What change is measured against, shown next to the delta (e.g. vs last month). A delta with no base cannot be read: set it whenever you show change. Ignored without change; no base is assumed."
+          },
+          {
+            "name": "metricCardComparisonEn / metricCardComparisonEs",
+            "type": "const",
+            "description": "Ready bases for comparisonLabel: lastPeriod, lastWeek, lastMonth, lastYear. Es: vs el mes pasado, vs la semana pasada."
           },
           {
             "name": "className / classNames",
@@ -5436,7 +5466,7 @@
           }
         ]
       },
-      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion.",
+      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion. Dashboard craft criteria follow unslop by Damir Sokolovsky (@heydamir, https://github.com/heydamir/unslop), CC BY 4.0; changes: criteria reduced to our own checks, no code or text copied (see NOTICE).",
       "files": [
         {
           "path": "registry/ui/metric-card.tsx",

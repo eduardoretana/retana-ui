@@ -603,9 +603,9 @@ function OverviewScreen({ data, onOpen }: { data: AdminSeed; onOpen: (href: stri
       {...CHART_ES}
       onOpen={onOpen}
       stats={[
-        { id: "visitors", label: "Visitantes", value: nowSum.visitors, previous: prevSum.visitors, sparkline: current.daily.map((d) => d.visitors), tone: 1, caption: "vs. la semana anterior" },
-        { id: "views", label: "Páginas vistas", value: nowSum.views, previous: prevSum.views, sparkline: current.daily.map((d) => d.views), tone: 2, caption: "vs. la semana anterior" },
-        { id: "clicks", label: "Clics", value: nowSum.clicks, previous: prevSum.clicks, sparkline: current.daily.map((d) => d.clicks), tone: 3, caption: "vs. la semana anterior" },
+        { id: "visitors", label: "Visitantes", value: nowSum.visitors, previous: prevSum.visitors, tone: 1, caption: "vs. la semana anterior" },
+        { id: "views", label: "Páginas vistas", value: nowSum.views, previous: prevSum.views, tone: 2, caption: "vs. la semana anterior" },
+        { id: "clicks", label: "Clics", value: nowSum.clicks, previous: prevSum.clicks, tone: 3, caption: "vs. la semana anterior" },
         { id: "calls", label: "Llamadas por venir", value: upcoming.length, tone: 4 },
       ]}
       trend={current.daily.map((day) => ({ label: day.date.slice(5), visitors: day.visitors, views: day.views }))}
@@ -635,9 +635,9 @@ function AnalyticsScreen({ data }: { data: AdminSeed }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Visitantes" value={sum.visitors} previous={prevSum.visitors} sparkline={snap.daily.map((d) => d.visitors)} tone={1} caption="periodo anterior" />
-        <StatCard label="Páginas vistas" value={sum.views} previous={prevSum.views} sparkline={snap.daily.map((d) => d.views)} tone={2} caption="periodo anterior" />
-        <StatCard label="Clics" value={sum.clicks} previous={prevSum.clicks} tone={3} caption="periodo anterior" />
+        <StatCard label="Visitantes" value={sum.visitors} previous={prevSum.visitors} tone={1} caption="vs el periodo anterior" />
+        <StatCard label="Páginas vistas" value={sum.views} previous={prevSum.views} tone={2} caption="vs el periodo anterior" />
+        <StatCard label="Clics" value={sum.clicks} previous={prevSum.clicks} tone={3} caption="vs el periodo anterior" />
       </div>
       <TrendChart
         title="Tendencia"
