@@ -31,6 +31,8 @@ export type ProposalMetric = {
   suffix?: string
   context: string
   change?: string
+  /** What `change` is measured against, e.g. "vs el mes pasado". */
+  comparisonLabel?: string
   sparkline?: number[]
   sparklineLabel?: string
 }
@@ -109,6 +111,7 @@ export function ProposalDashboard({
               suffix={metric.suffix}
               context={metric.context}
               change={metric.change}
+              comparisonLabel={metric.comparisonLabel}
             />
             {metric.sparkline ? (
               <Sparkline

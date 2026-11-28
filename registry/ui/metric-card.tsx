@@ -19,12 +19,34 @@ export type MetricCardClassNames = {
   context?: string
 }
 
+/** Comparison bases for `comparisonLabel`, in English (host default copy). */
+export const metricCardComparisonEn = {
+  lastPeriod: "vs previous period",
+  lastWeek: "vs last week",
+  lastMonth: "vs last month",
+  lastYear: "vs last year",
+} as const
+
+/** Comparison bases for `comparisonLabel`, in es-MX. */
+export const metricCardComparisonEs = {
+  lastPeriod: "vs el periodo anterior",
+  lastWeek: "vs la semana pasada",
+  lastMonth: "vs el mes pasado",
+  lastYear: "vs el año pasado",
+} as const
+
 export type MetricCardProps = {
   label: string
   value: number
   suffix?: string
   context: string
   change?: string
+  /**
+   * What `change` is measured against, e.g. `metricCardComparisonEs.lastMonth`. A delta with
+   * no base ("+12 %") cannot be read, so set it whenever you show `change` (unslop RUI-COPY-001).
+   * Ignored without `change`; nothing is assumed when it is omitted.
+   */
+  comparisonLabel?: string
   /** Inverted surface. Stays on foreground so it differs from primary. */
   featured?: boolean
   className?: string
@@ -102,7 +124,7 @@ function trendOf(change: string) {
   return undefined
 }
 
-export function MetricCard({ label, value, suffix, context, change, featured = false, className, classNames }: MetricCardProps) {
+export function MetricCard({ label, value, suffix, context, change, comparisonLabel, featured = false, className, classNames }: MetricCardProps) {
   const reduceMotion = !!useReducedMotion()
   const trend = change ? trendOf(change) : undefined
   return (
@@ -124,7 +146,8 @@ export function MetricCard({ label, value, suffix, context, change, featured = f
           {change ? (
             <motion.span
               key="change"
-              className="inline-flex shrink-0"
+              data-slot="metric-card-change-group"
+              className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96, transition: { duration: motionPresets.duration.fast } }}
@@ -143,6 +166,14 @@ export function MetricCard({ label, value, suffix, context, change, featured = f
               >
                 <Swap text={change} morph />
               </Badge>
+              {comparisonLabel ? (
+                <>
+                  {" "}
+                  <span data-slot="metric-card-comparison" className={cn("min-w-0 text-xs wrap-anywhere", featured ? "text-background/80" : "text-muted-foreground")}>
+                    {comparisonLabel}
+                  </span>
+                </>
+              ) : null}
             </motion.span>
           ) : null}
         </AnimatePresence>

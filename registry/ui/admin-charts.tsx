@@ -20,7 +20,23 @@ export type StatCardProps = {
   value: number
   previous?: number
   tone?: ChartTone
+  /**
+   * Values for the optional mini line. Drawn only with `showSparkline`; passing data alone
+   * no longer adds a chart under the figure.
+   */
   sparkline?: readonly number[]
+  /**
+   * Opt in to the mini line next to the delta. Discouraged on metric cards: the delta and
+   * its comparison base already carry the trend, and a decorative line under every figure
+   * reads as filler (unslop RUI-STAT-001). Default `false`.
+   */
+  showSparkline?: boolean
+  /**
+   * Lead metric: larger figure and `data-featured`. Use it for the one number the reader
+   * should see first, so a row of cards is not four identical twins. Default `false`.
+   */
+  featured?: boolean
+  /** Comparison base shown after the delta, e.g. "vs la semana anterior". */
   caption?: string
   className?: string
   format?: (value: number) => string
@@ -32,6 +48,8 @@ export function StatCard({
   previous,
   tone = 1,
   sparkline,
+  showSparkline = false,
+  featured = false,
   caption,
   className,
   format = (n) => formatNumber(n),
@@ -39,20 +57,19 @@ export function StatCard({
   const delta = previous == null ? null : percentDelta(value, previous)
   const up = delta != null && delta > 0
   const down = delta != null && delta < 0
+  const drawLine = showSparkline && sparkline != null && sparkline.length > 1
   return (
-    <Card className={className}>
+    <Card data-slot="stat-card" data-featured={featured ? "" : undefined} className={cn("min-w-0", className)}>
       <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{format(value)}</CardTitle>
+        <CardDescription className="wrap-anywhere">{label}</CardDescription>
+        <CardTitle className={cn("tabular-nums wrap-anywhere", featured ? "text-4xl" : "text-2xl")}>{format(value)}</CardTitle>
       </CardHeader>
       <CardContent className="flex items-end justify-between gap-3">
-        <p className={cn("text-xs", up || down ? "text-foreground" : "text-muted-foreground")}>
+        <p className={cn("min-w-0 text-xs wrap-anywhere", up || down ? "text-foreground" : "text-muted-foreground")}>
           {delta == null ? (caption ?? "") : formatPercentDelta(delta)}
           {caption && delta != null ? <span className="text-muted-foreground"> {caption}</span> : null}
         </p>
-        {sparkline && sparkline.length > 1 ? (
-          <Sparkline values={sparkline} tone={tone} />
-        ) : null}
+        {drawLine ? <Sparkline values={sparkline} tone={tone} /> : null}
       </CardContent>
     </Card>
   )
@@ -282,7 +299,7 @@ export function Heatmap({
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <div className="min-w-[36rem]">
-          <div className="grid grid-cols-[2.5rem_repeat(24,minmax(0,1fr))] gap-0.5 text-[10px] text-muted-foreground">
+          <div className="grid grid-cols-[2.5rem_repeat(24,minmax(0,1fr))] gap-0.5 text-xs text-muted-foreground">
             <span />
             {Array.from({ length: 24 }, (_, hour) => (
               <span key={hour} className="text-center">

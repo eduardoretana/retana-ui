@@ -12,7 +12,10 @@ export type OverviewStat = {
   previous?: number
   sparkline?: readonly number[]
   tone?: ChartTone
+  /** Comparison base shown after the delta, e.g. "vs la semana anterior". */
   caption?: string
+  /** Lead metric. When any stat sets it, only those stats lead; otherwise `featureFirst` decides. */
+  featured?: boolean
 }
 
 export type OverviewCount = {
@@ -29,6 +32,13 @@ export type OverviewUpcoming = {
 
 export type OverviewDashboardProps = {
   stats: readonly OverviewStat[]
+  /**
+   * Make the first stat the lead metric when none sets `featured`, so the row is not four
+   * identical cards. Pass `false` to keep the even grid. Default `true`.
+   */
+  featureFirst?: boolean
+  /** Draw each stat's `sparkline` data. Discouraged: the delta and its base already carry the trend. Default `false`. */
+  showSparkline?: boolean
   trend: readonly TrendPoint[]
   upcoming: readonly OverviewUpcoming[]
   counts: readonly OverviewCount[]
@@ -45,6 +55,8 @@ export type OverviewDashboardProps = {
 
 export function OverviewDashboard({
   stats,
+  featureFirst = true,
+  showSparkline = false,
   trend,
   upcoming,
   counts,
@@ -58,19 +70,29 @@ export function OverviewDashboard({
   viewsLabel = "Page views",
   className,
 }: OverviewDashboardProps) {
+  const explicit = stats.some((stat) => stat.featured === true)
+  const leads = (stat: OverviewStat, index: number) =>
+    explicit ? stat.featured === true : featureFirst && stats.length > 1 && index === 0
+  const hierarchy = stats.some(leads)
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
+      <div
+        data-slot="overview-stats"
+        className={cn("gap-3", hierarchy ? "flex flex-wrap" : "grid sm:grid-cols-2 xl:grid-cols-4")}
+      >
+        {stats.map((stat, index) => (
           <StatCard
             key={stat.id}
             label={stat.label}
             value={stat.value}
             previous={stat.previous}
             sparkline={stat.sparkline}
+            showSparkline={showSparkline}
+            featured={hierarchy && leads(stat, index)}
             tone={stat.tone}
             caption={stat.caption}
+            className={hierarchy ? (leads(stat, index) ? "max-w-full grow-[2] basis-96" : "grow basis-48") : undefined}
           />
         ))}
       </div>
