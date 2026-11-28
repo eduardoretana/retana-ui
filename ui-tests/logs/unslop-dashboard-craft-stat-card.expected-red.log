@@ -1,0 +1,107 @@
+
+ RUN  v5.0.2 /workspace/reel-2026-11-28/retana-ui
+
+ × __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-DEFAULT: sin showSparkline no pinta mini-gráfico aunque haya datos 40ms
+   → expected SVGSVGElement{ …(2) } to be null
+ ✓ __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-OPTIN: con showSparkline pinta el mini-gráfico decorativo 4ms
+ × __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-SLOT: la tarjeta se identifica como stat-card 4ms
+   → expected null not to be null
+ × __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-FEATURED: featured marca la tarjeta y agranda la cifra 4ms
+   → expect(received).toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ × __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-PLAIN: sin featured la cifra se queda en text-2xl y no hay data-featured 3ms
+   → expect(received).not.toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ✓ __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-BASE: el delta lleva su base de comparación 2ms
+ ✓ __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-NOBARS: ninguna barra decorativa h-1 bajo la cifra 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-DEFAULT: sin showSparkline no pinta mini-gráfico aunque haya datos
+AssertionError: expected SVGSVGElement{ …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+<svg
+  aria-hidden="true"
+  class="shrink-0"
+  height="32"
+  viewBox="0 0 96 32"
+  width="96"
+>
+  <path
+    d="M0.0,18.1L19.2,11.7L38.4,13.9L57.6,7.4L76.8,9.6L96.0,1.0"
+    fill="none"
+    stroke="var(--chart-1)"
+    stroke-width="1.5"
+  />
+</svg>
+
+ ❯ __tests__/unslop-stat-card.test.tsx:16:44
+     14|   it("UDC-STAT-DEFAULT: sin showSparkline no pinta mini-gráfico aunque…
+     15|     const { container } = render(<StatCard label="Visitantes" value={1…
+     16|     expect(container.querySelector("svg")).toBeNull()
+       |                                            ^
+     17|   })
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-SLOT: la tarjeta se identifica como stat-card
+AssertionError: expected null not to be null
+ ❯ __tests__/unslop-stat-card.test.tsx:28:68
+     26|   it("UDC-STAT-SLOT: la tarjeta se identifica como stat-card", () => {
+     27|     const { container } = render(<StatCard label="Llamadas" value={4} …
+     28|     expect(container.querySelector("[data-slot='stat-card']")).not.toB…
+       |                                                                    ^
+     29|   })
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-FEATURED: featured marca la tarjeta y agranda la cifra
+Error: expect(received).toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ❯ __tests__/unslop-stat-card.test.tsx:34:18
+     32|     const { container } = render(<StatCard label="Visitantes" value={1…
+     33|     const card = container.querySelector("[data-slot='stat-card']")
+     34|     expect(card).toHaveAttribute("data-featured")
+       |                  ^
+     35|     expect(card?.querySelector("[data-slot='card-title']")?.className)…
+     36|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  __tests__/unslop-stat-card.test.tsx > StatCard · unslop-dashboard-craft > UDC-STAT-PLAIN: sin featured la cifra se queda en text-2xl y no hay data-featured
+Error: expect(received).not.toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ❯ __tests__/unslop-stat-card.test.tsx:41:22
+     39|     const { container } = render(<StatCard label="Visitantes" value={1…
+     40|     const card = container.querySelector("[data-slot='stat-card']")
+     41|     expect(card).not.toHaveAttribute("data-featured")
+       |                      ^
+     42|     expect(card?.querySelector("[data-slot='card-title']")?.className)…
+     43|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  13:27:19
+   Duration  1.09s (environment 49%, import 23%, transform 11%, setup 10%, tests 6%)
+
