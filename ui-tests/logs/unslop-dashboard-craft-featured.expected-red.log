@@ -1,0 +1,67 @@
+
+ RUN  v5.0.2 /workspace/reel-2026-11-28/retana-ui
+
+ × __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-VALUE: la cifra usa text-background, no text-foreground 94ms
+   → expected 'relative inline-flex min-w-0 flex-col…' to contain 'text-background'
+ × __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-TEXT: etiqueta y contexto usan text-background con opacidad, no muted 29ms
+   → expected 'min-w-0 text-sm text-muted-foreground' to contain 'text-background/'
+ × __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-BADGE: el badge del delta se lee sobre la superficie invertida 21ms
+   → expected 'group/badge inline-flex w-fit shrink-…' to contain 'text-background'
+ ✓ __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-PLAIN: sin featured nada de esto cambia 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-VALUE: la cifra usa text-background, no text-foreground
+AssertionError: expected 'relative inline-flex min-w-0 flex-col…' to contain 'text-background'
+
+Expected: "text-background"
+Received: "relative inline-flex min-w-0 flex-col text-3xl leading-none font-medium text-foreground tabular-nums"
+
+ ❯ __tests__/unslop-metric-card-featured.test.tsx:43:30
+     41|   it("UDC-FEAT-VALUE: la cifra usa text-background, no text-foreground…
+     42|     const { value } = renderFeatured()
+     43|     expect(value?.className).toContain("text-background")
+       |                              ^
+     44|     expect(value?.className).not.toContain("text-foreground")
+     45|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-TEXT: etiqueta y contexto usan text-background con opacidad, no muted
+AssertionError: expected 'min-w-0 text-sm text-muted-foreground' to contain 'text-background/'
+
+Expected: "text-background/"
+Received: "min-w-0 text-sm text-muted-foreground"
+
+ ❯ __tests__/unslop-metric-card-featured.test.tsx:50:31
+     48|     const { label, context } = renderFeatured()
+     49|     for (const node of [label, context]) {
+     50|       expect(node?.className).toContain("text-background/")
+       |                               ^
+     51|       expect(node?.className).not.toContain("text-muted-foreground")
+     52|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  __tests__/unslop-metric-card-featured.test.tsx > MetricCard featured · legibilidad sobre la superficie invertida > UDC-FEAT-BADGE: el badge del delta se lee sobre la superficie invertida
+AssertionError: expected 'group/badge inline-flex w-fit shrink-…' to contain 'text-background'
+
+Expected: "text-background"
+Received: "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border text-xs whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! [a]:hover:bg-muted [a]:hover:text-muted-foreground h-auto px-2 py-0.5 font-normal tabular-nums border-transparent bg-primary/10 text-primary"
+
+ ❯ __tests__/unslop-metric-card-featured.test.tsx:57:30
+     55|   it("UDC-FEAT-BADGE: el badge del delta se lee sobre la superficie in…
+     56|     const { badge } = renderFeatured()
+     57|     expect(badge?.className).toContain("text-background")
+       |                              ^
+     58|     expect(badge?.className).not.toMatch(/text-(?:primary|destructive|…
+     59|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  13:53:49
+   Duration  2.90s (environment 53%, import 21%, setup 10%, transform 9%, tests 6%)
+

@@ -172,3 +172,20 @@
     - "UDC-SWEEP (6 de 9 archivos)"
     - "UDC-SWEEP-CASE (9 de 9)"
     - "UDC-SWEEP-CHROME (9 de 9)"
+  fix_rounds:
+    - round: 1
+      finding: "F-001 (capturas propias, no del Auditor)"
+      rule: RUI-CONTRAST-001
+      note: "En MetricCard featured la cifra, el badge y los textos conservaban los colores del fondo normal sobre bg-foreground: cifra negra sobre negro. Ya ocurría en CPL bf1682d4; lo destapó el caso featured del estrés. Rojo sobre 623a184a."
+      base_head: 623a184a100090889feaa77b90008a88aef8907a
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/unslop-metric-card-featured.test.tsx
+      exit: 1
+      failed: 3
+      passed: 1
+      log: ui-tests/logs/unslop-dashboard-craft-featured.expected-red.log
+      signatures:
+        - UDC-FEAT-VALUE
+        - UDC-FEAT-TEXT
+        - UDC-FEAT-BADGE
+      passing_in_red:
+        - UDC-FEAT-PLAIN
