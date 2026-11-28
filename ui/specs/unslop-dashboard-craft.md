@@ -44,7 +44,8 @@ states: [default, featured, optin_sparkline, no_base, long_base, empty, i18n_lon
 | AC-5 | Previews limpias | sin `.h-1`/`.h-1.5`, sin texto bajo 12 px, jerarquía en la fila | `UDC-PREVIEW-*`, `UDC-SWEEP` |
 | AC-6 | Oficio de rótulos y cromo | 0 `uppercase`/`tracking-wide*`, 0 degradados, 0 `animate-pulse` en las piezas tocadas | `UDC-SWEEP-CASE`, `UDC-SWEEP-CHROME` |
 | AC-7 | Contrato y atribución | `registry.json` documenta las props nuevas; `public/r` al día; `NOTICE` y `docs` atribuyen a unslop (CC BY 4.0) con nota de cambios | `UDC-API-*`, `UDC-NOTICE`, `UDC-DOCS` |
-| AC-8 | Sin overflow ni salto | 0 px de overflow horizontal a 390 y 1280, claro y oscuro; con reduced-motion sin movimiento | capturas del harness 21db9481 (`renders.yaml`) |
+| AC-8 | La tarjeta `featured` se lee | cifra, etiqueta, contexto, badge y base con `text-background` sobre `bg-foreground` (antes: cifra negra sobre negro, ya en CPL bf1682d4) | `UDC-FEAT-*`, `UDC-METRIC-FEATURED`, capturas del estrés |
+| AC-9 | Sin overflow ni salto | 0 px de overflow horizontal a 390 y 1280, claro y oscuro; con reduced-motion sin movimiento | capturas del harness 21db9481 (`renders.yaml`) |
 
 ## Estados
 
@@ -65,4 +66,5 @@ states: [default, featured, optin_sparkline, no_base, long_base, empty, i18n_lon
 ## Rojo y verde
 
 - Rojo declarado en `ui-tests/expected-red.yaml` (spec `unslop-dashboard-craft`): 35 fallan y 30 pasan sobre CPL bf1682d4. Los que pasan en rojo son contratos que ya se cumplían.
+- Ronda de arreglo 1 (hallazgo de las capturas propias, RUI-CONTRAST-001): `MetricCard featured` ya era ilegible en CPL (cifra y badge del color del fondo normal sobre `bg-foreground`). Rojo 3 fallan y 1 pasa (`__tests__/unslop-metric-card-featured.test.tsx`), verde en el commit siguiente. Ninguna pieza del repo usa `featured` hoy, así que el cambio de apariencia no afecta a consumidores conocidos.
 - Las reglas candidatas (RUI-STAT-001, RUI-COPY-001/002, RUI-CHROME-001, RUI-TYPE-002, RUI-LAYOUT-010, RUI-CHART-001, RUI-ICON-001, RUI-ANIM-LOOP-001) viven en `propuesta/0004-unslop-learnings.md` y se promueven al hub por VibeBot, no desde este PR.

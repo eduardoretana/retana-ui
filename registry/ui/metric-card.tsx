@@ -139,7 +139,7 @@ export function MetricCard({ label, value, suffix, context, change, comparisonLa
       )}
     >
       <CardHeader className="flex-row items-start justify-between gap-3">
-        <span data-slot="metric-card-label" className={cn("min-w-0 text-sm text-muted-foreground", classNames?.label)}>
+        <span data-slot="metric-card-label" className={cn("min-w-0 text-sm", featured ? "text-background/70" : "text-muted-foreground", classNames?.label)}>
           <Swap text={label} block />
         </span>
         <AnimatePresence initial={false}>
@@ -161,6 +161,7 @@ export function MetricCard({ label, value, suffix, context, change, comparisonLa
                   "h-auto border-border px-2 py-0.5 font-normal text-muted-foreground tabular-nums",
                   trend === "up" && "border-transparent bg-primary/10 text-primary",
                   trend === "down" && "border-transparent bg-destructive/10 text-destructive",
+                  featured && "border-transparent bg-background/15 text-background",
                   classNames?.change,
                 )}
               >
@@ -179,8 +180,8 @@ export function MetricCard({ label, value, suffix, context, change, comparisonLa
         </AnimatePresence>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <AnimatedCounter value={value} suffix={suffix} animateOnView className={classNames?.value} />
-        <p data-slot="metric-card-context" className={cn("text-sm text-muted-foreground", classNames?.context)}>
+        <AnimatedCounter value={value} suffix={suffix} animateOnView className={cn(featured && "text-background", classNames?.value)} />
+        <p data-slot="metric-card-context" className={cn("text-sm", featured ? "text-background/70" : "text-muted-foreground", classNames?.context)}>
           <Swap text={context} block />
         </p>
       </CardContent>
