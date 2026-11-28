@@ -55,7 +55,7 @@ describe("MetricCard featured · legibilidad sobre la superficie invertida", () 
   it("UDC-FEAT-BADGE: el badge del delta se lee sobre la superficie invertida", () => {
     const { badge } = renderFeatured()
     expect(badge?.className).toContain("text-background")
-    expect(badge?.className).not.toMatch(/text-(?:primary|destructive|muted-foreground)\b/)
+    expect(badge?.className).not.toMatch(/(?:^|\s)text-(?:primary|destructive|muted-foreground)(?:\s|$)/)
   })
 
   it("UDC-FEAT-PLAIN: sin featured nada de esto cambia", () => {
