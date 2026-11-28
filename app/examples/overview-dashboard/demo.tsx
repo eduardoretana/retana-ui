@@ -16,9 +16,9 @@ export function OverviewDashboardDemo() {
         visitorsLabel="Visitantes"
         viewsLabel="Páginas vistas"
         stats={[
-          { id: "visitors", label: "Visitantes", value: 1284, previous: 1100, sparkline: [12, 18, 16, 22, 20, 28], tone: 1, caption: "semana anterior" },
-          { id: "views", label: "Páginas", value: 2408, previous: 2300, sparkline: [30, 28, 34, 32, 40, 36], tone: 2, caption: "semana anterior" },
-          { id: "calls", label: "Llamadas", value: 4, previous: 6, tone: 3, caption: "semana anterior" },
+          { id: "visitors", label: "Visitantes", value: 1284, previous: 1100, tone: 1, caption: "vs la semana anterior" },
+          { id: "views", label: "Páginas", value: 2408, previous: 2300, tone: 2, caption: "vs la semana anterior" },
+          { id: "calls", label: "Llamadas", value: 4, previous: 6, tone: 3, caption: "vs la semana anterior" },
           { id: "projects", label: "En portada", value: 6, previous: 6, tone: 4 },
         ]}
         trend={[
