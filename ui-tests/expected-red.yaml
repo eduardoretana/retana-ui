@@ -94,3 +94,35 @@
       signatures:
         - "MB-CARD-CONTRAST: every text on the hover card reaches 4.5:1 in light"
         - "MB-CARD-CONTRAST: every text on the active card reaches 4.5:1 in light"
+- schema: uis.expected-red/v1
+  spec_id: rich-text-editor-tareas-codigo-conteo
+  profile: STANDARD
+  green_forbidden: true
+  note: "PR-1 del editor (tareas, código con lenguaje, conteo, modo compacto, Tab, etiquetas es-MX y meta del registro). Las pruebas corren sobre registry/ui/rich-text-editor.tsx de CPL bf1682d4, sin las opciones nuevas. RTE-COMPAT-DEFAULT pasa en rojo a propósito: fija la salida de CPL sin opciones."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/rich-text-editor.tsx@bf1682d4"
+  commands:
+    - name: rte-pr1
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/rich-text-editor-features.test.tsx __tests__/rich-text-editor-plp.test.ts
+      exit: 1
+      failed: 15
+      passed: 1
+      log: ui-tests/logs/rich-text-editor.expected-red.log
+  log: ui-tests/logs/rich-text-editor.expected-red.log
+  signatures:
+    - RTE-TASK-MD
+    - RTE-TASK-PASTE
+    - RTE-TASK-KBD
+    - RTE-CODE-LANG
+    - RTE-CODE-COPY
+    - RTE-COUNT
+    - RTE-COMPACT-SUBMIT
+    - RTE-KBD-LI-NOOP
+    - RTE-KBD-ESC-TAB
+    - RTE-LABELS-ES
+    - RTE-PLP-SCENES
+    - RTE-PLP-META
+    - RTE-PLP-CREDIT
+  passing_in_red:
+    - RTE-COMPAT-DEFAULT

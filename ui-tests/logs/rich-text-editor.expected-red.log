@@ -1,0 +1,1386 @@
+
+ RUN  v5.0.2 <repo>
+
+ × __tests__/rich-text-editor-plp.test.ts > rich-text-editor PLP > RTE-PLP-SCENES: meta.scenes names every scene in es-MX and English, with the files in place 9ms
+   → expected [] to deeply equal ArrayContaining{…}
+ × __tests__/rich-text-editor-plp.test.ts > rich-text-editor PLP > RTE-PLP-META: usage names the editor with aria-label and the API types are whole 2ms
+   → expected '<RichTextEditor label="Notes" onChang…' to contain 'aria-label='
+ × __tests__/rich-text-editor-plp.test.ts > rich-text-editor PLP > RTE-PLP-CREDIT: Arc UI stays credited and shadcn/studio is recorded as a clean-room reference 2ms
+   → expected 'Retana UI is Copyright (c) 2026 Eduar…' to match /shadcn\/…/studio[\s\S]*rich-text-editor
+ ✓ __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-COMPAT-DEFAULT: without options the converters keep the CPL output byte for byte 23ms
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-MD: GFM task items round-trip through HTML 7ms
+   → expected '<ul><li>[ ] bisque</li><li>[x] glaze<…' to contain '<li data-checked="false">bisque</li>'
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-PASTE: pasted checkboxes become task items and the input is dropped 4ms
+   → expected '<ul><li> uno</li><li> dos</li></ul>' to be '<ul data-type="tasks"><li data-checke…' // Object.is equality
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-KBD: a task is a named checkbox and Mod+Enter toggles it 117ms
+   → Unable to find an accessible element with the role "checkbox" and name "comprar arcilla"
+
+Here are the accessible roles:
+
+  list:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-KBD: typing [ ] and a space at the start of a line makes a task 19ms
+   → expect(received).toBeInTheDocument()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-CODE-LANG: a fence keeps its language and the block offers a named language select 1ms
+   → expected '<pre>const cone = 6</pre>' to be '<pre data-language="ts">const cone = …' // Object.is equality
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-CODE-COPY: the copy button copies the code and says so 13ms
+   → Unable to find an accessible element with the role "button" and name "Copy code"
+
+Here are the accessible roles:
+
+  textbox:
+
+  Name "Nota":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-COUNT: the footer counts words and characters and the value carries them 5ms
+   → expect(received).toBeInTheDocument()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-COMPACT-SUBMIT: the compact variant submits on Mod+Enter and offers no headings 11ms
+   → expected true to be false // Object.is equality
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-KBD-LI-NOOP: Tab on a first list item that cannot indent leaves the editor 14ms
+   → expected false to be true // Object.is equality
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-KBD-ESC-TAB: after Escape, Tab in a code block moves focus instead of inserting spaces 11ms
+   → expected false to be true // Object.is equality
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-LABELS-ES: the es-MX label set names the toolbar and its buttons 1ms
+   → expected undefined to be truthy
+ × __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-LABELS-ES: the slash menu and the code chrome speak es-MX 11ms
+   → Unable to find an accessible element with the role "button" and name "Copiar código"
+
+Here are the accessible roles:
+
+  textbox:
+
+  Name "Nota":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-MD: GFM task items round-trip through HTML
+AssertionError: expected '<ul><li>[ ] bisque</li><li>[x] glaze<…' to contain '<li data-checked="false">bisque</li>'
+
+Expected: "<li data-checked="false">bisque</li>"
+Received: "<ul><li>[ ] bisque</li><li>[x] glaze<ul><li>[ ] cone 6</li></ul></li></ul>"
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:46:18
+     44|   it("RTE-TASK-MD: GFM task items round-trip through HTML", () => {
+     45|     const html = toHtml("- [ ] bisque\n- [x] glaze\n  - [ ] cone 6", {…
+     46|     expect(html).toContain('<li data-checked="false">bisque</li>')
+       |                  ^
+     47|     expect(html).toContain('<li data-checked="true">glaze<ul data-type…
+     48|     expect(html.startsWith('<ul data-type="tasks">')).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-PASTE: pasted checkboxes become task items and the input is dropped
+AssertionError: expected '<ul><li> uno</li><li> dos</li></ul>' to be '<ul data-type="tasks"><li data-checke…' // Object.is equality
+
+Expected: "<ul data-type="tasks"><li data-checked="true">uno</li><li data-checked="false">dos</li></ul>"
+Received: "<ul><li> uno</li><li> dos</li></ul>"
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:54:18
+     52|   it("RTE-TASK-PASTE: pasted checkboxes become task items and the inpu…
+     53|     const html = clean('<ul><li><input type="checkbox" checked> uno</l…
+     54|     expect(html).toBe('<ul data-type="tasks"><li data-checked="true">u…
+       |                  ^
+     55|   })
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-KBD: a task is a named checkbox and Mod+Enter toggles it
+TestingLibraryElementError: Unable to find an accessible element with the role "checkbox" and name "comprar arcilla"
+
+Here are the accessible roles:
+
+  list:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ __tests__/rich-text-editor-features.test.tsx:61:33
+     59|     render(<Editor aria-label="Nota" features={{ tasks: true }} defaul…
+     60|     const editor = screen.getByRole("textbox", { name: "Nota" })
+     61|     const item = within(editor).getByRole("checkbox", { name: "comprar…
+       |                                 ^
+     62|     expect(item).toHaveAttribute("aria-checked", "false")
+     63|     editor.focus()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-TASK-KBD: typing [ ] and a space at the start of a line makes a task
+Error: expect(received).toBeInTheDocument()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ❯ __tests__/rich-text-editor-features.test.tsx:80:86
+     78|     caretIn(paragraph.firstChild!, 4)
+     79|     editor.dispatchEvent(new InputEvent("input", { bubbles: true, inpu…
+     80|     expect(editor.querySelector('ul[data-type="tasks"] > li[data-check…
+       |                                                                                      ^
+     81|   })
+     82|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-CODE-LANG: a fence keeps its language and the block offers a named language select
+AssertionError: expected '<pre>const cone = 6</pre>' to be '<pre data-language="ts">const cone = …' // Object.is equality
+
+Expected: "<pre data-language="ts">const cone = 6</pre>"
+Received: "<pre>const cone = 6</pre>"
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:85:18
+     83|   it("RTE-CODE-LANG: a fence keeps its language and the block offers a…
+     84|     const html = toHtml("```ts\nconst cone = 6\n```", { languages: tru…
+     85|     expect(html).toBe('<pre data-language="ts">const cone = 6</pre>')
+       |                  ^
+     86|     expect(htmlToMarkdown(html)).toBe("```ts\nconst cone = 6\n```")
+     87|     const onChange = vi.fn()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-CODE-COPY: the copy button copies the code and says so
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Copy code"
+
+Here are the accessible roles:
+
+  textbox:
+
+  Name "Nota":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ __tests__/rich-text-editor-features.test.tsx:99:28
+     97|     Object.defineProperty(navigator, "clipboard", { value: { writeText…
+     98|     render(<Editor aria-label="Nota" features={{ code: {} }} defaultMa…
+     99|     fireEvent.click(screen.getByRole("button", { name: "Copy code" }))
+       |                            ^
+    100|     await waitFor(() => expect(writeText).toHaveBeenCalledWith("bisque…
+    101|     expect(await screen.findByText("Copied")).toBeInTheDocument()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-COUNT: the footer counts words and characters and the value carries them
+Error: expect(received).toBeInTheDocument()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ❯ __tests__/rich-text-editor-features.test.tsx:108:20
+    106|     const { container } = render(<Editor aria-label="Nota" features={{…
+    107|     const footer = container.querySelector('[data-slot="rich-text-edit…
+    108|     expect(footer).toBeInTheDocument()
+       |                    ^
+    109|     expect(footer).toHaveTextContent("3 words")
+    110|     expect(footer).toHaveTextContent("12 characters")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-COMPACT-SUBMIT: the compact variant submits on Mod+Enter and offers no headings
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:120:72
+    118|     editor.focus()
+    119|     caretIn(editor.querySelector("p")!.firstChild!, 4)
+    120|     expect(fireEvent.keyDown(editor, { key: "Enter", metaKey: true }))…
+       |                                                                        ^
+    121|     expect(onSubmit).toHaveBeenCalledTimes(1)
+    122|     expect(onSubmit.mock.calls[0][0].markdown).toBe("hola")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-KBD-LI-NOOP: Tab on a first list item that cannot indent leaves the editor
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:138:55
+    136|     const [first, second] = Array.from(editor.querySelectorAll("li"))
+    137|     caretIn(first.firstChild!, 1)
+    138|     expect(fireEvent.keyDown(editor, { key: "Tab" })).toBe(true)
+       |                                                       ^
+    139|     caretIn(second.firstChild!, 1)
+    140|     expect(fireEvent.keyDown(editor, { key: "Tab" })).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-KBD-ESC-TAB: after Escape, Tab in a code block moves focus instead of inserting spaces
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:151:55
+    149|     expect(fireEvent.keyDown(editor, { key: "Tab" })).toBe(false)
+    150|     fireEvent.keyDown(editor, { key: "Escape" })
+    151|     expect(fireEvent.keyDown(editor, { key: "Tab" })).toBe(true)
+       |                                                       ^
+    152|   })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-LABELS-ES: the es-MX label set names the toolbar and its buttons
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ __tests__/rich-text-editor-features.test.tsx:155:22
+    153|
+    154|   it("RTE-LABELS-ES: the es-MX label set names the toolbar and its but…
+    155|     expect(labelsEs).toBeTruthy()
+       |                      ^
+    156|     render(<Editor aria-label="Nota" labels={labelsEs} defaultMarkdown…
+    157|     const editor = screen.getByRole("textbox", { name: "Nota" })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  __tests__/rich-text-editor-features.test.tsx > RichTextEditor features > RTE-LABELS-ES: the slash menu and the code chrome speak es-MX
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Copiar código"
+
+Here are the accessible roles:
+
+  textbox:
+
+  Name "Nota":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ __tests__/rich-text-editor-features.test.tsx:166:19
+    164|   it("RTE-LABELS-ES: the slash menu and the code chrome speak es-MX", …
+    165|     render(<Editor aria-label="Nota" labels={labelsEs} features={{ tas…
+    166|     expect(screen.getByRole("button", { name: "Copiar código" })).toBe…
+       |                   ^
+    167|     expect(screen.getByRole("combobox", { name: "Lenguaje del código" …
+    168|     const editor = screen.getByRole("textbox", { name: "Nota" })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  __tests__/rich-text-editor-plp.test.ts > rich-text-editor PLP > RTE-PLP-SCENES: meta.scenes names every scene in es-MX and English, with the files in place
+AssertionError: expected [] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   "filled",
+-   "empty",
+-   "tasks",
+-   "code",
+-   "count",
+-   "compact",
+-   "readonly",
+- ]
++ []
+
+ ❯ __tests__/rich-text-editor-plp.test.ts:11:17
+      9|   it("RTE-PLP-SCENES: meta.scenes names every scene in es-MX and Engli…
+     10|     const ids = (item.meta.scenes ?? []).map(scene => scene.id)
+     11|     expect(ids).toEqual(expect.arrayContaining(["filled", "empty", "ta…
+       |                 ^
+     12|     item.meta.scenes!.forEach(scene => { expect(scene.label).toBeTruth…
+     13|     for (const file of ["fixtures.ts", "scenes.tsx", "preview.tsx", "d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  __tests__/rich-text-editor-plp.test.ts > rich-text-editor PLP > RTE-PLP-META: usage names the editor with aria-label and the API types are whole
+AssertionError: expected '<RichTextEditor label="Notes" onChang…' to contain 'aria-label='
+
+Expected: "aria-label="
+Received: "<RichTextEditor label="Notes" onChange={setDoc} />"
+
+ ❯ __tests__/rich-text-editor-plp.test.ts:19:29
+     17|
+     18|   it("RTE-PLP-META: usage names the editor with aria-label and the API…
+     19|     expect(item.meta.usage).toContain("aria-label=")
+       |                             ^
+     20|     expect(item.meta.usage).not.toContain(' label="')
+     21|     const history = item.meta.api?.find(entry => entry.name === "onHis…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  __tests__/rich-text-editor-plp.test.ts > rich-text-editor PLP > RTE-PLP-CREDIT: Arc UI stays credited and shadcn/studio is recorded as a clean-room reference
+AssertionError: expected 'Retana UI is Copyright (c) 2026 Eduar…' to match /shadcn\/…/studio[\s\S]*rich-text-editor
+
+- Expected:
+/shadcn\/studio[\s\S]*rich-text-editor/
+
++ Received:
+"Retana UI is Copyright (c) 2026 Eduardo Retana and is licensed under the MIT
+License. See LICENSE.
+
+Paid component libraries are never ported. When a reference has no license
+that allows reuse, the piece is a clean-room implementation of the behavior:
+no source, sample data, icons, or assets are copied. Third-party notices for
+code and behavior that this registry does include are below.
+
+---
+
+Arc UI free tier
+
+Retana UI includes components adapted from the free tier of Arc UI by Elia
+Kuratli (MIT):
+
+  https://github.com/kuratlielia/arc-library
+
+Copyright (c) 2026 Elia Kuratli
+
+The pieces are adapted onto shadcn semantic classes. This registry does not
+include the Arc stylesheet, Arc tokens, cssVars, or Pro components and blocks.
+Pro items were not fetched, ported, or reconstructed. Adapted motion uses the
+`motion` package. Durations live in registry/lib/motion.ts and carry no colors,
+fonts, or theme tokens. Motion is skipped when the reader prefers reduced
+motion.
+
+Adapted items:
+
+- theme-switch
+- password-field
+- search-field
+- copy-button
+- segmented-control
+- text-reveal
+- text-morph
+- text-shimmer
+- in-view-title
+- slot-text
+- expandable-card
+- action-button
+- split-button
+- hold-to-confirm
+- swipe-actions
+- user-menu
+- confirm-morph
+- number-field
+- tag-input
+- time-picker
+- inline-edit
+- expanding-search
+- chip-group
+- password-strength
+- signature-pad
+- date-range-picker
+- phone-input
+- shortcut-recorder
+- mention-input
+- rich-text-editor
+- billing-toggle
+- radio-cards
+- avatar-group
+- metric-card
+- empty-state
+- tree-view
+- filter-toolbar
+- sparkline
+- gauge
+- animated-counter
+- image-compare
+- carousel
+- card-stack
+- activity-heatmap
+- timeline
+- toast-stack
+- usage-meter
+- stepper
+- announcement-bar
+- command-palette
+- bar-chart
+- line-chart
+- donut-chart
+- streamgraph
+- brush-chart
+- ridgeline
+- treemap
+- waffle-chart
+- slope-chart
+- bottom-sheet
+- json-viewer
+- comment-thread
+- signup-form
+- plan-comparison
+- notification-center
+- changelog-feed
+- sign-in
+- page-header
+- empty-states
+- login-centered
+- site-header
+- site-footer
+- hero-section
+- faq-section
+- contact-section
+- blog-grid
+- comparison-table
+- stats-band
+- cta-section
+- newsletter-signup
+
+Supporting files for those items, not separate catalog entries:
+
+- registry/lib/motion.ts
+- registry/hooks/use-copy-feedback.ts
+- the *-data.ts modules that ship beside the page blocks
+
+Optional behaviors from the same free tier, added to pieces that already
+existed:
+
+- chat-message — reaction chips
+- code-block — collapse after maxLines
+- color-picker — saved swatches and the EyeDropper API when the browser has it
+- multi-select — field label, hint, and a chip overflow count
+- magnetic-dropzone — upload progress, abort, and retry
+- logo-marquee — pause and play. Brand color assets are not included
+- otp-field — focus on mount and the keypad input mode
+
+The adapted portions are licensed under the MIT License below. The year and
+copyright holder match the original repository's LICENSE file.
+
+---
+
+MIT License
+
+Copyright (c) 2026 Elia Kuratli
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Admin panel
+
+Retana UI includes interaction patterns adapted from the MIT-licensed
+admin panel by Maniruzzaman Jubayer:
+
+  https://github.com/jubayer910/Admin-panel
+
+The original work is a Next.js admin with its own CSS modules. This registry
+reimplements the behavior on shadcn primitives. It does not include the
+original stylesheet, the Roobert font, Hugeicons, or the author's brand assets.
+
+Adapted behavior:
+
+- Reordering a filtered list only permutes the visible rows. Hidden rows
+  keep their slots (`reorderVisible` in registry/lib/reorder.ts).
+- Keyboard drag announcements, move up/down/top/bottom, and a position number.
+- A per-row \"show on homepage\" switch on a project board.
+- A sticky save bar that warns with `beforeunload` while the form is dirty.
+- Content tables shaped around position, show_on_homepage, and published.
+
+The adapted portions are licensed under the MIT License below. The year and
+copyright holder match the original repository's LICENSE file.
+
+---
+
+MIT License
+
+Copyright (c) 2026 Maniruzzaman Jubayer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Sakani Design System
+
+rail-sidebar behavior is inspired by the Sakani Design System by Samuel Okpere
+(MIT):
+
+  https://github.com/samzydd/Sakani-design-system
+
+No code, CSS modules, tokens, Geist, or logo were copied. The piece is built
+on the host shadcn sidebar and the host's semantic classes.
+
+---
+
+Clean-room pieces
+
+Affect UI — interfaces
+
+app-shell, assistant-home, agent-chat, agent-run, settings-billing,
+onboarding, integrations, crm, analytics, and evals are inspired by public
+screen previews on Affect UI:
+
+  https://www.affectui.com/screens
+
+Affect Pro is a paid product and was not purchased, fetched, or ported.
+These pieces are a clean-room reimplementation of the observed arrangement
+only. No Affect source, sample data, icons, assets, or internal strings
+were copied. Colors come from the host shadcn tokens.
+
+agent-tree is a separate clean-room reimplementation of the observed
+agent-tree arrangement (who launched whom), inspired by a public Flo / Affect
+UI preview. No source, sample data, icons, assets, or internal strings were
+copied. Status color uses the host semantic tokens. The demos use an original
+lighthouse-bulletin scenario.
+
+agent-queue, agent-ledger, agent-steering, autonomy-dial, decision-inbox, and
+delegate-board are a clean-room reading of public behavior descriptions on
+Affect UI (a queue with worker slots, a reversible change log, notes during a
+run, a three-stop permission dial, open calls, and handing work to agents):
+
+  https://www.affectui.com/components
+
+Affect Pro was not purchased, fetched, or ported. No source, sample data,
+icons, assets, or internal strings were copied. The demos use an original
+Guanajuato workshop scenario. Colors come from the host shadcn tokens.
+
+agent-inbox, agent-plan, plan-vs-actual, trace-waterfall, agent-lanes, and
+approval-card are a clean-room reading of public behavior descriptions on
+Affect UI (a calm list of background tasks, a plan reviewed before it runs,
+planned time against what happened, a trace of one run, a lane per agent, and
+a gate with a countdown that does not send on its own):
+
+  https://www.affectui.com/components
+
+Affect Pro was not purchased, fetched, or ported. No source, sample data,
+icons, assets, or internal strings were copied. The demos continue the same
+Guanajuato workshop scenario. Colors come from the host shadcn tokens.
+approval-card is not a tool receipt; tool calls stay on tool-approval.
+
+agent-graph, agent-cursors, fan-out-grid, parallel-attempts, conflict-radar,
+and decision-tree are a clean-room reading of public behavior descriptions on
+Affect UI (a call network that is not a launch tree, pointers and suggestions
+on a shared note, one job split into cells, several tries of the same task,
+overlaps to settle before filing, and a fork with a marked preference):
+
+  https://www.affectui.com/components
+
+Affect Pro was not purchased, fetched, or ported. No source, sample data,
+icons, assets, or internal strings were copied. The demos continue the same
+Guanajuato workshop scenario. Colors come from the host shadcn tokens.
+agent-graph is not agent-tree: it shows who is calling whom, not who launched
+whom.
+
+context-map, context-window, memory-panel, cited-answer, and prompt-library
+are a clean-room reading of public behavior descriptions on Affect UI (tiles
+of what fills one window, including free space and a before/after of
+compaction; a cell field where a file can be dropped and the chat compacted;
+memories kept across chats; a finished answer wired to the passage behind
+each sentence; and saved prompts with blanks):
+
+  https://www.affectui.com/components
+
+Affect Pro was not purchased, fetched, or ported. No source, sample data,
+icons, assets, or internal strings were copied. The demos continue the same
+Guanajuato workshop scenario. Colors come from the host shadcn tokens.
+context-map is not the usage ring. context-window is not that ring either:
+the cells are decorative and the list is what can be changed. memory-panel
+is what lasts across chats. cited-answer is not inline-citation and not
+source-list. prompt-library is not a row of suggestion chips.
+
+review-center, permission-request, inline-diff, email-draft, and
+message-actions are a clean-room reading of public behavior descriptions on
+Affect UI (a queue of what an agent wants signed, highest risk first; one
+asked right with a concrete preview; a word-level prose edit; a letter that
+waits for a person; and the bar under a finished answer):
+
+  https://www.affectui.com/components
+
+Affect Pro was not purchased, fetched, or ported. No source, sample data,
+icons, assets, or internal strings were copied. The demos continue the same
+Guanajuato workshop scenario. Colors come from the host shadcn tokens.
+review-center is not agent-inbox and not approval-card. permission-request
+is not tool-approval: it asks for one right before the action. inline-diff
+is prose, not a code gutter. The host owns the clock, the grant, and undo.
+
+adaptive-table is a clean-room reimplementation from a behavior description
+only. No names, icons, or rows from that reference were copied. Columns drop,
+fold, and stretch to the container width.
+
+data-table-grouping is a clean-room reimplementation of grouped-table
+behavior (group headers, collapse, nested subtotals, master-detail, grand
+total). Shadcn Studio Pro was not purchased, fetched, or ported. No source,
+class names, sample rows, icons, or assets were copied. The obrador, tide
+archive, and pier log in the demo are fictional. Colors come from the host
+shadcn tokens. The table is built on this repo's TanStack Table v8-compatible
+API (useLegacyTable in @tanstack/react-table v9).
+
+expandable-table is a clean-room reading of an expandable datatable: a row
+opens into a checklist, a nested total, or subtasks on an L rail. Shadcn
+Studio Pro was not purchased, fetched, or ported. No source, sample rows,
+icons, or assets were copied. The orders belong to the same fictional
+Guanajuato workshop. Colors come from the host shadcn tokens. The piece uses
+useLegacyTable and getExpandedRowModel. The host owns which rows are open.
+
+time-off-core, time-off-stats, time-off-request, and the time-off block
+count business days and show a balance, a request, and an agenda of
+requests. The holiday list for Mexico follows the Ley Federal del Trabajo,
+article 74, and the host can replace it. The event popover can edit,
+duplicate, or delete; duplicate and delete toast. The calendar at
+https://github.com/kargulstudio/calender-app-design is MIT and was used as a
+behavior reference only. No source, sample data, or assets were copied.
+approval-card stays the countdown gate.
+
+planning-grid is a clean-room planning sheet: groups, actual and forecast
+periods, a top-down growth slider, spreadsheet editing, and a heat map.
+A public post about a planning block was the behavior reference only. No
+ReUI source, sample rows, icons, or assets were copied. The host owns the
+numbers. Colors come from the host shadcn tokens.
+
+The multi-view pieces (multi-view-core, use-multi-view, view-table,
+view-kanban, view-calendar, view-timeline, view-grouped-list, view-gallery,
+record-properties, and the multi-view block) are an independent implementation
+of the common pattern: one collection shown as a table, board, calendar,
+timeline, list, or gallery. No shadcn/studio code, data, or assets were
+consulted.
+
+work-table, work-table-toolbar, work-table-cells, work-table-board,
+work-table-tree, work-table-queue, and work-table-support are a clean-room
+reimplementation of a work table with drag and drop: reorderable columns and
+rows, layout presets, grouped status, a section tree, and a flat queue. The
+behavior was described, not copied. No shadcn/studio or other paid-library
+source, sample rows, icons, screenshots, or assets were used. The Spanish
+rows in the demos are fictional. Tones are the host semantic names from
+status-tone.ts. The pieces use @dnd-kit and @tanstack/react-table, both
+permissively licensed, and they ship no theme.
+
+---
+
+Sales CRM
+
+crm-companies-table, crm-toolbar, crm-company-detail, crm-command-menu,
+crm-new-company-dialog, crm-notifications, and crm-dashboard are a clean-room
+implementation of sales-CRM behavior. The reference repository publishes no
+license that allows reuse:
+
+  https://github.com/kargulstudio/sales-crm
+
+No source, class names, colors, copy, sample rows, icons, or assets were
+copied. The pieces are composed from this registry's existing sidebar, table
+cells, sparkline, gauge, line chart, command dialog, and form primitives, and
+they use only the host shadcn tokens. The Spanish companies in the demo are
+fictional.
+
+---
+
+Liveblocks
+
+presence-liveblocks uses @liveblocks/client and @liveblocks/react, both
+Apache-2.0. @liveblocks/node is also Apache-2.0. It is documented in
+registry/lib/presence/README.md for a host auth route and for server-side
+agent presence. It is not a dependency of this repository.
+
+@liveblocks/server and the liveblocks CLI are AGPL-3.0. They are not
+dependencies, and this registry does not include them.
+
+The Liveblocks Free plan needs a visible Liveblocks badge and allows 10
+concurrent connections per room. Confirm the current plan limits before
+shipping.
+
+Supabase Realtime Presence uses @supabase/supabase-js, already used by the
+admin adapter. Presence payloads are not an authorization source.
+
+---
+
+Magnetic bento
+
+The shared highlight in magnetic-bento follows a technique idea from jh3yy
+(Jhey Tompkins):
+
+  https://x.com/jh3yy/status/2105823926978814273
+
+The post shows anchor-name on the active card and one indicator positioned
+with position-anchor and inset: anchor(inside). That idea is inspiration
+only. This registry does not include the post's demo code, labels, icons, or
+layout copy. The component, the measurement fallback, and the studio cards
+are an independent implementation.
+
+---
+
+Design & Code With AV
+
+two-factor-card and notification-stack take visual inspiration from Facebook
+reels by Design & Code With AV (\"2FA UI Upgrade\" and \"Notification Stack UI
+Upgrade\"). No code, class names, icons, or assets from those reels were used.
+Both pieces are clean-room implementations of the observed behavior, styled
+only with the host shadcn tokens.
+
+bug-report-form, tree-nav, and mega-menu take visual inspiration from
+Facebook reels published by \"Design & Code With AV\":
+
+  Bug Report Form UI Upgrade | Basic vs Premium
+  Tree Navigation UI Upgrade | Basic vs Premium
+  Mega Menu UI Upgrade | Basic vs Premium
+
+The premium source is sold and is not included. No code, class names, hex
+colors, images, or Bootstrap Icons were copied. Each piece is an independent
+implementation of the described behavior, using the host shadcn tokens and
+lucide-react.
+
+---
+
+Proposal builder
+
+proposal-shell, proposal-dashboard, proposal-opportunity, proposal-analyze,
+proposal-workspace, proposal-discovery, proposal-clarify, proposal-scope,
+proposal-similar, proposal-estimate, proposal-risks, proposal-document,
+proposal-sow, proposal-activity, proposal-send, and proposal-builder are a
+clean-room implementation of a discovery-to-statement-of-work flow. The
+behavior was observed in an unlicensed design demonstration. No source,
+product names, sample copy, icons, or assets from that demonstration were
+copied. Catalog labels are fictional Spanish. The pieces use the host shadcn
+tokens and reuse pieces already in this registry.
+
+---
+
+Inbox desks
+
+reply-composer, inbox-list, ticket-properties, contact-panel,
+view-customizer, support-inbox, ticket-desk, and notification-inbox are
+original clean-room works. The behavior was observed. No source, file
+structure, markup, copy, icons, or illustrations from those observations
+were copied. Demo records belong to Estudio Bruma, a fictional studio.
+The pieces use the host shadcn tokens and reuse pieces already in this
+registry. chat-message, segmented-control, use-multi-view, and multi-view
+gained optional fields and stay compatible when those fields are omitted.
+
+---
+
+Review desk
+
+status-pill, accent-callout, insight-card, workspace-switcher,
+assistant-status-card, record-card, score-card, check-tiles, member-list,
+event-callout, document-list, issue-list, issue-detail, compare-panel,
+action-footer, status-banner, destination-card, next-steps, and review-desk
+are a clean-room, domain-agnostic review workflow. The behavior was observed
+in an unlicensed operations-dashboard demonstration. No source, product name,
+sample copy, icons, photos, or assets were copied. Labels, statuses, steps,
+and the final action come from a typed config. The solar, sales, and credit
+demos are fictional presets of that same block. The period switch reuses
+segmented-control. The notes tab reuses reply-composer. The pieces use the
+host shadcn tokens. Inverted surfaces use foreground and background. Highlight
+uses the host primary. Answer no if the CLI asks to overwrite a primitive
+the host already has. The items ship no theme.
+
+---
+
+LocalMode UI
+
+Retana UI includes pieces adapted from LocalMode UI (MIT):
+
+  https://github.com/LocalMode-AI/LocalMode (apps/ui/registry/localmode)
+
+LocalMode UI — https://github.com/LocalMode-AI/LocalMode (apps/ui/registry/localmode) — MIT License, Copyright (c) 2025 LocalMode. Portions of tool-call, tool-approval, message-branch, context-meter, prompt-suggestions, source-list, message-error, system-notice, slash-menu, char-limit, parameter-slider, confidence-badge, voice-orb, push-to-talk, audio-bars, audio-player, synced-transcript, mic-select, use-device-capabilities, capability-gate, capability-grid, storage-meter, network-status, download-progress, use-webcam, webcam-canvas, detection-overlay, scan-overlay, entity-text, force-graph, confusion-matrix, event-log, error-boundary, passphrase-gate, artifact-panel, language-pair, install-command, and demo-collage adapted.
+
+Their bundled shadcn primitives were not copied. Host primitives are reused
+through registryDependencies. Palette colors and hex values in the upstream
+sources were replaced with the host's semantic tokens. use-local-chat and
+local-ai-chat were not added: they require the @localmode SDK as a hard
+dependency.
+
+The adapted portions are licensed under the MIT License below. The year and
+copyright holder match the original repository's LICENSE file.
+
+---
+
+MIT License
+
+Copyright (c) 2025 LocalMode
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Gauge UI
+
+Retana UI includes the composable SVG gauge kit and the dashboard scenes
+adapted from Gauge UI by Thordur (MIT):
+
+  https://github.com/thordursk/gauge-ui
+  https://gauge-ui.dev
+
+The catalog item named gauge stays the Arc filled arc. gauge-kit is the
+Gauge UI primitive set (arcs, ticks, zones, needles, labels, value readouts,
+nested dials, spring and tween motion, and the keyboard slider). gauge-scenes
+is the car cluster, cockpit, health day, server monitor, smart home, clocks,
+and weather board. gauge-studio is the live editor: template grid, undo and
+redo, generated code, nested gauges, play modes, and the control accordion. Palette colors in the upstream studio were replaced with
+the host's semantic tokens. The upstream icon package was not added; scenes
+use lucide-react. The kit ships no typeface: the rounded font option uses the
+host sans. Motion snaps when the reader prefers reduced motion.
+
+The adapted portions are licensed under the MIT License below. The year and
+copyright holder match the original repository's LICENSE file.
+
+---
+
+MIT License
+
+Copyright (c) 2026 Thordur
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+Micro-interactions
+
+Retana UI includes a small set of interaction pieces adapted from the projects
+below. Each port keeps the upstream license. Host semantic tokens replace
+upstream colors. Sound and haptics are optional and never play on mount.
+
+cuelume — MIT — Copyright (c) 2026 Daniel Belyi
+  https://github.com/danielwh2/cuelume
+  npm package cuelume@0.2.4, exact pin, git caf15480081da9432a4a982446ce44c9daf3a288
+  Files: registry/ui/ui-sounds.tsx (wrapper), registry/ui/press-sound.tsx (facade)
+  The published 0.2.4 tarball already exports the 14-cue palette the README
+  describes as v0.3, plus the legacy aliases. The package version was not
+  bumped, and main is still labeled 0.2.4. The engine is not vendored.
+  cuelume leaves preference storage to the app. The wrapper persists mute,
+  volume, theme, and emphasis, and refuses playback before a user gesture.
+  press-sound keeps its previous exports. tap, tick, and pop map onto cuelume
+  cues and share the same mute store, including the legacy retana-press-muted key.
+
+theme-toggles — MIT — Copyright (c) Alfie Jones
+  https://github.com/AlfieJones/theme-toggles
+  https://toggles.dev
+  @theme-toggles/react@5.0.5, upstream commit b6f8b5f8217b
+  The repository publishes no LICENSE file. MIT is declared in the README
+  (\"## License MIT\") and in the package.json license field. The MIT text with
+  this copyright is included below.
+  Files: registry/ui/theme-toggle-icons.tsx and registry/ui/theme-toggles/*.tsx
+  (around, classic, dark-inner, dark-side, eclipse, expand, half-sun, horizon,
+  inner-moon, light-switch, lightbulb, simple, spin, within).
+  Changes: dark-mode utilities follow the toggled prop instead of the host
+  page's dark class; children render after the icon so theme-switch can add a
+  label; each button is marked data-toggled and group/tt. theme-switch stays
+  backwards compatible. Its default icon is still the lucide sun and moon.
+  Passing icon selects one of these fourteen, and the icon duration matches
+  the page transition (fade 280ms, eclipse 520ms, split 480ms, rise 480ms).
+
+Monoco — MIT — Copyright © 2024 Monokai (monokai.com)
+  https://github.com/Monokai/monoco
+  @monokai/monoco@0.3.2, upstream commit 83c6d8d8c17f
+  File: registry/lib/squircle-path.ts (createPath and squirclePathString only)
+  The corner math is Monokai's adaptation of figma-squircle (MIT), Copyright
+  (c) 2021 Tien Pham, https://github.com/phamfoo/figma-squircle. That original
+  MIT header is kept in squircle-path.ts. registry/ui/squircle.tsx is original
+  and uses CSS corner-shape: squircle when the browser supports it (Chromium
+  139 and later). Other browsers use the Monoco path as a clip-path, with an
+  SVG stroke for the border and a drop shadow that follows the shape.
+
+blendy — MIT — Copyright 2024 Taha Shashtari
+  https://github.com/TahaSh/blendy
+  Not a dependency, and no source was copied. morph-dialog and morph-popover
+  are a clean-room shared-element morph using motion layoutId, which this
+  catalog already uses. Reduced motion skips the morph. The dialog traps
+  focus, closes on Escape and the backdrop, and restores focus. The popover
+  is non-modal.
+
+Evil Buttons — Apache License 2.0 — radiumcoders
+  https://github.com/radiumcoders/Evil-Buttons
+  Upstream commit ec0fa86f8d06. The repository has no NOTICE file to propagate.
+  https://evilbuttons.com/r/slide-to-detonate.json
+  Files:
+    registry/ui/shortcut-button.tsx (from command-button)
+    registry/ui/spotlight-button.tsx (from highlight-button)
+    registry/ui/slide-to-confirm.tsx (from slide-to-detonate)
+  Each file keeps the Apache-2.0 header and states the changes:
+    - Renamed to ShortcutButton, SpotlightButton, and SlideToConfirm.
+    - Hardcoded colors were replaced with host button variants and semantic tokens.
+    - Spotlight ripple is skipped when the reader prefers reduced motion.
+    - Slide-to-confirm dropped the dark and light color variants and the
+      automatic vibration tick. Haptics stay opt-in through the haptics item.
+    - Reduced motion snaps the slide handle and stops the label shimmer.
+  Licensed under the Apache License, Version 2.0.
+  You may obtain a copy of the License at
+    http://www.apache.org/licenses/LICENSE-2.0
+
+seamui — MIT — Copyright (c) 2026 Mikhail Villamor
+  https://github.com/meiskv/seamui
+  Upstream commit 7c57149f327d
+  Files: registry/ui/haptics.tsx, registry/ui/motion-preference.tsx
+  Only the small pieces were ported. haptics uses navigator.vibrate and is a
+  no-op where the Vibration API is missing. The web-haptics package is not a
+  dependency. Mute is persisted. motion-preference resolves an explicit user
+  choice (reduce or full) before the operating-system reduced-motion query,
+  and persists that choice. Springs and the rest of the seamui motion theme
+  are not included.
+  registry/hooks/use-feedback.ts is original. It wires a cuelume cue, an
+  optional haptic, and a motion hint. Reduced motion drops the hint only.
+
+ssgoi (MIT, MeurSyphus) and Amicro (MIT, Syed Subhan Uddin) were reviewed and
+are not included. ssgoi is application transition infrastructure. Amicro was
+not needed for these items.
+
+Scroll vocabulary — clean-room
+
+use-scroll-progress, scroll-progress, reveal-on-scroll, stagger-reveal,
+scroll-snap-rail, sticky-section-list, parallax-layers,
+horizontal-scroll-rail, use-min-width, pinned-steps, scroll-linked, and
+text-reveal (scroll trigger) implement common scroll behaviors: a 0–1 reading
+position, a viewport entrance, staggered children, CSS scroll-snap, sticky
+group headers, transform-only parallax, a horizontal rail driven by vertical
+scroll, a sticky scrollytelling column, and a scroll-linked fade, rise, scale,
+or rotate. The ten names (scroll-triggered, scroll-linked, parallax, sticky,
+pin, scroll snap, horizontal scroll, stagger, text reveal, progress bar) are
+industry vocabulary. A public note from @Voxyz_ai listed those ten terms
+together, and an earlier tip from @gabriell_lab suggested the first six. No
+frames, wireframes, copy, or assets from those posts were copied. Motion UI
+and Motion+ are not included. Supported browsers drive the reading bar with
+animation-timeline scroll(root) and scaleX, parallax with a view() timeline,
+and the scroll-linked presets with view() or scroll(). The hook remains the
+fallback and, for the bar, the source of aria-valuenow. Reduced motion shows
+entrances and text reveals immediately, holds parallax still, stacks pinned
+steps, shows scroll-linked effects in their finished state, and uses a native
+horizontal scroller. The reading bar still reports scroll position. Sticky
+headers and scroll-snap alignment are CSS, not tweens.
+
+---
+
+MIT License
+
+Copyright (c) Alfie Jones
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+MIT License
+
+Copyright (c) 2026 Daniel Belyi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+MIT License
+
+Copyright © 2024 Monokai (monokai.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+MIT License
+
+Copyright (c) 2021 Tien Pham
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+MIT License
+
+Copyright (c) 2026 Mikhail Villamor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+AE dashboards (stat-sparkline-card, radial-pair-card, highlight-cta-card, quick-notes-card,
+state-distribution-card, bar-trend-card, day-scroller-schedule, pill-top-nav, floating-pill-sidebar,
+process-card, multi-area-chart-card, task-progress-card, leaderboard-card, dashboard-analitico-ae,
+dashboard-capacitacion-ae): clean-room implementation of a dashboard style seen in a public
+\"Code XR\" video (\"Dashboard V15\"). Its source code is not published. No code, copy, colors,
+sample data, icons or assets were copied. All sample data is fictional.
+
+---
+
+Task board
+
+task-board-core, task-card, task-detail, and task-board are a clean-room
+task board for a CRM. The arrangement was observed in an unlicensed
+kanban mock (a public social post of a Dribbble-style board and a task
+detail drawer). No source, markup, copy, colors, icons, photos, or assets
+were copied. Columns, priorities, categories, and labels are props.
+Spanish is the default chrome. taskBoardLabelsEn is the English set.
+The catalog demo is Cooperativa Lumen, a fictional workshop. The people,
+dates, and files are invented. view-kanban remains the schema board
+inside multi-view. The card reuses the host Avatar and priority-badge.
+The board reuses search-field and segmented-control. The sheet is the
+host sheet. Answer no if the CLI asks to overwrite a primitive the host
+already has. The items ship no theme.
+
+---
+
+Agenda
+
+agenda-core, agenda-event, agenda-detail, and agenda are a clean-room
+time-grid agenda for a CRM. The arrangement was observed in an unlicensed
+calendar mock (a public social post of a week dashboard). No source, markup,
+copy, colors, icons, photos, or assets were copied. Views, categories, time
+zone, and labels are props. Spanish is the default chrome. agendaLabelsEn is
+the English set. The default zone is America/Mexico_City, the week starts on
+Monday, and formats use es-MX. Time zones reuse the existing date-range
+helpers. The catalog demo is Estudio Cálamo, a fictional workshop. The
+people, rooms, and dates are invented. view-calendar remains the date-field
+month inside multi-view. The block reuses the host button, switch, sheet,
+tabs, and scroll area. Answer no if the CLI asks to overwrite a primitive
+the host already has. The items ship no theme.
+
+---
+
+Applicant tracking
+
+ats-core, candidate-card, candidate-row, candidate-detail, assessment-form,
+pipeline-board, and ats are a clean-room hiring board for a CRM. The
+arrangement was observed in an unlicensed recruiting mock (a public social
+post of a candidate kanban, a list, and an evaluation drawer). No source,
+markup, copy, colors, icons, photos, or assets were copied. Stages are
+derived by the host with getStage. A move is onMoveCandidate and may
+reject. Tones and extra actions are props. Spanish is the default chrome.
+atsLabelsEn is the English set. The default zone is America/Mexico_City
+and formats use es-MX. Dates reuse the existing date-range helpers. The
+catalog demo is Taller Nube, a fictional studio. The people, jobs, and
+scorecards are invented. A second example at /examples/ats/eduardoretana
+dresses the same pieces with stage labels and badge classes observed on
+the public eduardoretana.com app. The people, phones, and scorecards on
+that page are invented. The board reuses search-field, segmented-control,
+and the host sheet. Answer no if the CLI asks to overwrite a primitive
+the host already has, or date-range when the host already has it. The
+items ship no theme.
+
+---
+
+OrganUI (healthcare and life sciences)
+
+Retana UI includes components adapted from OrganUI (MIT):
+
+  https://organui.com  ·  https://organui.com/docs/licences
+
+Copyright (c) 2026 OrganUI
+
+OrganUI has no paid or Pro tier; every registry item is MIT. The pieces were
+ported from OrganUI's Base UI style onto this registry's Radix primitives.
+By colour exception EX-01 (docs/color-exceptions.md), the
+anatomy, imaging and molecular scenes keep OrganUI's original realistic
+colours and 3D lighting (organ-*, organ-viewer, molecule-viewer, dna-helix,
+dermatome-map, image-viewer). UI chrome stays on host theme tokens.
+Interface text stays in English and can be overridden by props.
+
+3D models are NOT copied into this repository. Each organ item loads a GLB at
+runtime from a commit-pinned URL in the matching github.com/organui/*-3d
+repository, and the model keeps its own licence (CC0 1.0, CC BY 4.0,
+CC BY-SA 2.1 JP or CC BY-SA 4.0, per model). The BY licences require credit:
+the viewer shows it by default. If you pass `attribution={false}`, credit the
+model elsewhere in your interface. ShareAlike applies to adapted models.
+
+Sample data: the growth-chart demo uses an illustrative curve, not WHO data
+(WHO standards are GPL-3 and need permission for commercial use). The
+molecule demo fetches PDB 1CRN (wwPDB, CC0). The head phantom, synthetic ECG,
+vitals, lab and medication examples are generated and MIT.
+
+Adapted items:
+
+- anatomy-tree, vital-signs, ecg-trace, body-map, dermatome-map, lab-results,
+  growth-chart, medication-schedule, image-viewer, organ-viewer,
+  molecule-viewer, dna-helix
+- organ-* (43 organ and tissue models)
+- organ-explorer, anatomy-workspace, organ-switcher (blocks)
+
+---
+
+Craft desk
+
+tooltip-card, timeline-gantt, data-table-reorder, activity-chat,
+inline-approve-button, and portfolio-desk are a clean-room reading of a
+high-detail SaaS schedule (a public panel known as Bolton). No source,
+markup, copy, colors, icons, photos, or assets were copied. Spanish is the
+default chrome. Each piece exports an English label set. The catalog demo is
+Taller Bruma, a fictional print shop in Guadalajara. People, dates, hours,
+and messages are invented. The gantt does not drag; selection and hover are
+callbacks. The table sorts in place and slides rows with layout motion. The
+voice note draws a waveform from numeric peaks and does not play a file.
+Answer no if the CLI asks to overwrite a primitive the host already has.
+The items ship no theme.
+
+---
+
+Map browser
+
+map-browser and its internal geo-map surface. Behavior reference: PropXYZ
+\"Map Browser\", a Pro component that was not purchased. PropXYZ: referencia
+clean-room, no se copió código ni assets. No source, markup, copy, colors,
+icons, data, or images were copied. The catalog demo is an invented valley
+with fictitious places and a local, tile-free style built from theme tokens.
+
+registry/ui/geo-map.tsx is adapted from MapCN (https://github.com/AnmolSaini16/mapcn,
+commit b243a4d3e99164e37428f7ac3b30592eb46c21ea):
+
+  MIT License · Copyright (c) 2025 Anmoldeep Singh
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the \"Software\"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The item depends on maplibre-gl 6.18.0 (npm, not vendored), BSD-3-Clause:
+
+  Copyright (c) 2023, MapLibre contributors
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  * Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+  * Neither the name of MapLibre GL JS nor the names of its contributors may be
+    used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+
+maplibre-gl also carries code from mapbox-gl-js v1.13 and earlier
+(BSD-3-Clause, Copyright (c) 2020, Mapbox); its own LICENSE.txt ships with
+the npm package. No tile provider is bundled. Hosts that use CARTO basemaps
+bring their own API key and follow CARTO's terms (attribution visible,
+commercial cap of 1M tiles per month, no tile cache or proxy).
+"
+
+ ❯ __tests__/rich-text-editor-plp.test.ts:31:20
+     29|     expect(readFileSync("registry/ui/rich-text-editor.tsx", "utf8")).t…
+     30|     const notice = readFileSync("NOTICE", "utf8")
+     31|     expect(notice).toMatch(/shadcn\/studio[\s\S]*rich-text-editor/)
+       |                    ^
+     32|   })
+     33| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  15 failed | 1 passed (16)
+   Start at  08:33:22
+   Duration  1.76s (environment 43%, transform 23%, import 14%, tests 11%, setup 9%)
+
