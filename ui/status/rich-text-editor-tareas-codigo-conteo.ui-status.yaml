@@ -4,8 +4,10 @@ declaration: "UI_SYSTEM: APPLIES"
 cycle_state: AUDITORIA
 spec_id: rich-text-editor-tareas-codigo-conteo
 profile: STANDARD
-head: 599735c15b50cb02ef56a7653bd9f4411206507b
-head_note: "Último commit de código y generados. El commit que agrega este archivo solo toca ui/status, ui/specs y ui/direction."
+head: 71e2aee48ef8716c8daa4d6189cdc601ad43d6bb
+head_note: "Último commit de código y generados. El commit que actualiza este archivo solo toca ui/status, ui/specs y ui/direction."
+previous_heads:
+  - {sha: 599735c15b50cb02ef56a7653bd9f4411206507b, reason: "public/r/rich-text-editor.json se generó antes del arreglo de la casilla marcada; registry:build dejaba diferencia"}
 retana_ui:
   sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
   registry_source: git-sha

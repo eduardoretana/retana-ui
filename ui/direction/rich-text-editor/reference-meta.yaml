@@ -4,7 +4,7 @@ valid_for_spec_version: "1.0.0"
 mode: interaction
 chosen_by: "Eduardo, aprobación del plan (2026-12-01, retransmitida por el bot padre)"
 cpl_control: {dir: /workspace/shadcnstudio-2026-11-30-rte/capturas/antes, head: bf1682d4dfb8696ddb01bf84aedda111f47b086c, harness: 21db9481b331}
-spec_sync: {spec: ui/specs/rich-text-editor-tareas-codigo-conteo.md, spec_version: "1.0.0", spec_revision: 1}
+spec_sync: {spec: ui/specs/rich-text-editor-tareas-codigo-conteo.md, spec_version: "1.0.0", spec_revision: 2}
 references:
   - {reference_id: REF-shadcnstudio-text-editor, screen_id: all, kind: interaction, path: ui/direction/rich-text-editor/ref-shadcnstudio-text-editor.md, sha256: 253a4d5f69263f4d6acc88886a23d58f1cb25308d9ce050e9f59fe92eef41bad, status: current, valid_for_spec_version: "1.0.0", license: "shadcn/studio Pro, no comprado; clean-room, sin código ni assets"}
   - {reference_id: REF-arc-ui-rich-text-editor, screen_id: all, kind: code, path: registry/ui/rich-text-editor.tsx, status: current, license: "Arc UI (MIT), crédito en el archivo, docs y NOTICE"}

@@ -65,3 +65,8 @@ Sin animaciones nuevas. La casilla cambia al instante; el ícono de copiar cambi
 ## Rojo y verde
 
 - Rojo declarado en `ui-tests/expected-red.yaml` (`rich-text-editor-tareas-codigo-conteo`): 15 fallan y `RTE-COMPAT-DEFAULT` pasa a propósito sobre la fuente de CPL bf1682d4.
+
+## Hallazgos de captura
+
+- Las capturas de 599735c mostraron la casilla marcada sin relleno en claro y oscuro: `before:bg-background` competía con `before:bg-primary`. El fondo y el borde neutros quedaron solo en `data-checked=false`. El payload `public/r/rich-text-editor.json` se regeneró en 71e2aee.
+- break-ui en el build de producción: 54 de 54 verificaciones (sin overflow a 320 y 390 en las 10 escenas, sin errores de consola, clic en la casilla y no en el texto, RTL, ⌘/Ctrl+Enter, `[ ]`, ```` ```ts ````, Esc+Tab, copiar, Tab en el primer ítem, enviar en compacto, etiquetas EN).
