@@ -1,11 +1,9 @@
 "use client"
 
-import { RichTextEditor } from "@/registry/ui/rich-text-editor"
+import { ScenePreview } from "@/app/catalog/scene-preview"
 
-export default function RichTextEditorPreview() {
-  return (
-    <div className="flex h-full items-center bg-background p-3">
-      <RichTextEditor aria-label="Nota" defaultMarkdown="**Gres** a cone 6." className="w-full" />
-    </div>
-  )
+import { scenes } from "./scenes"
+
+export default function Preview() {
+  return <ScenePreview scenes={scenes} hero="filled" />
 }
