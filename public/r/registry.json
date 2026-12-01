@@ -5082,7 +5082,7 @@
       "name": "rich-text-editor",
       "type": "registry:ui",
       "title": "Rich text editor",
-      "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, and HTML and markdown output.",
+      "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, opt-in checklists, code blocks with a language and copy, word and character counts, a compact reply variant, and HTML and markdown output.",
       "author": "Eduardo Retana",
       "dependencies": [
         "motion",
@@ -5090,7 +5090,8 @@
       ],
       "registryDependencies": [
         "button",
-        "input"
+        "input",
+        "@retana/char-limit"
       ],
       "categories": [
         "form",
@@ -5098,51 +5099,143 @@
       ],
       "meta": {
         "titleEs": "Editor de texto",
-        "descriptionEs": "Un editor ligero con atajos markdown, barra flotante, menú de barra y salida HTML y markdown.",
+        "descriptionEs": "Un editor ligero con atajos markdown, barra flotante, menú de barra, listas de tareas, bloques de código con lenguaje y copiar, conteo de palabras y caracteres, un modo compacto para respuestas y salida HTML y markdown.",
         "preview": "app/examples/rich-text-editor/preview.tsx",
         "previewHref": "/examples/rich-text-editor",
-        "examples": [
+        "scenes": [
           {
-            "title": "Editor de texto",
-            "href": "/examples/rich-text-editor",
-            "description": "Un editor ligero con atajos markdown, barra flotante, menú de barra y salida HTML y markdown."
+            "id": "filled",
+            "label": "Lleno",
+            "labelEn": "Filled"
+          },
+          {
+            "id": "empty",
+            "label": "Vacío",
+            "labelEn": "Empty"
+          },
+          {
+            "id": "loading",
+            "label": "Cargando",
+            "labelEn": "Loading"
+          },
+          {
+            "id": "error",
+            "label": "Error",
+            "labelEn": "Error"
+          },
+          {
+            "id": "tasks",
+            "label": "Tareas",
+            "labelEn": "Tasks"
+          },
+          {
+            "id": "code",
+            "label": "Código",
+            "labelEn": "Code"
+          },
+          {
+            "id": "count",
+            "label": "Conteo",
+            "labelEn": "Count"
+          },
+          {
+            "id": "over",
+            "label": "Sobre el límite",
+            "labelEn": "Over the limit"
+          },
+          {
+            "id": "compact",
+            "label": "Compacto",
+            "labelEn": "Compact"
+          },
+          {
+            "id": "readonly",
+            "label": "Solo lectura",
+            "labelEn": "Read only"
           }
         ],
-        "usage": "<RichTextEditor label=\"Notes\" onChange={setDoc} />",
+        "examples": [
+          {
+            "title": "Bitácora del horno",
+            "href": "/examples/rich-text-editor",
+            "description": "Tareas que se marcan con un clic o ⌘↵, código con lenguaje y copiar, conteo y una respuesta compacta."
+          },
+          {
+            "title": "Estrés",
+            "href": "/examples/rich-text-editor/stress",
+            "description": "Vacío, token de 60 a 320 px, RTL, diez tareas anidadas y un compacto sobre el límite."
+          }
+        ],
+        "usage": "<RichTextEditor aria-label=\"Notas\" features={{ tasks: true, code: true, count: { max: 280 } }} labels={richTextEditorLabelsEs} onChange={setDoc} />",
         "api": [
           {
             "name": "value",
             "type": "string",
-            "description": "value"
+            "description": "Controlled HTML. The editor only rewrites its content when this differs from what it last emitted."
           },
           {
             "name": "defaultValue",
             "type": "string",
-            "description": "defaultValue"
+            "description": "Initial HTML."
           },
           {
             "name": "defaultMarkdown",
             "type": "string",
-            "description": "defaultMarkdown"
+            "description": "Initial content as Markdown, used when no HTML value is given."
           },
           {
             "name": "onChange",
             "type": "(value: RichTextValue) => void",
-            "description": "onChange"
+            "description": "html, markdown, text, empty, and counts when features.count is on."
           },
           {
             "name": "onHistoryChange",
-            "type": "(state: { canUndo: boolean",
-            "description": "onHistoryChange"
+            "type": "(state: { canUndo: boolean; canRedo: boolean }) => void",
+            "description": "Whether undo and redo are available, for your own toolbar."
+          },
+          {
+            "name": "placeholder / blockHint",
+            "type": "string",
+            "description": "Empty editor text and the hint on an empty line. English by default."
+          },
+          {
+            "name": "readOnly / autoFocus",
+            "type": "boolean",
+            "description": "Read only keeps tasks visible but not togglable."
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "description": "Accessible name of the textbox. Defaults to Editor."
+          },
+          {
+            "name": "features",
+            "type": "{ tasks?: boolean; code?: boolean | { languages?: string[] | false; copy?: boolean }; count?: boolean | { max?: number; showAt?: number; words?: boolean } }",
+            "description": "Opt-in checklists, code chrome, and counts. All off by default, so the output stays the plain editor's."
+          },
+          {
+            "name": "variant",
+            "type": "\"document\" | \"compact\"",
+            "description": "compact is a short reply field: no headings or rules, and Mod+Enter calls onSubmit."
+          },
+          {
+            "name": "labels",
+            "type": "Partial<RichTextEditorLabels>",
+            "description": "Every chrome string and announcement. richTextEditorLabelsEs is the es-MX set."
+          },
+          {
+            "name": "onSubmit",
+            "type": "(value: RichTextValue) => void",
+            "description": "Mod+Enter in the compact variant."
           },
           {
             "name": "className / classNames",
-            "type": "string",
+            "type": "string / { root, editor, toolbar, slash }",
             "description": "Root class and slot classes."
           }
         ]
       },
-      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion.",
+      "docs": "Adapted from Arc UI (MIT). Checklists, code language and copy, counts, and the compact variant are a clean-room reading of the public shadcn/studio Text Editor blocks (Pro, not purchased): no code, markup, copy, icons, or assets were taken. Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion. The editor has 13 own props, a documented exception to UIS-COMP-ISP-001 (see ui/status).",
       "files": [
         {
           "path": "registry/ui/rich-text-editor.tsx",
