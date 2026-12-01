@@ -1,0 +1,33 @@
+schema: uis.status/v2
+ui_system: {version: 4.0.0}
+declaration: "UI_SYSTEM: APPLIES"
+cycle_state: AUDITORIA
+spec_id: rich-text-editor-tareas-codigo-conteo
+profile: STANDARD
+head: 599735c15b50cb02ef56a7653bd9f4411206507b
+head_note: "Último commit de código y generados. El commit que agrega este archivo solo toca ui/status, ui/specs y ui/direction."
+retana_ui:
+  sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+  registry_source: git-sha
+red:
+  manifest: ui-tests/expected-red.yaml
+  sha: 988997f66f1e24cd3bd877e4c8ead4fa05c3212e
+  failed: 15
+  passed: 1
+tests: {files: 241, passed: 723}
+plan: ui/specs/rich-text-editor-tareas-codigo-conteo.md
+direction: ui/direction/rich-text-editor/reference-meta.yaml
+exceptions:
+  - rule: UIS-COMP-ISP-001
+    props: 13
+    own_props: [value, defaultValue, defaultMarkdown, onChange, onHistoryChange, placeholder, blockHint, readOnly, autoFocus, features, variant, labels, onSubmit]
+    outside_count: ["aria-label (atributo nativo)", className, classNames, style]
+    reason: "Control de formulario con contrato de valor controlado y no controlado en HTML y Markdown. Las funciones nuevas entran agrupadas en features en lugar de un prop por función. placeholder y blockHint no se mueven a labels: son contenido del anfitrión y moverlos rompe CPL."
+    approved_by: "Eduardo en el chat, 2026-12-01 (retransmitido por el bot padre)"
+references:
+  - "shadcn/studio Text Editor (Pro, no comprado): referencia clean-room, sin código ni assets"
+  - "Arc UI (MIT): base del editor, crédito en el archivo, docs del registro y NOTICE"
+chain: {pr: 1, of: 3, next: "PR-2 tablas sobre esta rama"}
+decision: "Eduardo aprobó en el chat el plan PR-1, PR-2 y PR-3 (2026-12-01), retransmitido por el bot padre"
+auditor: pendiente
+auditor_is_builder: false
