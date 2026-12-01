@@ -1,36 +1,41 @@
 "use client"
 
 import { StressCase } from "@/app/examples/stress-case"
-import * as Piece from "@/registry/ui/rich-text-editor"
-import Preview from "../preview"
+import { RichTextEditor, richTextEditorLabelsEs } from "@/registry/ui/rich-text-editor"
 
-const long = "a".repeat(60)
+const token = "N".repeat(60)
+const features = { tasks: true, code: true, count: { max: 80 } } as const
 
 export default function StressPage() {
-  const exported = Object.keys(Piece).find((key) => key !== "default") ?? "rich-text-editor"
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
       <h1 className="text-2xl font-semibold">Estrés · Editor de texto</h1>
-      <StressCase label="320px" width={320}>
-        <Preview />
+      <StressCase label="Vacío">
+        <RichTextEditor aria-label="Vacío" placeholder="Sin texto" labels={richTextEditorLabelsEs} features={features} />
       </StressCase>
-      <StressCase label="Ancho">
-        <div className="w-[960px] max-w-none">
-          <Preview />
-        </div>
+      <StressCase label="320px · token de 60 y código largo" width={320}>
+        <RichTextEditor
+          aria-label="Largo"
+          labels={richTextEditorLabelsEs}
+          features={features}
+          defaultMarkdown={`- [ ] ${token}\n\n\`\`\`ts\nconst ${token} = "${token}"\n\`\`\`\n\n${token}`}
+        />
       </StressCase>
       <StressCase label="RTL" width={320}>
         <div dir="rtl">
-          <Preview />
+          <RichTextEditor aria-label="RTL" features={{ tasks: true, code: true }} defaultMarkdown={"- [x] مهمة\n- [ ] مهمة طويلة جدا\n\n```\nكود\n```"} />
         </div>
       </StressCase>
-      <StressCase label="Vacío, una palabra y 60 caracteres">
-        <p className="text-sm text-muted-foreground">{exported}</p>
-        <p className="text-sm">Horno</p>
-        <p className="break-all text-sm">{long}</p>
-        <p className="text-sm" dir="rtl">
-          مرحبا
-        </p>
+      <StressCase label="Diez tareas anidadas">
+        <RichTextEditor
+          aria-label="Diez"
+          labels={richTextEditorLabelsEs}
+          features={{ tasks: true }}
+          defaultMarkdown={Array.from({ length: 10 }, (_, index) => `${"  ".repeat(index % 3)}- [${index % 2 ? "x" : " "}] Pieza ${index + 1}`).join("\n")}
+        />
+      </StressCase>
+      <StressCase label="Compacto y sobre el límite" width={320}>
+        <RichTextEditor aria-label="Respuesta" variant="compact" labels={richTextEditorLabelsEs} features={{ count: { max: 10 } }} defaultMarkdown="Una respuesta que ya pasó el límite." />
       </StressCase>
     </main>
   )
