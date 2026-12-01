@@ -3,21 +3,31 @@
 /** Adapted from Arc UI (MIT). */
 
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react"
-import type { ClipboardEvent as ReactClipboardEvent, CSSProperties, FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react"
+import type { ClipboardEvent as ReactClipboardEvent, CSSProperties, FormEvent, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react"
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion } from "motion/react"
 import type { Transition, Variants } from "motion/react"
-import { ArrowLeft, Bold, Check, Code, Heading1, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Pilcrow, Quote, SquareCode, Strikethrough, Unlink } from "lucide-react"
+import { ArrowLeft, Bold, Check, Code, Copy, Heading1, Heading2, Heading3, Italic, Link, List, ListIndentDecrease, ListIndentIncrease, ListOrdered, ListTodo, Minus, Pilcrow, Quote, SquareCode, Strikethrough, Unlink } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { motionPresets } from "@/registry/retana/lib/motion"
+import { CharLimit, countGraphemes, countWords } from "@/registry/retana/ui/char-limit"
 
 /* ------------------------------------------------------------------------------------------------
  * Markdown and HTML. Small, dependency free converters for the subset the editor writes.
  * ---------------------------------------------------------------------------------------------- */
 
-export type BlockType = "p" | "h1" | "h2" | "h3" | "ul" | "ol" | "blockquote" | "pre" | "hr"
+export type BlockType = "p" | "h1" | "h2" | "h3" | "ul" | "ol" | "tasks" | "blockquote" | "pre" | "hr"
+
+/**
+ * Optional markup the converters read and write. Everything is off by default, so the output stays the plain editor's.
+ * `tasks` reads `- [ ]` and `- [x]` items as `<li data-checked>`; `languages` keeps a fence language as `<pre data-language>`.
+ */
+export type RichTextMarkupOptions = { tasks?: boolean; languages?: boolean }
+
+const TASK = /^\[([ xX])\](?:\s+|$)/
+const LANGUAGE = /^[\w+#.-]{1,24}$/
 
 const ZWSP = /\u200b/g
 const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -43,19 +53,25 @@ function inlineMarkdown(text: string) {
   return out.replace(/\u0000(\d+)\u0000/g, (_, index: string) => `<code>${codes[Number(index)]}</code>`)
 }
 
-function listMarkdown(lines: string[]) {
+function listMarkdown(lines: string[], tasks = false) {
   const items = lines.map(line => {
     const match = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line)!
-    return { indent: match[1].replace(/\t/g, "  ").length, tag: /\d/.test(match[2]) ? "ol" : "ul", text: match[3] }
+    const task = tasks ? TASK.exec(match[3]) : null
+    return {
+      indent: match[1].replace(/\t/g, "  ").length, tag: /\d/.test(match[2]) ? "ol" : "ul",
+      text: task ? match[3].slice(task[0].length) : match[3],
+      open: task ? `<li data-checked="${task[1] !== " "}">` : "<li>",
+      list: task && !/\d/.test(match[2]) ? ' data-type="tasks"' : "",
+    }
   })
   let html = ""
   const stack: { indent: number; tag: string }[] = []
   for (const item of items) {
     while (stack.length > 1 && item.indent < stack[stack.length - 1].indent) html += `</li></${stack.pop()!.tag}>`
     const top = stack[stack.length - 1]
-    if (!top || item.indent > top.indent) { html += `<${item.tag}><li>`; stack.push({ indent: item.indent, tag: item.tag }); }
-    else if (top.tag !== item.tag) { html += `</li></${top.tag}><${item.tag}><li>`; top.tag = item.tag; }
-    else html += "</li><li>"
+    if (!top || item.indent > top.indent) { html += `<${item.tag}${item.list}>${item.open}`; stack.push({ indent: item.indent, tag: item.tag }); }
+    else if (top.tag !== item.tag) { html += `</li></${top.tag}><${item.tag}${item.list}>${item.open}`; top.tag = item.tag; }
+    else html += `</li>${item.open}`
     html += inlineMarkdown(item.text)
   }
   while (stack.length) html += `</li></${stack.pop()!.tag}>`
@@ -63,7 +79,7 @@ function listMarkdown(lines: string[]) {
 }
 
 /** Converts Markdown to the editor's HTML: headings (three levels), lists, quotes, fenced code, rules, and inline marks. */
-export function markdownToHtml(markdown: string) {
+export function markdownToHtml(markdown: string, options: RichTextMarkupOptions = {}) {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n")
   const out: string[] = []
   const paragraph: string[] = []
@@ -73,11 +89,13 @@ export function markdownToHtml(markdown: string) {
     const line = lines[index]
     if (/^\s*```/.test(line)) {
       flush()
+      const language = /^\s*```\s*(\S*)/.exec(line)![1]
+      const open = options.languages && LANGUAGE.test(language) ? `<pre data-language="${escapeHtml(language)}">` : "<pre>"
       const code: string[] = []
       index++
       while (index < lines.length && !/^\s*```/.test(lines[index])) code.push(lines[index++])
       index++
-      out.push(`<pre>${escapeHtml(code.join("\n")) || "<br>"}</pre>`)
+      out.push(`${open}${escapeHtml(code.join("\n")) || "<br>"}</pre>`)
       continue
     }
     if (!line.trim()) { flush(); index++; continue; }
@@ -95,7 +113,7 @@ export function markdownToHtml(markdown: string) {
       flush()
       const items: string[] = []
       while (index < lines.length && isItem(lines[index])) items.push(lines[index++])
-      out.push(listMarkdown(items))
+      out.push(listMarkdown(items, options.tasks))
       continue
     }
     paragraph.push(line.trim())
@@ -135,7 +153,9 @@ function listToMarkdown(list: Element, indent: string): string {
   return Array.from(list.children).filter(item => item.nodeName === "LI").map(item => {
     const marker = list.nodeName === "OL" ? `${number++}. ` : "- "
     const nested = Array.from(item.children).filter(child => child.nodeName === "UL" || child.nodeName === "OL").map(child => listToMarkdown(child, indent + " ".repeat(marker.length)))
-    return [`${indent}${marker}${inlineToMarkdown(item).trim()}`, ...nested].join("\n")
+    const checked = item.getAttribute("data-checked")
+    const box = checked === null ? "" : checked === "true" ? "[x] " : "[ ] "
+    return [`${indent}${marker}${box}${inlineToMarkdown(item).trim()}`, ...nested].join("\n")
   }).join("\n")
 }
 
@@ -148,7 +168,7 @@ function blockToMarkdown(node: Node): string {
     case "H2": return `## ${inlineToMarkdown(element).trim()}`
     case "H3": return `### ${inlineToMarkdown(element).trim()}`
     case "HR": return "---"
-    case "PRE": return `\`\`\`\n${(element.textContent ?? "").replace(ZWSP, "").replace(/\n$/, "")}\n\`\`\``
+    case "PRE": return `\`\`\`${element.getAttribute("data-language") ?? ""}\n${(element.textContent ?? "").replace(ZWSP, "").replace(/\n$/, "")}\n\`\`\``
     case "UL": case "OL": return listToMarkdown(element, "")
     case "BLOCKQUOTE": {
       const blocks = Array.from(element.children).some(child => BLOCK_TAGS.has(child.nodeName))
@@ -184,7 +204,7 @@ const DROP = new Set(["SCRIPT", "STYLE", "META", "LINK", "TITLE", "TEMPLATE", "I
 const BLOCK_TAGS = new Set(["P", "H1", "H2", "H3", "LI", "PRE", "BLOCKQUOTE", "DIV", "UL", "OL", "HR"])
 
 /** Keeps only the tags the editor understands and drops every attribute except safe link targets. Bold and italic spans from other editors become marks. */
-export function sanitizeHtml(html: string) {
+export function sanitizeHtml(html: string, options: RichTextMarkupOptions = {}) {
   const source = new DOMParser().parseFromString(html, "text/html").body
   const out = document.createElement("div")
   const convert = (from: Node, into: Node) => {
@@ -204,8 +224,21 @@ export function sanitizeHtml(html: string) {
         if (!safeUrl(href)) { convert(element, into); return; }
         next.setAttribute("href", href)
       }
-      if (tag === "pre") next.textContent = element.textContent ?? ""
-      else if (tag !== "br" && tag !== "hr") convert(element, next)
+      if (tag === "pre") {
+        next.textContent = element.textContent ?? ""
+        const language = element.getAttribute("data-language") ?? /language-([\w+#.-]+)/.exec(`${element.className} ${element.querySelector("code")?.className ?? ""}`)?.[1] ?? ""
+        if (options.languages && LANGUAGE.test(language)) next.setAttribute("data-language", language)
+      } else if (tag !== "br" && tag !== "hr") convert(element, next)
+      if (tag === "li" && options.tasks) {
+        const box = element.querySelector<HTMLInputElement>(':scope > input[type="checkbox"], :scope > p > input[type="checkbox"], :scope > label > input[type="checkbox"]')
+        const flag = element.getAttribute("data-checked") ?? element.getAttribute("aria-checked")
+        if (box || flag === "true" || flag === "false") {
+          next.setAttribute("data-checked", String(box ? box.checked || box.hasAttribute("checked") : flag === "true"))
+          const first = next.firstChild
+          if (first && first.nodeType === Node.TEXT_NODE) (first as Text).data = (first as Text).data.replace(/^\s+/, "")
+        }
+      }
+      if (tag === "ul" && options.tasks && next.children.length && Array.from(next.children).every(item => item.hasAttribute("data-checked"))) next.setAttribute("data-type", "tasks")
       into.appendChild(next)
     })
   }
@@ -455,7 +488,7 @@ function indent(item: HTMLElement) {
 }
 
 /** Turns one block into another type, keeping its content. Choosing the type a block already has turns it back into a paragraph. */
-function convertBlock(block: HTMLElement, type: Exclude<BlockType, "hr">): HTMLElement {
+function convertBlock(block: HTMLElement, type: Exclude<BlockType, "hr" | "tasks">): HTMLElement {
   if (block.nodeName === "LI") {
     const list = block.parentElement!
     if (type === "ul" || type === "ol") {
@@ -530,11 +563,28 @@ function tidy(root: HTMLElement) {
   if (root.contains(document.activeElement) || document.activeElement === root) writeOffsets(root, offsets)
 }
 
+const KEPT: Record<string, string[]> = { A: ["href"], LI: ["data-checked"], UL: ["data-type"], PRE: ["data-language"] }
+
+/** Task items read as checkboxes while editing: the role and state live only in the editor, never in the output. */
+function decorate(root: HTMLElement) {
+  root.querySelectorAll("li").forEach(item => {
+    const checked = item.getAttribute("data-checked")
+    if (checked === null) { if (item.hasAttribute("role")) { item.removeAttribute("role"); item.removeAttribute("aria-checked"); } return; }
+    if (item.getAttribute("role") !== "checkbox") item.setAttribute("role", "checkbox")
+    if (item.getAttribute("aria-checked") !== checked) item.setAttribute("aria-checked", checked)
+  })
+  root.querySelectorAll("ul").forEach(list => {
+    const tasks = list.children.length > 0 && Array.from(list.children).every(item => item.hasAttribute("data-checked"))
+    if (tasks && list.getAttribute("data-type") !== "tasks") list.setAttribute("data-type", "tasks")
+    else if (!tasks && list.hasAttribute("data-type")) list.removeAttribute("data-type")
+  })
+}
+
 /** A clean copy for output: canonical tags, no attributes but links, no invisible helpers, no trailing empty lines. */
 function cleanClone(root: HTMLElement) {
   const clone = root.cloneNode(true) as HTMLElement
   clone.querySelectorAll("*").forEach(element => {
-    Array.from(element.attributes).forEach(attribute => { if (!(element.nodeName === "A" && attribute.name === "href")) element.removeAttribute(attribute.name); })
+    Array.from(element.attributes).forEach(attribute => { if (!KEPT[element.nodeName]?.includes(attribute.name)) element.removeAttribute(attribute.name); })
   })
   const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT)
   const empty: Text[] = []
@@ -565,7 +615,160 @@ export interface RichTextValue {
   markdown: string
   text: string
   empty: boolean
+  /** Present when `features.count` is on. Characters are graphemes, so an emoji counts once. */
+  counts?: { words: number; characters: number }
 }
+
+export type RichTextCodeFeature = {
+  /** Language ids offered in the code block select. `false` drops the select and fence languages. */
+  languages?: string[] | false
+  /** Shows a copy button on each code block. On by default. */
+  copy?: boolean
+}
+
+export type RichTextCountFeature = {
+  /** A soft limit: the footer shows a ring and the value keeps every character. */
+  max?: number
+  /** The ring appears from this many characters. Defaults to 70% of `max`. */
+  showAt?: number
+  /** Shows the word count next to the characters. On by default. */
+  words?: boolean
+}
+
+/** Opt-in features. Each one is off unless named, so the plain editor keeps its output. */
+export type RichTextEditorFeatures = {
+  /** Checklists: `- [ ]` items, a Task list block, `[ ]` plus space, and Mod+Enter or a click on the box to toggle. */
+  tasks?: boolean
+  /** Code blocks with a language select and a copy button. */
+  code?: boolean | RichTextCodeFeature
+  /** A footer with word and character counts, and an optional soft limit. */
+  count?: boolean | RichTextCountFeature
+}
+
+/** Every string the editor shows or announces. English by default; pass `richTextEditorLabelsEs` or your own. */
+export type RichTextEditorLabels = {
+  /** Locale for grapheme counting. */
+  locale: string
+  toolbar: string
+  bold: string
+  italic: string
+  strike: string
+  code: string
+  link: string
+  editLink: string
+  heading1: string
+  heading2: string
+  quote: string
+  taskList: string
+  indent: string
+  outdent: string
+  backToFormatting: string
+  linkPlaceholder: string
+  linkAddress: string
+  applyLink: string
+  removeLink: string
+  blocks: string
+  blockNames: Record<BlockType, string>
+  codeLanguage: string
+  plainText: string
+  copyCode: string
+  copied: string
+  copyFailed: string
+  words: (count: number) => string
+  characters: (count: number) => string
+  overLimit: (over: number) => string
+  formatted: string
+  undone: string
+  redone: string
+  blockAdded: (name: string) => string
+  linkAdded: string
+  linkRemoved: string
+  taskChecked: string
+  taskUnchecked: string
+}
+
+export const richTextEditorLabels: RichTextEditorLabels = {
+  locale: "en",
+  toolbar: "Formatting",
+  bold: "Bold",
+  italic: "Italic",
+  strike: "Strikethrough",
+  code: "Inline code",
+  link: "Link",
+  editLink: "Edit link",
+  heading1: "Heading 1",
+  heading2: "Heading 2",
+  quote: "Quote",
+  taskList: "Task list",
+  indent: "Indent",
+  outdent: "Outdent",
+  backToFormatting: "Back to formatting",
+  linkPlaceholder: "Paste or type a link",
+  linkAddress: "Link address",
+  applyLink: "Apply link",
+  removeLink: "Remove link",
+  blocks: "Blocks",
+  blockNames: { p: "Text", h1: "Heading 1", h2: "Heading 2", h3: "Heading 3", ul: "Bulleted list", ol: "Numbered list", tasks: "Task list", blockquote: "Quote", pre: "Code block", hr: "Divider" },
+  codeLanguage: "Code language",
+  plainText: "Plain text",
+  copyCode: "Copy code",
+  copied: "Copied",
+  copyFailed: "Could not copy",
+  words: count => count === 1 ? "1 word" : `${count} words`,
+  characters: count => count === 1 ? "1 character" : `${count} characters`,
+  overLimit: over => `${over} over the limit`,
+  formatted: "Formatted",
+  undone: "Undone",
+  redone: "Redone",
+  blockAdded: name => `${name} added`,
+  linkAdded: "Link added",
+  linkRemoved: "Link removed",
+  taskChecked: "Task done",
+  taskUnchecked: "Task not done",
+}
+
+export const richTextEditorLabelsEs: RichTextEditorLabels = {
+  locale: "es-MX",
+  toolbar: "Formato",
+  bold: "Negrita",
+  italic: "Cursiva",
+  strike: "Tachado",
+  code: "Código en línea",
+  link: "Enlace",
+  editLink: "Editar enlace",
+  heading1: "Título 1",
+  heading2: "Título 2",
+  quote: "Cita",
+  taskList: "Lista de tareas",
+  indent: "Aumentar sangría",
+  outdent: "Reducir sangría",
+  backToFormatting: "Volver al formato",
+  linkPlaceholder: "Pega o escribe un enlace",
+  linkAddress: "Dirección del enlace",
+  applyLink: "Aplicar enlace",
+  removeLink: "Quitar enlace",
+  blocks: "Bloques",
+  blockNames: { p: "Texto", h1: "Título 1", h2: "Título 2", h3: "Título 3", ul: "Lista con viñetas", ol: "Lista numerada", tasks: "Lista de tareas", blockquote: "Cita", pre: "Bloque de código", hr: "Separador" },
+  codeLanguage: "Lenguaje del código",
+  plainText: "Texto plano",
+  copyCode: "Copiar código",
+  copied: "Copiado",
+  copyFailed: "No se pudo copiar",
+  words: count => count === 1 ? "1 palabra" : `${count} palabras`,
+  characters: count => count === 1 ? "1 carácter" : `${count} caracteres`,
+  overLimit: over => `${over} sobre el límite`,
+  formatted: "Formato aplicado",
+  undone: "Deshecho",
+  redone: "Rehecho",
+  blockAdded: name => `Bloque agregado: ${name}`,
+  linkAdded: "Enlace agregado",
+  linkRemoved: "Enlace quitado",
+  taskChecked: "Tarea hecha",
+  taskUnchecked: "Tarea pendiente",
+}
+
+const LANGUAGES = ["ts", "tsx", "js", "jsx", "css", "html", "json", "bash", "py", "sql", "md"]
+const LANGUAGE_NAMES: Record<string, string> = { ts: "TypeScript", tsx: "TSX", js: "JavaScript", jsx: "JSX", css: "CSS", html: "HTML", json: "JSON", bash: "Bash", sh: "Shell", py: "Python", sql: "SQL", md: "Markdown", go: "Go", rs: "Rust", rb: "Ruby", java: "Java", swift: "Swift", kt: "Kotlin", yaml: "YAML" }
 
 export interface RichTextEditorHandle {
   focus: () => void
@@ -602,28 +805,46 @@ export interface RichTextEditorProps {
   readOnly?: boolean
   autoFocus?: boolean
   "aria-label"?: string
+  /** Opt-in checklists, code chrome, and counts. Off by default. */
+  features?: RichTextEditorFeatures
+  /** `compact` is a short field for replies: no headings or rules, and Mod+Enter submits. */
+  variant?: "document" | "compact"
+  /** Chrome and announcement strings. English by default. */
+  labels?: Partial<RichTextEditorLabels>
+  /** Called on Mod+Enter in the compact variant. */
+  onSubmit?: (value: RichTextValue) => void
   className?: string
   classNames?: RichTextEditorClassNames
   style?: CSSProperties
 }
 
 type Formats = { bold: boolean; italic: boolean; strike: boolean; code: boolean; link: string | null; block: string }
-type SlashItem = { type: BlockType; label: string; hint: string; keywords: string; icon: ReactNode }
+type SlashItem = { type: BlockType; hint: string; keywords: string; icon: ReactNode }
 type Slash = { node: Text; offset: number; query: string; x: number; y: number; above: boolean; max: number }
 type Snapshot = { html: string; selection: Offsets | null; kind: "type" | "command"; at: number }
 
 const icon = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const
 const SLASH_ITEMS: SlashItem[] = [
-  { type: "p", label: "Text", hint: "", keywords: "paragraph plain body", icon: <Pilcrow {...icon} /> },
-  { type: "h1", label: "Heading 1", hint: "#", keywords: "title h1 large", icon: <Heading1 {...icon} /> },
-  { type: "h2", label: "Heading 2", hint: "##", keywords: "subtitle h2 section", icon: <Heading2 {...icon} /> },
-  { type: "h3", label: "Heading 3", hint: "###", keywords: "h3 small", icon: <Heading3 {...icon} /> },
-  { type: "ul", label: "Bulleted list", hint: "-", keywords: "bullet unordered ul points", icon: <List {...icon} /> },
-  { type: "ol", label: "Numbered list", hint: "1.", keywords: "ordered ol steps numbers", icon: <ListOrdered {...icon} /> },
-  { type: "blockquote", label: "Quote", hint: ">", keywords: "blockquote citation callout", icon: <Quote {...icon} /> },
-  { type: "pre", label: "Code block", hint: "```", keywords: "pre snippet monospace", icon: <SquareCode {...icon} /> },
-  { type: "hr", label: "Divider", hint: "---", keywords: "rule hr line separator", icon: <Minus {...icon} /> },
+  { type: "p", hint: "", keywords: "paragraph plain body", icon: <Pilcrow {...icon} /> },
+  { type: "h1", hint: "#", keywords: "title h1 large", icon: <Heading1 {...icon} /> },
+  { type: "h2", hint: "##", keywords: "subtitle h2 section", icon: <Heading2 {...icon} /> },
+  { type: "h3", hint: "###", keywords: "h3 small", icon: <Heading3 {...icon} /> },
+  { type: "ul", hint: "-", keywords: "bullet unordered ul points", icon: <List {...icon} /> },
+  { type: "ol", hint: "1.", keywords: "ordered ol steps numbers", icon: <ListOrdered {...icon} /> },
+  { type: "tasks", hint: "[ ]", keywords: "todo checklist checkbox task tarea", icon: <ListTodo {...icon} /> },
+  { type: "blockquote", hint: ">", keywords: "blockquote citation callout", icon: <Quote {...icon} /> },
+  { type: "pre", hint: "```", keywords: "pre snippet monospace", icon: <SquareCode {...icon} /> },
+  { type: "hr", hint: "---", keywords: "rule hr line separator", icon: <Minus {...icon} /> },
 ]
+const DOCUMENT_ONLY = new Set<BlockType>(["h1", "h2", "h3", "hr"])
+/** Task items draw their box in the start padding with tokens only; the checked state mutes the text, never the nested items. */
+const TASK_CLASSES = [
+  "[&_ul[data-type=tasks]]:list-none [&_ul[data-type=tasks]]:ps-0.5",
+  "[&_li[data-checked]]:relative [&_li[data-checked]]:list-none [&_li[data-checked]]:ps-7",
+  "[&_li[data-checked]]:before:absolute [&_li[data-checked]]:before:start-0.5 [&_li[data-checked]]:before:top-[0.3em] [&_li[data-checked]]:before:size-4 [&_li[data-checked]]:before:rounded-sm [&_li[data-checked]]:before:border [&_li[data-checked]]:before:content-[''] [&_li[data-checked=false]]:before:border-input [&_li[data-checked=false]]:before:bg-background",
+  "[&_li[data-checked=true]]:text-muted-foreground [&_li[data-checked=false]]:text-foreground [&_li[data-checked=true]]:before:border-primary [&_li[data-checked=true]]:before:bg-primary",
+  "[&_li[data-checked=true]]:after:absolute [&_li[data-checked=true]]:after:start-[0.5625rem] [&_li[data-checked=true]]:after:top-[calc(0.3em+0.1875rem)] [&_li[data-checked=true]]:after:h-2 [&_li[data-checked=true]]:after:w-1 [&_li[data-checked=true]]:after:rotate-45 [&_li[data-checked=true]]:after:border-e-2 [&_li[data-checked=true]]:after:border-b-2 [&_li[data-checked=true]]:after:border-primary-foreground [&_li[data-checked=true]]:after:content-['']",
+].join(" ")
 
 const { spring, duration, ease, blur } = motionPresets
 const enter = [...ease.enter] as [number, number, number, number]
@@ -673,9 +894,23 @@ function ToolButton({ label, pressed, shortcut, onPress, children }: { label: st
  */
 export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorProps>(function RichTextEditor({
   value, defaultValue, defaultMarkdown, onChange, onHistoryChange, placeholder = "Start writing", blockHint = "Type / for blocks",
-  readOnly = false, autoFocus = false, "aria-label": ariaLabel = "Editor", className, classNames, style,
+  readOnly = false, autoFocus = false, "aria-label": ariaLabel = "Editor", features, variant = "document", labels: labelsProp, onSubmit,
+  className, classNames, style,
 }, ref) {
   const reduced = !!useReducedMotion()
+  const labels = useMemo<RichTextEditorLabels>(() => ({ ...richTextEditorLabels, ...labelsProp, blockNames: { ...richTextEditorLabels.blockNames, ...labelsProp?.blockNames } }), [labelsProp])
+  const compact = variant === "compact"
+  const tasksOn = !!features?.tasks
+  const code = features?.code ? (features.code === true ? {} : features.code) : null
+  const languages = code && code.languages !== false ? code.languages ?? LANGUAGES : null
+  const copyOn = !!code && code.copy !== false
+  const count = features?.count ? (features.count === true ? {} : features.count) : null
+  const languagesOn = !!languages
+  const markup = useMemo<RichTextMarkupOptions>(() => ({ tasks: tasksOn, languages: languagesOn }), [languagesOn, tasksOn])
+  const codeOn = !!code
+  const settings = useRef({ labels, markup, compact, tasks: tasksOn, count: !!count, max: count?.max, onSubmit })
+  useLayoutEffect(() => { settings.current = { labels, markup, compact, tasks: tasksOn, count: !!count, max: count?.max, onSubmit } })
+  const wasOver = useRef(false)
   const uid = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const editorRef = useRef<HTMLDivElement>(null)
@@ -695,6 +930,11 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
   const [slash, setSlash] = useState<Slash | null>(null)
   const [slashActive, setSlashActive] = useState(0)
   const [announce, setAnnounce] = useState("")
+  const [counts, setCounts] = useState({ words: 0, characters: 0 })
+  const [codeChrome, setCodeChrome] = useState<{ top: number; right: number; language: string }[]>([])
+  const [copied, setCopied] = useState(-1)
+  const copyTimer = useRef(0)
+  const escaped = useRef(false)
   const faceRef = useRef(face)
   const slashRef = useRef(slash)
   const savedRange = useRef<Range | null>(null)
@@ -704,17 +944,43 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
   useEffect(() => { slashRef.current = slash; }, [slash])
 
   /* Output and history. */
-  const emit = useCallback(() => {
+  const valueOf = useCallback((): RichTextValue | null => {
     const editor = editorRef.current
-    if (!editor) return
+    if (!editor) return null
+    decorate(editor)
     const clone = cleanClone(editor)
     const html = clone.innerHTML
     const text = plainOutput(clone)
-    const isEmpty = !text && !clone.querySelector("hr")
-    lastEmitted.current = html
-    setEmpty(isEmpty)
-    callbacks.current.onChange?.({ html, markdown: htmlToMarkdown(clone), text, empty: isEmpty })
+    const value: RichTextValue = { html, markdown: htmlToMarkdown(clone), text, empty: !text && !clone.querySelector("hr") }
+    if (settings.current.count) value.counts = { words: countWords(text), characters: countGraphemes(text, settings.current.labels.locale) }
+    return value
   }, [])
+
+  /* Code block chrome sits over each block's top edge, outside the editable surface. */
+  const layoutCode = useCallback(() => {
+    const editor = editorRef.current, root = rootRef.current
+    if (!editor || !root) return
+    const next = Array.from(editor.querySelectorAll("pre")).map(pre => ({ top: pre.offsetTop, right: root.clientWidth - pre.offsetLeft - pre.offsetWidth, language: pre.getAttribute("data-language") ?? "" }))
+    setCodeChrome(current => current.length === next.length && current.every((chrome, index) => chrome.top === next[index].top && chrome.right === next[index].right && chrome.language === next[index].language) ? current : next)
+  }, [])
+
+  const emit = useCallback(() => {
+    const value = valueOf()
+    if (!value) return
+    lastEmitted.current = value.html
+    setEmpty(value.empty)
+    const next = value.counts
+    if (next) setCounts(current => current.words === next.words && current.characters === next.characters ? current : next)
+    // Crossing the soft limit is announced once each way in, not on every keystroke.
+    const { max, labels: text } = settings.current
+    const overBy = next && max !== undefined ? next.characters - max : 0
+    if (overBy > 0 !== wasOver.current) {
+      wasOver.current = overBy > 0
+      if (overBy > 0) setAnnounce(text.overLimit(overBy))
+    }
+    layoutCode()
+    callbacks.current.onChange?.(value)
+  }, [layoutCode, valueOf])
 
   const reportHistory = useCallback(() => {
     const { stack, index } = history.current
@@ -756,7 +1022,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     state.index -= 1
     setSlash(null)
     restore(state.stack[state.index])
-    setAnnounce("Undone")
+    setAnnounce(settings.current.labels.undone)
   }, [restore])
   const redo = useCallback(() => {
     const state = history.current
@@ -764,7 +1030,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     state.index += 1
     setSlash(null)
     restore(state.stack[state.index])
-    setAnnounce("Redone")
+    setAnnounce(settings.current.labels.redone)
   }, [restore])
 
   /* Selection driven chrome: block hint, active formats, the slash query, and the toolbar. */
@@ -776,7 +1042,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     const range = inside ? selection!.getRangeAt(0) : null
 
     const block = range ? blockAt(editor, range.startContainer) : null
-    const hint = range?.collapsed && block && !visibleText(block) && block.nodeName !== "PRE" ? block : null
+    const hint = range?.collapsed && block && !visibleText(block) && block.nodeName !== "PRE" && !block.hasAttribute("data-checked") ? block : null
     if (hinted.current !== hint) {
       hinted.current?.removeAttribute("data-hint")
       hint?.setAttribute("data-hint", "")
@@ -792,7 +1058,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     const start = isElement(range.startContainer) ? range.startContainer : range.startContainer.parentElement
     const within = (selector: string) => { const found = start?.closest(selector); return !!found && editor.contains(found); }
     const anchor = start?.closest("a")
-    const listItem = block?.nodeName === "LI" ? block.parentElement?.nodeName.toLowerCase() ?? "ul" : null
+    const listItem = block?.nodeName === "LI" ? block.hasAttribute("data-checked") ? "tasks" : block.parentElement?.nodeName.toLowerCase() ?? "ul" : null
     const next: Formats = {
       bold: within("strong, b"), italic: within("em, i"), strike: within("s, strike, del"),
       code: within("code") && !within("pre"),
@@ -835,7 +1101,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
   const load = useCallback((html: string) => {
     const editor = editorRef.current
     if (!editor) return
-    editor.innerHTML = sanitizeHtml(html) || "<p><br></p>"
+    editor.innerHTML = sanitizeHtml(html, settings.current.markup) || "<p><br></p>"
     editor.querySelectorAll("p, h1, h2, h3, li, blockquote, pre").forEach(block => ensureFilled(block as HTMLElement))
     hinted.current = null
   }, [])
@@ -845,7 +1111,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     const editor = editorRef.current
     if (!editor) return
     const start = initial.current
-    load(start.value ?? start.defaultValue ?? (start.defaultMarkdown !== undefined ? markdownToHtml(start.defaultMarkdown) : "<p><br></p>"))
+    load(start.value ?? start.defaultValue ?? (start.defaultMarkdown !== undefined ? markdownToHtml(start.defaultMarkdown, settings.current.markup) : "<p><br></p>"))
     history.current = { stack: [{ html: editor.innerHTML, selection: null, kind: "command", at: 0 }], index: 0 }
     emit()
     reportHistory()
@@ -872,7 +1138,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     const plainBlock = block.nodeName === "P" || block.nodeName === "DIV"
 
     if (data === " " && plainBlock && block.parentElement === editor) {
-      const rule: [RegExp, Exclude<BlockType, "hr">][] = [[/^# $/, "h1"], [/^## $/, "h2"], [/^### $/, "h3"], [/^[-*+] $/, "ul"], [/^\d+[.)] $/, "ol"], [/^> $/, "blockquote"]]
+      const rule: [RegExp, Exclude<BlockType, "hr" | "tasks">][] = [[/^# $/, "h1"], [/^## $/, "h2"], [/^### $/, "h3"], [/^[-*+] $/, "ul"], [/^\d+[.)] $/, "ol"], [/^> $/, "blockquote"]]
       const match = rule.find(([pattern]) => pattern.test(before))
       if (match) {
         const prefix = document.createRange()
@@ -884,13 +1150,35 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         return true
       }
     }
+    if (data === " " && settings.current.tasks && ((plainBlock && block.parentElement === editor) || (block.nodeName === "LI" && !block.hasAttribute("data-checked")))) {
+      const task = /^\[([ xX]?)\] $/.exec(before)
+      if (task) {
+        const prefix = document.createRange()
+        prefix.setStart(block, 0)
+        prefix.setEnd(range.startContainer, range.startOffset)
+        prefix.deleteContents()
+        const item = block.nodeName === "LI" ? block : convertBlock(block, "ul")
+        item.setAttribute("data-checked", String(task[1].toLowerCase() === "x"))
+        ensureFilled(item)
+        placeAtStart(item)
+        return true
+      }
+    }
+    const fence = settings.current.markup.languages ? /^```([\w+#.-]*) $/.exec(before) : null
+    if (fence && data === " " && plainBlock && block.parentElement === editor && visibleText(block).replace(/\u00a0/g, " ") === before) {
+      block.textContent = ""
+      const next = convertBlock(block, "pre")
+      if (fence[1]) next.setAttribute("data-language", fence[1])
+      placeAtStart(next)
+      return true
+    }
     if (data === "-" && plainBlock && block.parentElement === editor && before === "---" && visibleText(block) === "---") {
       const rule = document.createElement("hr")
       replaceNode(block, rule)
       placeAtStart(paragraphAfter(rule))
       return true
     }
-    if (data === "`" && plainBlock && block.parentElement === editor && before === "```" && visibleText(block) === "```") {
+    if (data === "`" && !settings.current.markup.languages && plainBlock && block.parentElement === editor && before === "```" && visibleText(block) === "```") {
       block.textContent = ""
       const next = convertBlock(block, "pre")
       placeAtStart(next)
@@ -949,9 +1237,13 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
 
   const slashResults = useMemo(() => {
     const query = slash?.query.trim().toLowerCase() ?? ""
-    if (!query) return SLASH_ITEMS
-    return SLASH_ITEMS.filter(item => `${item.label} ${item.keywords}`.toLowerCase().split(/\s+/).some(word => word.startsWith(query)) || item.label.toLowerCase().includes(query))
-  }, [slash?.query])
+    const items = SLASH_ITEMS.filter(item => (item.type !== "tasks" || tasksOn) && !(compact && DOCUMENT_ONLY.has(item.type)))
+    if (!query) return items
+    return items.filter(item => {
+      const label = labels.blockNames[item.type].toLowerCase()
+      return `${label} ${item.keywords}`.split(/\s+/).some(word => word.startsWith(query)) || label.includes(query)
+    })
+  }, [compact, labels, slash?.query, tasksOn])
   const slashIndex = Math.min(slashActive, Math.max(0, slashResults.length - 1))
   const slashOpen = !!slash && slashResults.length > 0
 
@@ -972,6 +1264,13 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     }
     // Several selected blocks turn together; if every one already has the type, they all turn back into paragraphs.
     const blocks = range.collapsed ? [block] : Array.from(editor.querySelectorAll<HTMLElement>("p, h1, h2, h3, li, blockquote, pre")).filter(candidate => range.intersectsNode(candidate) && !candidate.querySelector("p, li"))
+    if (type === "tasks") {
+      const items = blocks.map(candidate => candidate.nodeName === "LI" ? candidate : convertBlock(candidate, "ul"))
+      const all = items.every(item => item.hasAttribute("data-checked"))
+      items.forEach(item => { if (all) item.removeAttribute("data-checked"); else if (!item.hasAttribute("data-checked")) item.setAttribute("data-checked", "false"); })
+      writeOffsets(editor, offsets)
+      return
+    }
     const current = (candidate: HTMLElement) => candidate.nodeName === "LI" ? candidate.parentElement!.nodeName.toLowerCase() : candidate.nodeName.toLowerCase()
     const allSame = blocks.every(candidate => current(candidate) === type)
     blocks.forEach(candidate => {
@@ -998,7 +1297,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       placeCaret(open.node, open.offset)
       if (block) { ensureFilled(block); applyBlock(item.type, block); }
     })
-    setAnnounce(`${item.label} added`)
+    setAnnounce(labels.blockAdded(labels.blockNames[item.type]))
   }
 
   /* Inline marks and links. */
@@ -1123,7 +1422,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     setFace("format")
     faceRef.current = "format"
     setBar(null)
-    setAnnounce(remove || !url ? "Link removed" : "Link added")
+    setAnnounce(remove || !url ? labels.linkRemoved : labels.linkAdded)
   }
 
   /* Keyboard. Enter, Backspace at a block edge, and history go through beforeinput so mobile keyboards behave the same. */
@@ -1135,6 +1434,16 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     if (!range.collapsed) { range.deleteContents(); range = selection.getRangeAt(0); }
     const block = blockAt(editor, range.startContainer)
     if (!block) return
+
+    const fence = settings.current.markup.languages && !soft && (block.nodeName === "P" || block.nodeName === "DIV") && block.parentElement === editor ? /^```([\w+#.-]*)$/.exec(visibleText(block).trim()) : null
+    if (fence) {
+      block.textContent = ""
+      const pre = convertBlock(block, "pre")
+      if (fence[1]) pre.setAttribute("data-language", fence[1])
+      paragraphAfter(pre)
+      placeAtStart(pre)
+      return
+    }
 
     if (block.nodeName === "PRE") {
       const full = block.textContent ?? ""
@@ -1176,6 +1485,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     const heading = /^H[1-3]$/.test(block.nodeName)
     const fragment = tail.extractContents()
     const next = document.createElement(heading && atEnd ? "p" : block.nodeName.toLowerCase())
+    if (block.hasAttribute("data-checked")) next.setAttribute("data-checked", "false")
     if (!(heading && atEnd)) next.appendChild(fragment)
     // Formatting open at the caret carries into the new line only when there is text to carry.
     if (heading && atEnd) next.appendChild(document.createElement("br"))
@@ -1263,7 +1573,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     if (converted) {
       tidy(editor)
       record("command")
-      setAnnounce("Formatted")
+      setAnnounce(labels.formatted)
     } else record("type", native.data === " " || native.inputType !== lastInput.current)
     lastInput.current = native.inputType
     emit()
@@ -1273,7 +1583,22 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
 
   const focusToolbar = () => rootRef.current?.querySelector<HTMLElement>(`[data-toolbar="${uid}"] button`)?.focus()
 
+  const toggleTask = (item: HTMLElement) => {
+    const done = item.getAttribute("data-checked") !== "true"
+    run(() => { item.setAttribute("data-checked", String(done)); })
+    setAnnounce(done ? labels.taskChecked : labels.taskUnchecked)
+  }
+
+  const submit = () => {
+    const value = valueOf()
+    if (value) onSubmit?.(value)
+  }
+
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    // Escape arms one plain Tab, so keyboard users can always leave lists and code blocks.
+    const armed = escaped.current
+    if (event.key !== "Shift") escaped.current = false
+    if (event.key === "Escape" && !slashOpen) escaped.current = true
     if (readOnly) return
     const mod = event.metaKey || event.ctrlKey
     const key = event.key.toLowerCase()
@@ -1294,17 +1619,39 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     if (mod && key === "e") { event.preventDefault(); toggleMark("code"); return; }
     if (mod && key === "k") { event.preventDefault(); openLink(); return; }
     if (mod && key === "u") { event.preventDefault(); return; }
+    const editor = editorRef.current!
+    const selection = window.getSelection()
+    const block = selection?.rangeCount ? blockAt(editor, selection.anchorNode) : null
+    if (mod && event.key === "Enter") {
+      if (compact && onSubmit) { event.preventDefault(); submit(); return; }
+      if (tasksOn && block?.hasAttribute("data-checked")) { event.preventDefault(); toggleTask(block); return; }
+    }
+    if (event.altKey && event.key === "F10" && block?.nodeName === "PRE" && code) {
+      const index = Array.from(editor.querySelectorAll("pre")).indexOf(block as HTMLPreElement)
+      const target = rootRef.current?.querySelector<HTMLElement>(`[data-code-chrome="${index}"] select, [data-code-chrome="${index}"] button`)
+      if (target) { event.preventDefault(); target.focus(); return; }
+    }
     if (event.altKey && event.key === "F10" && bar) { event.preventDefault(); focusToolbar(); return; }
-    if (event.key === "Tab") {
-      const editor = editorRef.current!
-      const selection = window.getSelection()
-      const block = selection?.rangeCount ? blockAt(editor, selection.anchorNode) : null
+    if (event.key === "Tab" && !armed) {
       if (block?.nodeName === "LI") {
+        // Tab only stays in the editor when it changes something; a first item lets focus move on.
+        if (!event.shiftKey && block.previousElementSibling?.nodeName !== "LI") return
         event.preventDefault()
         run(() => {
           const offsets = readOffsets(editor)
           if (event.shiftKey) outdent(block); else indent(block)
           writeOffsets(editor, offsets)
+        })
+      } else if (block?.nodeName === "PRE" && event.shiftKey) {
+        const full = block.textContent ?? ""
+        const caret = textBefore(block, selection!.getRangeAt(0)).length
+        const start = full.lastIndexOf("\n", caret - 1) + 1
+        const remove = /^ {1,2}/.exec(full.slice(start))?.[0].length ?? 0
+        if (!remove) return
+        event.preventDefault()
+        run(() => {
+          block.textContent = full.slice(0, start) + full.slice(start + remove)
+          placeCaret(block.firstChild ?? block, Math.max(start, caret - remove))
         })
       } else if (block?.nodeName === "PRE" && !event.shiftKey) {
         event.preventDefault()
@@ -1333,7 +1680,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       range.deleteContents()
       const block = blockAt(editor, range.startContainer)
       const markdownish = /(^|\n)\s*(#{1,3}\s|[-*+]\s|\d+[.)]\s|>|```)|\*\*|`[^`]+`|\[[^\]]+\]\(/.test(text)
-      const source = html ? sanitizeHtml(html) : markdownish || text.includes("\n\n") ? markdownToHtml(text) : ""
+      const source = html ? sanitizeHtml(html, markup) : markdownish || text.includes("\n\n") ? markdownToHtml(text, markup) : ""
       const fragment = source ? parseHtml(source) : null
       const single = fragment && fragment.children.length === 1 && fragment.firstElementChild!.nodeName === "P"
       // Plain text, code blocks, and list items take the text as it is; everything else keeps its structure.
@@ -1395,7 +1742,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     getMarkdown: () => editorRef.current ? htmlToMarkdown(cleanClone(editorRef.current)) : "",
     getText: () => editorRef.current ? plainOutput(cleanClone(editorRef.current)) : "",
     setHTML: html => { load(html); record("command"); emit(); },
-    setMarkdown: markdown => { load(markdownToHtml(markdown)); record("command"); emit(); },
+    setMarkdown: markdown => { load(markdownToHtml(markdown, settings.current.markup)); record("command"); emit(); },
     clear: () => { load("<p><br></p>"); record("command"); emit(); },
     undo,
     redo,
@@ -1461,6 +1808,19 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     return () => observer.disconnect()
   }, [hh, panelHeight, reduced, slashMax, slashOpen])
 
+  const inList = formats.block === "ul" || formats.block === "ol" || formats.block === "tasks"
+  /* Toolbar indent and outdent, for touch keyboards that have no Tab key. */
+  const shiftItems = (out: boolean) => run(() => {
+    const editor = editorRef.current!
+    const selection = window.getSelection()
+    if (!selection?.rangeCount) return
+    const range = selection.getRangeAt(0)
+    const offsets = readOffsets(editor)
+    const items = Array.from(editor.querySelectorAll<HTMLElement>("li")).filter(item => range.intersectsNode(item) && !Array.from(item.querySelectorAll("li")).some(inner => range.intersectsNode(inner)))
+    ;(out ? items.reverse() : items).forEach(item => { if (out) outdent(item); else indent(item); })
+    writeOffsets(editor, offsets)
+  })
+
   const onToolbarKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (face !== "format") return
     const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button"))
@@ -1475,13 +1835,81 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     }
   }
 
+  /* Code chrome: positions follow the surface size, the copy confirmation clears itself. */
+  useEffect(() => {
+    const editor = editorRef.current
+    if (!editor || !codeOn || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => layoutCode())
+    observer.observe(editor)
+    return () => observer.disconnect()
+  }, [codeOn, layoutCode])
+  useEffect(() => () => window.clearTimeout(copyTimer.current), [])
+
+  const copyCode = async (index: number) => {
+    const pre = editorRef.current?.querySelectorAll("pre")[index]
+    if (!pre) return
+    const text = (pre.textContent ?? "").replace(ZWSP, "").replace(/\n$/, "")
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
+      else {
+        const area = Object.assign(document.createElement("textarea"), { value: text })
+        area.setAttribute("readonly", "")
+        area.className = "fixed -top-full opacity-0"
+        document.body.appendChild(area)
+        area.select()
+        const ok = document.execCommand?.("copy")
+        area.remove()
+        if (!ok) throw new Error("copy")
+      }
+      setCopied(index)
+      setAnnounce(labels.copied)
+      window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setCopied(-1), 1600)
+    } catch {
+      setAnnounce(labels.copyFailed)
+    }
+  }
+
+  const setLanguage = (index: number, language: string) => {
+    const pre = editorRef.current?.querySelectorAll("pre")[index]
+    if (!pre) return
+    if (language) pre.setAttribute("data-language", language); else pre.removeAttribute("data-language")
+    record("command")
+    emit()
+  }
+
+  const leaveChrome = (index: number) => {
+    const pre = editorRef.current?.querySelectorAll("pre")[index]
+    editorRef.current?.focus({ preventScroll: true })
+    if (pre) placeAtStart(pre)
+  }
+
+  /* A click in a task's box area toggles it; the box is drawn in the item's start padding. */
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    dragging.current = true
+    if (!tasksOn || readOnly) return
+    const item = (event.target as Element).closest?.("li[data-checked]") as HTMLElement | null
+    if (!item || !editorRef.current?.contains(item)) return
+    const rect = item.getBoundingClientRect()
+    const css = getComputedStyle(item)
+    const rtl = css.direction === "rtl"
+    const pad = parseFloat(rtl ? css.paddingRight : css.paddingLeft) || 0
+    const inBox = rtl ? event.clientX >= rect.right - pad : event.clientX <= rect.left + pad
+    if (!inBox) return
+    event.preventDefault()
+    dragging.current = false
+    toggleTask(item)
+  }
+
+  const over = count?.max !== undefined && counts.characters > count.max ? counts.characters - count.max : 0
+
   const optionId = (index: number) => `${uid}-slash-${index}`
   const cssVars = { "--placeholder": JSON.stringify(placeholder), "--hint": JSON.stringify(blockHint) } as CSSProperties
 
   return <div ref={rootRef} data-slot="rich-text-editor" className={cn("relative w-full min-w-0 text-foreground @container", className, classNames?.root)} style={style}>
     <div
       ref={editorRef}
-      data-slot="rich-text-editor-surface" className={cn("min-h-32 px-0.5 py-0.5 text-base leading-relaxed wrap-break-word whitespace-pre-wrap text-foreground outline-none caret-primary [&>*]:m-0 [&>*+*]:mt-[0.6em] [&_h1]:text-2xl [&_h1]:font-medium [&_h1]:leading-tight [&_h1]:tracking-tight [&_h2]:text-xl [&_h2]:font-medium [&_h2]:leading-tight [&_h2]:tracking-tight [&_h3]:text-lg [&_h3]:font-medium [&_h3]:leading-tight [&_strong]:font-semibold [&_s]:text-muted-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.86em] [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3.5 [&_blockquote]:text-muted-foreground [&_ul]:my-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:pl-1 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:whitespace-pre [&_hr]:my-4 [&_hr]:h-px [&_hr]:border-0 [&_hr]:bg-border data-[empty]:[&>:first-child]:before:pointer-events-none data-[empty]:[&>:first-child]:before:float-left data-[empty]:[&>:first-child]:before:h-0 data-[empty]:[&>:first-child]:before:text-muted-foreground data-[empty]:[&>:first-child]:before:content-[var(--placeholder)] focus:[&_[data-hint]]:before:pointer-events-none focus:[&_[data-hint]]:before:float-left focus:[&_[data-hint]]:before:h-0 focus:[&_[data-hint]]:before:text-muted-foreground focus:[&_[data-hint]]:before:content-[var(--placeholder)] focus:not-data-[empty]:[&_[data-hint]]:before:content-[var(--hint)]", classNames?.editor)}
+      data-slot="rich-text-editor-surface" data-variant={variant} className={cn("min-h-32 data-[variant=compact]:min-h-16 px-0.5 py-0.5 text-base leading-relaxed wrap-break-word whitespace-pre-wrap text-foreground outline-none caret-primary [&>*]:m-0 [&>*+*]:mt-[0.6em] [&_h1]:text-2xl [&_h1]:font-medium [&_h1]:leading-tight [&_h1]:tracking-tight [&_h2]:text-xl [&_h2]:font-medium [&_h2]:leading-tight [&_h2]:tracking-tight [&_h3]:text-lg [&_h3]:font-medium [&_h3]:leading-tight [&_strong]:font-semibold [&_s]:text-muted-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.86em] [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3.5 [&_blockquote]:text-muted-foreground [&_ul]:my-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:pl-1 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:whitespace-pre [&_hr]:my-4 [&_hr]:h-px [&_hr]:border-0 [&_hr]:bg-border data-[empty]:[&>:first-child]:before:pointer-events-none data-[empty]:[&>:first-child]:before:float-left data-[empty]:[&>:first-child]:before:h-0 data-[empty]:[&>:first-child]:before:text-muted-foreground data-[empty]:[&>:first-child]:before:content-[var(--placeholder)] focus:[&_[data-hint]]:before:pointer-events-none focus:[&_[data-hint]]:before:float-left focus:[&_[data-hint]]:before:h-0 focus:[&_[data-hint]]:before:text-muted-foreground focus:[&_[data-hint]]:before:content-[var(--placeholder)] focus:not-data-[empty]:[&_[data-hint]]:before:content-[var(--hint)]", tasksOn && TASK_CLASSES, code && "[&_pre]:pt-11", classNames?.editor)}
       style={cssVars}
       contentEditable={!readOnly}
       suppressContentEditableWarning
@@ -1497,17 +1925,46 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       onKeyDown={onKeyDown}
       onPaste={onPaste}
       onDrop={event => event.preventDefault()}
-      onPointerDown={() => { dragging.current = true; }}
+      onPointerDown={onPointerDown}
       onCompositionEnd={() => { record("type", true); emit(); }}
     />
     <span className={"sr-only"} aria-live="polite">{announce}</span>
+
+    {code && codeChrome.map((chrome, index) => <div
+      key={index}
+      data-slot="rich-text-editor-code"
+      data-code-chrome={index}
+      className={"absolute z-10 flex items-center gap-1"}
+      style={{ top: chrome.top + 6, right: chrome.right + 6 }}
+      onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); leaveChrome(index); } }}
+    >
+      {languages && <select
+        aria-label={labels.codeLanguage}
+        value={chrome.language}
+        disabled={readOnly}
+        onChange={event => setLanguage(index, event.target.value)}
+        className={"h-7 max-w-36 rounded-md border border-input bg-background px-1.5 font-sans text-xs text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"}
+      >
+        <option value="">{labels.plainText}</option>
+        {[...languages, ...(chrome.language && !languages.includes(chrome.language) ? [chrome.language] : [])].map(id => <option key={id} value={id}>{LANGUAGE_NAMES[id] ?? id}</option>)}
+      </select>}
+      {copyOn && <Button type="button" variant="ghost" size="icon-sm" className={"text-muted-foreground"} aria-label={labels.copyCode} title={labels.copyCode} onClick={() => void copyCode(index)}>
+        {copied === index ? <Check {...icon} /> : <Copy {...icon} />}
+      </Button>}
+    </div>)}
+
+    {count && <div data-slot="rich-text-editor-footer" data-over={over > 0 || undefined} className={"mt-2 flex min-h-5 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums data-[over]:text-destructive"}>
+      {count.words !== false && <span>{labels.words(counts.words)}</span>}
+      <span>{labels.characters(counts.characters)}</span>
+      {count.max !== undefined && <span aria-hidden="true" className={"inline-flex"}><CharLimit count={counts.characters} max={count.max} showAt={count.showAt} locale={labels.locale} /></span>}
+    </div>}
 
     <AnimatePresence>
       {toolbarOpen && <motion.div
         key="toolbar"
         data-toolbar={uid}
         role="toolbar"
-        aria-label="Formatting"
+        aria-label={labels.toolbar}
         data-slot="rich-text-editor-toolbar" className={cn("absolute z-40 -translate-x-1/2 -translate-y-full overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 data-[below]:translate-y-0", classNames?.toolbar)}
         data-below={bar.below || undefined}
         style={{ left: tx, top: ty, width: tw, height: th, transformOrigin: bar.below ? "50% 0" : "50% 100%" }}
@@ -1520,35 +1977,40 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         <AnimatePresence initial={false} custom={direction}>
           {face === "format" ? <Face key="format" direction={direction} reduced={reduced} onSize={onFaceSize}>
             <div className={"flex items-center gap-0.5 p-1"}>
-              <ToolButton label="Bold" pressed={formats.bold} shortcut="⌘B" onPress={() => toggleMark("bold")}><Bold {...icon} /></ToolButton>
-              <ToolButton label="Italic" pressed={formats.italic} shortcut="⌘I" onPress={() => toggleMark("italic")}><Italic {...icon} /></ToolButton>
-              <ToolButton label="Strikethrough" pressed={formats.strike} shortcut="⌘⇧X" onPress={() => toggleMark("strike")}><Strikethrough {...icon} /></ToolButton>
-              <ToolButton label="Inline code" pressed={formats.code} shortcut="⌘E" onPress={() => toggleMark("code")}><Code {...icon} /></ToolButton>
-              <ToolButton label={formats.link ? "Edit link" : "Link"} pressed={!!formats.link} shortcut="⌘K" onPress={openLink}><Link {...icon} /></ToolButton>
-              <span className={"flex items-center gap-0.5 @max-[330px]:hidden"}>
+              <ToolButton label={labels.bold} pressed={formats.bold} shortcut="⌘B" onPress={() => toggleMark("bold")}><Bold {...icon} /></ToolButton>
+              <ToolButton label={labels.italic} pressed={formats.italic} shortcut="⌘I" onPress={() => toggleMark("italic")}><Italic {...icon} /></ToolButton>
+              <ToolButton label={labels.strike} pressed={formats.strike} shortcut="⌘⇧X" onPress={() => toggleMark("strike")}><Strikethrough {...icon} /></ToolButton>
+              <ToolButton label={labels.code} pressed={formats.code} shortcut="⌘E" onPress={() => toggleMark("code")}><Code {...icon} /></ToolButton>
+              <ToolButton label={formats.link ? labels.editLink : labels.link} pressed={!!formats.link} shortcut="⌘K" onPress={openLink}><Link {...icon} /></ToolButton>
+              {inList ? <span className={"flex items-center gap-0.5"}>
               <span className={"mx-1 h-4.5 w-px bg-border"} aria-hidden="true" />
-              <ToolButton label="Heading 1" pressed={formats.block === "h1"} onPress={() => run(() => applyBlock("h1"))}><Heading1 {...icon} /></ToolButton>
-              <ToolButton label="Heading 2" pressed={formats.block === "h2"} onPress={() => run(() => applyBlock("h2"))}><Heading2 {...icon} /></ToolButton>
-              <ToolButton label="Quote" pressed={formats.block === "blockquote"} onPress={() => run(() => applyBlock("blockquote"))}><Quote {...icon} /></ToolButton>
-              </span>
+              <ToolButton label={labels.outdent} pressed={false} shortcut="⇧Tab" onPress={() => shiftItems(true)}><ListIndentDecrease {...icon} /></ToolButton>
+              <ToolButton label={labels.indent} pressed={false} shortcut="Tab" onPress={() => shiftItems(false)}><ListIndentIncrease {...icon} /></ToolButton>
+              {tasksOn && <ToolButton label={labels.taskList} pressed={formats.block === "tasks"} onPress={() => run(() => applyBlock("tasks"))}><ListTodo {...icon} /></ToolButton>}
+              </span> : !compact && <span className={"flex items-center gap-0.5 @max-[330px]:hidden"}>
+              <span className={"mx-1 h-4.5 w-px bg-border"} aria-hidden="true" />
+              <ToolButton label={labels.heading1} pressed={formats.block === "h1"} onPress={() => run(() => applyBlock("h1"))}><Heading1 {...icon} /></ToolButton>
+              <ToolButton label={labels.heading2} pressed={formats.block === "h2"} onPress={() => run(() => applyBlock("h2"))}><Heading2 {...icon} /></ToolButton>
+              <ToolButton label={labels.quote} pressed={formats.block === "blockquote"} onPress={() => run(() => applyBlock("blockquote"))}><Quote {...icon} /></ToolButton>
+              </span>}
             </div>
           </Face> : <Face key="link" direction={direction} reduced={reduced} onSize={onFaceSize}>
             <form className={"flex items-center gap-0.5 p-1"} onSubmit={event => { event.preventDefault(); applyLink(); }}>
-              <Button type="button" variant="ghost" size="icon" aria-label="Back to formatting" onClick={() => closeLink()}><ArrowLeft {...icon} /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label={labels.backToFormatting} onClick={() => closeLink()}><ArrowLeft {...icon} /></Button>
               <Input
                 ref={linkInputRef}
                 className="h-8 w-[min(15rem,60vw)] border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent"
                 value={linkDraft}
                 onChange={(event) => setLinkDraft(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeLink() } }}
-                placeholder="Paste or type a link"
-                aria-label="Link address"
+                placeholder={labels.linkPlaceholder}
+                aria-label={labels.linkAddress}
                 inputMode="url"
                 autoComplete="off"
                 spellCheck={false}
               />
-              {formats.link ? <Button type="button" variant="ghost" size="icon" aria-label="Remove link" onClick={() => applyLink(true)}><Unlink {...icon} /></Button> : null}
-              <Button type="submit" size="icon" variant="secondary" aria-label="Apply link" data-ready={!!linkDraft.trim() || undefined} className="data-[ready]:bg-primary data-[ready]:text-primary-foreground"><Check aria-hidden="true" /></Button>
+              {formats.link ? <Button type="button" variant="ghost" size="icon" aria-label={labels.removeLink} onClick={() => applyLink(true)}><Unlink {...icon} /></Button> : null}
+              <Button type="submit" size="icon" variant="secondary" aria-label={labels.applyLink} data-ready={!!linkDraft.trim() || undefined} className="data-[ready]:bg-primary data-[ready]:text-primary-foreground"><Check aria-hidden="true" /></Button>
             </form>
           </Face>}
         </AnimatePresence>
@@ -1569,12 +2031,12 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         onMouseDown={event => event.preventDefault()}
       >
         <div ref={panelBody} className={"p-1.5"}>
-          <ul ref={listRef} id={`${uid}-slash`} role="listbox" aria-label="Blocks" className={"relative m-0 grid list-none p-0"}>
+          <ul ref={listRef} id={`${uid}-slash`} role="listbox" aria-label={labels.blocks} className={"relative m-0 grid list-none p-0"}>
             <motion.li aria-hidden="true" className={"pointer-events-none absolute inset-x-0 top-0 rounded-lg bg-accent"} style={{ y: hy, height: hh }} />
             {slashResults.map((item, index) => <li key={item.type} id={optionId(index)} role="option" aria-selected={index === slashIndex} data-index={index} className={"relative flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground aria-selected:text-foreground"}
               onPointerMove={() => { if (index !== slashIndex) setSlashActive(index); }} onClick={() => chooseSlash(item)}>
               <span className={"grid w-5 shrink-0 place-items-center"}>{item.icon}</span>
-              <span className={"min-w-0 flex-1 truncate font-medium"}>{item.label}</span>
+              <span className={"min-w-0 flex-1 truncate font-medium"}>{labels.blockNames[item.type]}</span>
               {item.hint && <kbd className={"shrink-0 font-mono text-[11px] text-muted-foreground"}>{item.hint}</kbd>}
             </li>)}
           </ul>
