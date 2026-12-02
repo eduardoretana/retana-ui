@@ -12,6 +12,7 @@ import { getCoreRowModel, getExpandedRowModel, useLegacyTable, type LegacyColumn
 import { ChevronRight, Lock, MoreHorizontal, Plus, Redo2, Undo2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -359,191 +360,195 @@ export function PlanningGrid({
         </div>
       </div>
       {error ? <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-destructive">{error}</p> : null}
-      {loading ? (
-        <div aria-label={labels.loading} className="grid gap-2">
+      {loading && rows.length === 0 ? (
+        <div role="status" aria-label={labels.loading} className="grid gap-2">
           <Skeleton className="h-8 w-full motion-reduce:animate-none" />
           <Skeleton className="h-24 w-full motion-reduce:animate-none" />
         </div>
-      ) : rows.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border" onKeyDown={onGridKeyDown}>
-          <table role="grid" aria-label={labels.title} aria-rowcount={modelRows.length + 2} aria-colcount={periods.length + 3} className="w-full min-w-[52rem] border-collapse text-xs">
-            <thead>
-              <tr>
-                <th className="sticky left-0 z-20 bg-card px-2 py-1 text-start" />
-                <th className="sticky left-36 z-20 bg-card px-2 py-1 text-start">{labels.growth}</th>
-                {actualIds.length > 0 ? <th colSpan={actualIds.length} className="bg-muted px-2 py-1 text-center font-medium">{labels.actual}</th> : null}
-                {forecastIds.length > 0 ? <th colSpan={forecastIds.length} className="bg-muted/50 px-2 py-1 text-center font-medium">{labels.forecast}{firstForecast ? ` · ${firstForecast.label}` : ""}</th> : null}
-                <th className="sticky right-28 z-20 bg-card px-2 py-1 text-end">{labels.vsPlan}</th>
-                <th className="sticky right-0 z-20 bg-card px-2 py-1 text-start">
-                  <span title={leaves.map((leaf) => `${leaf.label}: ${labels.money(outlookOf(leaf.values, periods).outlook)}`).join("\n")}>{labels.bullet}</span>
-                  <Scatter leaves={leaves} periods={periods} />
-                </th>
-              </tr>
-              <tr>
-                <th className="sticky left-0 z-20 bg-card px-2 py-1" />
-                <th className="sticky left-36 z-20 bg-card px-2 py-1" />
-                {periods.map((period) => (
-                  <th key={period.id} className={cn("px-2 py-1 text-end font-medium", period.kind === "forecast" && "bg-muted/40")}>
-                    <span title={`${period.label}: ${labels.money(totals[period.id] ?? 0)}`}>{period.label}</span>
-                    <span className="mt-1 flex h-6 items-end gap-px" aria-hidden>
-                      <span className="w-2 rounded-sm bg-primary" style={{ height: `${barHeight(totals[period.id] ?? 0, allRange)}%` }} />
-                    </span>
-                  </th>
-                ))}
-                <th className="sticky right-28 z-20 bg-card" />
-                <th className="sticky right-0 z-20 bg-card" />
-              </tr>
-            </thead>
-            <tbody>
-              {modelRows.map((row) => {
-                const node = row.original
-                const groupIndex = topIndex(tree, node.id)
-                const outlook = outlookOf(node.values, periods)
-                const rowRange = rangeOf(periods.map((period) => node.values[period.id] ?? 0))
-                const isGroup = Boolean(node.children?.length)
-                return (
-                  <React.Fragment key={node.id}>
-                    <tr className="border-t border-border">
-                      <th className="sticky left-0 z-10 bg-card px-2 py-1 text-start font-medium" scope="row">
-                        <span className="inline-flex items-center gap-1" style={{ paddingInlineStart: `${row.depth * 0.75}rem` }}>
-                          <span className={cn("inline-block h-4 w-1 rounded-full", BANDS[groupIndex % BANDS.length])} aria-hidden />
-                          {row.getCanExpand() ? (
-                            <Button type="button" size="icon-sm" variant="ghost" className="size-6" aria-expanded={row.getIsExpanded()} aria-label={row.getIsExpanded() ? labels.collapse(node.label) : labels.expand(node.label)} onClick={() => row.toggleExpanded()}>
-                              <ChevronRight className={cn("size-3.5 transition-transform motion-reduce:transition-none", row.getIsExpanded() && "rotate-90")} aria-hidden />
-                            </Button>
-                          ) : null}
-                          <span>{node.label}</span>
-                          {isGroup ? <span className="text-muted-foreground">{labels.groupCount(node.children?.length ?? 0)}</span> : null}
+        <LoadingVeil active={loading} label={labels.loading}>
+          {rows.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-border" onKeyDown={onGridKeyDown}>
+              <table role="grid" aria-label={labels.title} aria-rowcount={modelRows.length + 2} aria-colcount={periods.length + 3} className="w-full min-w-[52rem] border-collapse text-xs">
+                <thead>
+                  <tr>
+                    <th className="sticky left-0 z-20 bg-card px-2 py-1 text-start" />
+                    <th className="sticky left-36 z-20 bg-card px-2 py-1 text-start">{labels.growth}</th>
+                    {actualIds.length > 0 ? <th colSpan={actualIds.length} className="bg-muted px-2 py-1 text-center font-medium">{labels.actual}</th> : null}
+                    {forecastIds.length > 0 ? <th colSpan={forecastIds.length} className="bg-muted/50 px-2 py-1 text-center font-medium">{labels.forecast}{firstForecast ? ` · ${firstForecast.label}` : ""}</th> : null}
+                    <th className="sticky right-28 z-20 bg-card px-2 py-1 text-end">{labels.vsPlan}</th>
+                    <th className="sticky right-0 z-20 bg-card px-2 py-1 text-start">
+                      <span title={leaves.map((leaf) => `${leaf.label}: ${labels.money(outlookOf(leaf.values, periods).outlook)}`).join("\n")}>{labels.bullet}</span>
+                      <Scatter leaves={leaves} periods={periods} />
+                    </th>
+                  </tr>
+                  <tr>
+                    <th className="sticky left-0 z-20 bg-card px-2 py-1" />
+                    <th className="sticky left-36 z-20 bg-card px-2 py-1" />
+                    {periods.map((period) => (
+                      <th key={period.id} className={cn("px-2 py-1 text-end font-medium", period.kind === "forecast" && "bg-muted/40")}>
+                        <span title={`${period.label}: ${labels.money(totals[period.id] ?? 0)}`}>{period.label}</span>
+                        <span className="mt-1 flex h-6 items-end gap-px" aria-hidden>
+                          <span className="w-2 rounded-sm bg-primary" style={{ height: `${barHeight(totals[period.id] ?? 0, allRange)}%` }} />
                         </span>
                       </th>
-                      <td className="sticky left-36 z-10 bg-card px-2 py-1">
-                        {isGroup ? (
-                          <label className="flex items-center gap-2">
-                            <span className="sr-only">{labels.growth}</span>
-                            <input
-                              type="range"
-                              min={-50}
-                              max={80}
-                              defaultValue={0}
-                              aria-label={`${labels.growth} ${node.label}`}
-                              className="w-24"
-                              onPointerDown={() => {
-                                growthBase.current = cloneNodes(rows)
-                              }}
-                              onChange={(event) => {
-                                const growth = Number(event.target.value) / 100
-                                const base = growthBase.current ?? rows
-                                const next = mapTree(base, node.id, (item) => applyGrowth(item, periods, growth, weights))
-                                onRowsChange?.(rollupTree(next, periods))
-                                setLive(labels.growth)
-                              }}
-                              onPointerUp={() => {
-                                if (growthBase.current) setPast((current) => [...current, growthBase.current as PlanNode[]].slice(-40))
-                                setFuture([])
-                              }}
-                            />
-                          </label>
-                        ) : null}
-                      </td>
-                      {periods.map((period) => {
-                        const value = node.values[period.id] ?? 0
-                        const scale = heat === "row" ? rowRange : heat === "column" ? columnRange[period.id] ?? allRange : allRange
-                        const locked = node.locked.includes(period.id)
-                        const dirty = changed(node.id, period.id)
-                        const isEditing = editing?.id === node.id && editing.periodId === period.id
-                        const isSelected = selected?.id === node.id && selected.periodId === period.id
-                        return (
-                          <td
-                            key={period.id}
-                            role="gridcell"
-                            aria-selected={isSelected}
-                            tabIndex={isSelected ? 0 : -1}
-                            className={cn("relative px-2 py-1 text-end tabular-nums", period.kind === "forecast" && "bg-muted/30", heatClass(value, scale.min, scale.max), isSelected && "ring-2 ring-ring ring-inset", locked && "text-muted-foreground")}
-                            onClick={() => setSelected({ id: node.id, periodId: period.id })}
-                            onDoubleClick={() => beginEdit(node.id, period.id)}
-                          >
-                            {isEditing ? (
-                              <Input
-                                autoFocus
-                                aria-label={labels.cell(node.label, period.label, editing.draft)}
-                                value={editing.draft}
-                                className="h-7 w-20 px-1 text-end"
-                                onChange={(event) => setEditing({ ...editing, draft: event.target.value })}
-                                onBlur={() => { writeCell(node.id, period.id, editing.draft); setEditing(null) }}
-                                onKeyDown={(event) => {
-                                  if (event.key === "Enter") { event.preventDefault(); writeCell(node.id, period.id, editing.draft); setEditing(null) }
-                                  if (event.key === "Escape") { event.preventDefault(); setEditing(null) }
-                                  if (event.key === "Tab") { event.preventDefault(); writeCell(node.id, period.id, editing.draft); setEditing(null); move(0, event.shiftKey ? -1 : 1) }
-                                }}
-                              />
-                            ) : (
-                              <span title={labels.cell(node.label, period.label, labels.money(value))}>
-                                {locked ? <Lock className="me-1 inline size-3" aria-hidden /> : null}
-                                {labels.money(value)}
-                                {dirty ? <span className="ms-1 inline-block size-1.5 rounded-full bg-primary" title={labels.changed} /> : null}
-                              </span>
-                            )}
+                    ))}
+                    <th className="sticky right-28 z-20 bg-card" />
+                    <th className="sticky right-0 z-20 bg-card" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {modelRows.map((row) => {
+                    const node = row.original
+                    const groupIndex = topIndex(tree, node.id)
+                    const outlook = outlookOf(node.values, periods)
+                    const rowRange = rangeOf(periods.map((period) => node.values[period.id] ?? 0))
+                    const isGroup = Boolean(node.children?.length)
+                    return (
+                      <React.Fragment key={node.id}>
+                        <tr className="border-t border-border">
+                          <th className="sticky left-0 z-10 bg-card px-2 py-1 text-start font-medium" scope="row">
+                            <span className="inline-flex items-center gap-1" style={{ paddingInlineStart: `${row.depth * 0.75}rem` }}>
+                              <span className={cn("inline-block h-4 w-1 rounded-full", BANDS[groupIndex % BANDS.length])} aria-hidden />
+                              {row.getCanExpand() ? (
+                                <Button type="button" size="icon-sm" variant="ghost" className="size-6" aria-expanded={row.getIsExpanded()} aria-label={row.getIsExpanded() ? labels.collapse(node.label) : labels.expand(node.label)} onClick={() => row.toggleExpanded()}>
+                                  <ChevronRight className={cn("size-3.5 transition-transform motion-reduce:transition-none", row.getIsExpanded() && "rotate-90")} aria-hidden />
+                                </Button>
+                              ) : null}
+                              <span>{node.label}</span>
+                              {isGroup ? <span className="text-muted-foreground">{labels.groupCount(node.children?.length ?? 0)}</span> : null}
+                            </span>
+                          </th>
+                          <td className="sticky left-36 z-10 bg-card px-2 py-1">
+                            {isGroup ? (
+                              <label className="flex items-center gap-2">
+                                <span className="sr-only">{labels.growth}</span>
+                                <input
+                                  type="range"
+                                  min={-50}
+                                  max={80}
+                                  defaultValue={0}
+                                  aria-label={`${labels.growth} ${node.label}`}
+                                  className="w-24"
+                                  onPointerDown={() => {
+                                    growthBase.current = cloneNodes(rows)
+                                  }}
+                                  onChange={(event) => {
+                                    const growth = Number(event.target.value) / 100
+                                    const base = growthBase.current ?? rows
+                                    const next = mapTree(base, node.id, (item) => applyGrowth(item, periods, growth, weights))
+                                    onRowsChange?.(rollupTree(next, periods))
+                                    setLive(labels.growth)
+                                  }}
+                                  onPointerUp={() => {
+                                    if (growthBase.current) setPast((current) => [...current, growthBase.current as PlanNode[]].slice(-40))
+                                    setFuture([])
+                                  }}
+                                />
+                              </label>
+                            ) : null}
                           </td>
-                        )
-                      })}
-                      <td className="sticky right-28 z-10 bg-card px-2 py-1 text-end tabular-nums">{labels.money(variance(outlook.outlook, node.plan))}</td>
-                      <td className="sticky right-0 z-10 bg-card px-2 py-1">
-                        <Bullet actual={outlook.actual} forecast={outlook.forecast} plan={node.plan} prior={node.prior} title={`${node.label}: ${labels.plan} ${labels.money(node.plan)}, ${labels.prior} ${labels.money(node.prior)}`} />
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button type="button" size="icon-sm" variant="ghost" className="size-6" aria-label={labels.actions(node.label)}>
-                              <MoreHorizontal className="size-3.5" aria-hidden />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => commit(toggleLock(rows, node.id, forecastIds), labels.lock)}>{node.locked.length ? labels.unlock : labels.lock}</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                    {isGroup && row.getIsExpanded() ? (
-                      <tr className="group border-t border-border">
-                        <td colSpan={periods.length + 4} className="px-8 py-1">
-                          {adding === node.id ? (
-                            <Input
-                              autoFocus
-                              aria-label={labels.add}
-                              value={draftLabel}
-                              className="h-7 w-48"
-                              onChange={(event) => setDraftLabel(event.target.value)}
-                              onKeyDown={(event) => {
-                                if (event.key === "Enter") {
-                                  const child = blankChild(`${node.id}-${draftLabel || labels.fresh}`, draftLabel || labels.fresh, periods)
-                                  commit(addChild(rows, node.id, child), labels.add)
-                                  setAdding(null)
-                                  setDraftLabel("")
-                                }
-                                if (event.key === "Escape") setAdding(null)
-                              }}
-                            />
-                          ) : (
-                            <Button type="button" size="sm" variant="ghost" className="h-7 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus:opacity-100" onClick={() => { setAdding(node.id); setDraftLabel("") }}>
-                              <Plus className="size-3.5" aria-hidden /> {labels.add}
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    ) : null}
-                  </React.Fragment>
-                )
-              })}
-              <tr className="border-t border-border font-medium">
-                <th className="sticky left-0 z-10 bg-card px-2 py-2 text-start" scope="row">{labels.totals}</th>
-                <td className="sticky left-36 z-10 bg-card" />
-                {periods.map((period) => <td key={period.id} className="px-2 py-2 text-end tabular-nums">{labels.money(totals[period.id] ?? 0)}</td>)}
-                <td className="sticky right-28 z-10 bg-card px-2 py-2 text-end tabular-nums">{labels.money(variance(kpi.outlook, planTotal))}</td>
-                <td className="sticky right-0 z-10 bg-card" />
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                          {periods.map((period) => {
+                            const value = node.values[period.id] ?? 0
+                            const scale = heat === "row" ? rowRange : heat === "column" ? columnRange[period.id] ?? allRange : allRange
+                            const locked = node.locked.includes(period.id)
+                            const dirty = changed(node.id, period.id)
+                            const isEditing = editing?.id === node.id && editing.periodId === period.id
+                            const isSelected = selected?.id === node.id && selected.periodId === period.id
+                            return (
+                              <td
+                                key={period.id}
+                                role="gridcell"
+                                aria-selected={isSelected}
+                                tabIndex={isSelected ? 0 : -1}
+                                className={cn("relative px-2 py-1 text-end tabular-nums", period.kind === "forecast" && "bg-muted/30", heatClass(value, scale.min, scale.max), isSelected && "ring-2 ring-ring ring-inset", locked && "text-muted-foreground")}
+                                onClick={() => setSelected({ id: node.id, periodId: period.id })}
+                                onDoubleClick={() => beginEdit(node.id, period.id)}
+                              >
+                                {isEditing ? (
+                                  <Input
+                                    autoFocus
+                                    aria-label={labels.cell(node.label, period.label, editing.draft)}
+                                    value={editing.draft}
+                                    className="h-7 w-20 px-1 text-end"
+                                    onChange={(event) => setEditing({ ...editing, draft: event.target.value })}
+                                    onBlur={() => { writeCell(node.id, period.id, editing.draft); setEditing(null) }}
+                                    onKeyDown={(event) => {
+                                      if (event.key === "Enter") { event.preventDefault(); writeCell(node.id, period.id, editing.draft); setEditing(null) }
+                                      if (event.key === "Escape") { event.preventDefault(); setEditing(null) }
+                                      if (event.key === "Tab") { event.preventDefault(); writeCell(node.id, period.id, editing.draft); setEditing(null); move(0, event.shiftKey ? -1 : 1) }
+                                    }}
+                                  />
+                                ) : (
+                                  <span title={labels.cell(node.label, period.label, labels.money(value))}>
+                                    {locked ? <Lock className="me-1 inline size-3" aria-hidden /> : null}
+                                    {labels.money(value)}
+                                    {dirty ? <span className="ms-1 inline-block size-1.5 rounded-full bg-primary" title={labels.changed} /> : null}
+                                  </span>
+                                )}
+                              </td>
+                            )
+                          })}
+                          <td className="sticky right-28 z-10 bg-card px-2 py-1 text-end tabular-nums">{labels.money(variance(outlook.outlook, node.plan))}</td>
+                          <td className="sticky right-0 z-10 bg-card px-2 py-1">
+                            <Bullet actual={outlook.actual} forecast={outlook.forecast} plan={node.plan} prior={node.prior} title={`${node.label}: ${labels.plan} ${labels.money(node.plan)}, ${labels.prior} ${labels.money(node.prior)}`} />
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button type="button" size="icon-sm" variant="ghost" className="size-6" aria-label={labels.actions(node.label)}>
+                                  <MoreHorizontal className="size-3.5" aria-hidden />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onSelect={() => commit(toggleLock(rows, node.id, forecastIds), labels.lock)}>{node.locked.length ? labels.unlock : labels.lock}</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </td>
+                        </tr>
+                        {isGroup && row.getIsExpanded() ? (
+                          <tr className="group border-t border-border">
+                            <td colSpan={periods.length + 4} className="px-8 py-1">
+                              {adding === node.id ? (
+                                <Input
+                                  autoFocus
+                                  aria-label={labels.add}
+                                  value={draftLabel}
+                                  className="h-7 w-48"
+                                  onChange={(event) => setDraftLabel(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      const child = blankChild(`${node.id}-${draftLabel || labels.fresh}`, draftLabel || labels.fresh, periods)
+                                      commit(addChild(rows, node.id, child), labels.add)
+                                      setAdding(null)
+                                      setDraftLabel("")
+                                    }
+                                    if (event.key === "Escape") setAdding(null)
+                                  }}
+                                />
+                              ) : (
+                                <Button type="button" size="sm" variant="ghost" className="h-7 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus:opacity-100" onClick={() => { setAdding(node.id); setDraftLabel("") }}>
+                                  <Plus className="size-3.5" aria-hidden /> {labels.add}
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        ) : null}
+                      </React.Fragment>
+                    )
+                  })}
+                  <tr className="border-t border-border font-medium">
+                    <th className="sticky left-0 z-10 bg-card px-2 py-2 text-start" scope="row">{labels.totals}</th>
+                    <td className="sticky left-36 z-10 bg-card" />
+                    {periods.map((period) => <td key={period.id} className="px-2 py-2 text-end tabular-nums">{labels.money(totals[period.id] ?? 0)}</td>)}
+                    <td className="sticky right-28 z-10 bg-card px-2 py-2 text-end tabular-nums">{labels.money(variance(kpi.outlook, planTotal))}</td>
+                    <td className="sticky right-0 z-10 bg-card" />
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )
