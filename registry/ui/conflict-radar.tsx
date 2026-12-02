@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export type RadarAgent<TMeta = unknown> = {
   id: string
@@ -62,6 +63,8 @@ export type ConflictRadarProps<TMeta = unknown> = {
   agents?: readonly RadarAgent<TMeta>[]
   clashes?: readonly RadarClash<TMeta>[]
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   title?: string
   onKeep?: (id: string, side: "left" | "right") => void
@@ -99,6 +102,7 @@ export function ConflictRadar<TMeta = unknown>({
   agents = [],
   clashes = [],
   loading = false,
+  loadingRows = 2,
   error,
   title,
   onKeep,
@@ -145,84 +149,89 @@ export function ConflictRadar<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && clashes.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-20 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-20 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-20 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && clashes.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : clashes.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && clashes.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <ul className="flex flex-col gap-2">
-            {clashes.map((clash) => {
-              const leftName = nameOf(clash.left.agentId)
-              const rightName = nameOf(clash.right.agentId)
-              const keptSide = clash.kept === "left" || clash.kept === "right" ? clash.kept : null
-              return (
-                <li key={clash.id} className={cn("rounded-lg border border-border px-3 py-2", classNames?.clash)}>
-                  <h3 className="font-medium">{clash.topic}</h3>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {(["left", "right"] as const).map((side) => {
-                      const claim = clash[side]
-                      const name = side === "left" ? leftName : rightName
-                      const kept = keptSide === side
-                      const hidden = keptSide != null && !kept
-                      if (hidden) return null
-                      return (
-                        <div key={side} className={cn("rounded-md border border-border px-2 py-2", kept && "border-primary bg-primary/5")}>
-                          <p className="text-xs text-muted-foreground">{name}</p>
-                          <p className="mt-1">{claim.text}</p>
-                          {kept ? (
-                            <Badge variant="secondary" className="mt-2">
-                              {labels.kept(name)}
-                            </Badge>
-                          ) : (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              className="mt-2"
-                              onClick={() => {
-                                onKeep?.(clash.id, side)
-                                setLive(labels.keptLive(clash.topic, name))
-                              }}
-                            >
-                              {labels.keep(name)}
-                            </Button>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-          <Button
-            type="button"
-            size="sm"
-            className="self-start"
-            disabled={open > 0}
-            aria-label={labels.fileNamed}
-            onClick={() => {
-              onFile?.()
-              setLive(labels.filedLive)
-            }}
-          >
-            {labels.file}
-          </Button>
-        </div>
+          ) : clashes.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <ul className="flex flex-col gap-2">
+                {clashes.map((clash) => {
+                  const leftName = nameOf(clash.left.agentId)
+                  const rightName = nameOf(clash.right.agentId)
+                  const keptSide = clash.kept === "left" || clash.kept === "right" ? clash.kept : null
+                  return (
+                    <li key={clash.id} className={cn("rounded-lg border border-border px-3 py-2", classNames?.clash)}>
+                      <h3 className="font-medium">{clash.topic}</h3>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {(["left", "right"] as const).map((side) => {
+                          const claim = clash[side]
+                          const name = side === "left" ? leftName : rightName
+                          const kept = keptSide === side
+                          const hidden = keptSide != null && !kept
+                          if (hidden) return null
+                          return (
+                            <div key={side} className={cn("rounded-md border border-border px-2 py-2", kept && "border-primary bg-primary/5")}>
+                              <p className="text-xs text-muted-foreground">{name}</p>
+                              <p className="mt-1">{claim.text}</p>
+                              {kept ? (
+                                <Badge variant="secondary" className="mt-2">
+                                  {labels.kept(name)}
+                                </Badge>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="mt-2"
+                                  onClick={() => {
+                                    onKeep?.(clash.id, side)
+                                    setLive(labels.keptLive(clash.topic, name))
+                                  }}
+                                >
+                                  {labels.keep(name)}
+                                </Button>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+              <Button
+                type="button"
+                size="sm"
+                className="self-start"
+                disabled={open > 0}
+                aria-label={labels.fileNamed}
+                onClick={() => {
+                  onFile?.()
+                  setLive(labels.filedLive)
+                }}
+              >
+                {labels.file}
+              </Button>
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

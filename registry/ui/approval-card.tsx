@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const GATE_RISKS = ["low", "guarded", "high"] as const
 export const GATE_STATUSES = ["open", "held", "approved", "declined"] as const
@@ -193,97 +194,101 @@ export function ApprovalCard<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && !proposal ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
           <Skeleton className="h-24 w-full motion-reduce:animate-none" />
         </div>
-      ) : error && !proposal ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : !proposal ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && !proposal ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div className={cn("rounded-lg border border-border px-3 py-2", classNames?.preview)}>
-            <h3 className="font-medium">{proposal.title}</h3>
-            <p className="mt-1">{proposal.preview}</p>
-            {proposal.detail ? <p className="mt-1 text-xs text-muted-foreground">{proposal.detail}</p> : null}
-            {expired ? <p className="mt-2 text-xs">{labels.expiredDetail}</p> : null}
-            {open && !expired ? (
-              <p className="mt-2 font-mono text-xs">
-                <span aria-hidden="true">{gateClock(proposal.secondsLeft)}</span>
-                <span className="sr-only">{labels.clock(gateClock(proposal.secondsLeft))}</span>
-              </p>
-            ) : null}
-          </div>
-          {proposal.status === "approved" || proposal.status === "declined" ? (
-            <p>
-              <Check aria-hidden="true" className={cn("me-1 inline size-4", proposal.status === "declined" && "hidden")} />
-              <X aria-hidden="true" className={cn("me-1 inline size-4", proposal.status === "approved" && "hidden")} />
-              {proposal.status === "approved" ? labels.approved : labels.declined}
-            </p>
+          ) : !proposal ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
           ) : (
-            <div className={cn("flex flex-wrap gap-2", classNames?.actions)}>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  onApprove?.(proposal.id)
-                  setLive(labels.approvedLive(proposal.title))
-                }}
-              >
-                <Check aria-hidden="true" />
-                {expired ? labels.approveAnyway : labels.approve}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  onDecline?.(proposal.id)
-                  setLive(labels.declinedLive(proposal.title))
-                }}
-              >
-                <X aria-hidden="true" />
-                {expired ? labels.leave : labels.decline}
-              </Button>
-              {proposal.status === "held" ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    onRelease?.(proposal.id)
-                    setLive(labels.releasedLive)
-                  }}
-                >
-                  <Play aria-hidden="true" />
-                  {labels.release}
-                </Button>
-              ) : expired ? null : (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    onHold?.(proposal.id)
-                    setLive(labels.heldLive)
-                  }}
-                >
-                  <Pause aria-hidden="true" />
-                  {labels.hold}
-                </Button>
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div className={cn("rounded-lg border border-border px-3 py-2", classNames?.preview)}>
+                <h3 className="font-medium">{proposal.title}</h3>
+                <p className="mt-1">{proposal.preview}</p>
+                {proposal.detail ? <p className="mt-1 text-xs text-muted-foreground">{proposal.detail}</p> : null}
+                {expired ? <p className="mt-2 text-xs">{labels.expiredDetail}</p> : null}
+                {open && !expired ? (
+                  <p className="mt-2 font-mono text-xs">
+                    <span aria-hidden="true">{gateClock(proposal.secondsLeft)}</span>
+                    <span className="sr-only">{labels.clock(gateClock(proposal.secondsLeft))}</span>
+                  </p>
+                ) : null}
+              </div>
+              {proposal.status === "approved" || proposal.status === "declined" ? (
+                <p>
+                  <Check aria-hidden="true" className={cn("me-1 inline size-4", proposal.status === "declined" && "hidden")} />
+                  <X aria-hidden="true" className={cn("me-1 inline size-4", proposal.status === "approved" && "hidden")} />
+                  {proposal.status === "approved" ? labels.approved : labels.declined}
+                </p>
+              ) : (
+                <div className={cn("flex flex-wrap gap-2", classNames?.actions)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      onApprove?.(proposal.id)
+                      setLive(labels.approvedLive(proposal.title))
+                    }}
+                  >
+                    <Check aria-hidden="true" />
+                    {expired ? labels.approveAnyway : labels.approve}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      onDecline?.(proposal.id)
+                      setLive(labels.declinedLive(proposal.title))
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                    {expired ? labels.leave : labels.decline}
+                  </Button>
+                  {proposal.status === "held" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        onRelease?.(proposal.id)
+                        setLive(labels.releasedLive)
+                      }}
+                    >
+                      <Play aria-hidden="true" />
+                      {labels.release}
+                    </Button>
+                  ) : expired ? null : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        onHold?.(proposal.id)
+                        setLive(labels.heldLive)
+                      }}
+                    >
+                      <Pause aria-hidden="true" />
+                      {labels.hold}
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           )}
-        </div>
+        </LoadingVeil>
       )}
     </section>
   )

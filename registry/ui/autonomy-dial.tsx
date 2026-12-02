@@ -14,6 +14,7 @@ import { useReducedMotion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const AUTONOMY_LEVELS = [0, 1, 2] as const
 export const ACTION_RISKS = ["safe", "guarded", "destructive"] as const
@@ -63,6 +64,8 @@ export type AutonomyDialProps<TMeta = unknown> = {
   title?: string
   subtitle?: string
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   onLevelChange?: (level: AutonomyLevel) => void
   onPinnedChange?: (pinned: string[]) => void
@@ -118,6 +121,7 @@ export function AutonomyDial<TMeta = unknown>({
   title,
   subtitle,
   loading = false,
+  loadingRows = 1,
   error,
   onLevelChange,
   onPinnedChange,
@@ -171,68 +175,74 @@ export function AutonomyDial<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && actions.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
           <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-16 w-full" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-16 w-full" key={index} />
+          ))}
         </div>
-      ) : error && actions.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
       ) : (
-        <>
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && actions.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div role="radiogroup" aria-label={labels.group} aria-describedby={detailId} className="grid gap-1 sm:grid-cols-3">
-            {AUTONOMY_LEVELS.map((option) => {
-              const selected = option === level
-              return (
-                <button
-                  key={option}
-                  ref={(node) => {
-                    levelButtons.current[option] = node
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  tabIndex={selected ? 0 : -1}
-                  className={cn(
-                    "rounded-lg border px-2 py-2 text-start text-xs transition-colors motion-reduce:transition-none",
-                    selected ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
-                    classNames?.level,
-                  )}
-                  onClick={() => choose(option)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "ArrowUp" && event.key !== "ArrowDown") return
-                    event.preventDefault()
-                    const forward = event.key === "ArrowRight" || event.key === "ArrowDown"
-                    const index = AUTONOMY_LEVELS.indexOf(level)
-                    const next = AUTONOMY_LEVELS[(index + (forward ? 1 : AUTONOMY_LEVELS.length - 1)) % AUTONOMY_LEVELS.length]!
-                    choose(next, true)
-                  }}
-                >
-                  {labels.level(option)}
-                </button>
-              )
-            })}
-          </div>
-          <p id={detailId} className="text-xs text-muted-foreground">
-            {labels.levelDetail(level)} {labels.summary(runs.length, asks.length)}
-          </p>
-          {actions.length === 0 ? (
-            <p className="text-muted-foreground">{labels.empty}</p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <ActionGroup title={labels.runs} actions={runs} pinned={pinned} labels={labels} className={classNames?.group} actionClassName={classNames?.action} onToggle={togglePin} />
-              <ActionGroup title={labels.asks} actions={asks} pinned={pinned} labels={labels} className={classNames?.group} actionClassName={classNames?.action} onToggle={togglePin} />
-            </div>
+            <>
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div role="radiogroup" aria-label={labels.group} aria-describedby={detailId} className="grid gap-1 sm:grid-cols-3">
+                {AUTONOMY_LEVELS.map((option) => {
+                  const selected = option === level
+                  return (
+                    <button
+                      key={option}
+                      ref={(node) => {
+                        levelButtons.current[option] = node
+                      }}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      tabIndex={selected ? 0 : -1}
+                      className={cn(
+                        "rounded-lg border px-2 py-2 text-start text-xs transition-colors motion-reduce:transition-none",
+                        selected ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+                        classNames?.level,
+                      )}
+                      onClick={() => choose(option)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "ArrowUp" && event.key !== "ArrowDown") return
+                        event.preventDefault()
+                        const forward = event.key === "ArrowRight" || event.key === "ArrowDown"
+                        const index = AUTONOMY_LEVELS.indexOf(level)
+                        const next = AUTONOMY_LEVELS[(index + (forward ? 1 : AUTONOMY_LEVELS.length - 1)) % AUTONOMY_LEVELS.length]!
+                        choose(next, true)
+                      }}
+                    >
+                      {labels.level(option)}
+                    </button>
+                  )
+                })}
+              </div>
+              <p id={detailId} className="text-xs text-muted-foreground">
+                {labels.levelDetail(level)} {labels.summary(runs.length, asks.length)}
+              </p>
+              {actions.length === 0 ? (
+                <p className="text-muted-foreground">{labels.empty}</p>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <ActionGroup title={labels.runs} actions={runs} pinned={pinned} labels={labels} className={classNames?.group} actionClassName={classNames?.action} onToggle={togglePin} />
+                  <ActionGroup title={labels.asks} actions={asks} pinned={pinned} labels={labels} className={classNames?.group} actionClassName={classNames?.action} onToggle={togglePin} />
+                </div>
+              )}
+            </>
           )}
-        </>
+        </LoadingVeil>
       )}
     </section>
   )
