@@ -1,0 +1,75 @@
+(node:1438657) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/emil-2026-12-02-layout-shift/retana-ui/scripts/measure-skeletons.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/emil-2026-12-02-layout-shift/retana-ui/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    390 agent-cursors          L0=446 L1=446 F=446 Δ=0
+ok   1440 agent-cursors          L0=380 L1=380 F=380 Δ=0
+ok    390 agent-graph            L0=460 L1=460 F=460 Δ=0
+ok   1440 agent-graph            L0=416 L1=416 F=416 Δ=0
+ok    390 agent-inbox            L0=857 L1=857 F=857 Δ=0
+ok   1440 agent-inbox            L0=721 L1=721 F=721 Δ=0
+ok    390 agent-lanes            L0=448 L1=448 F=448 Δ=0
+ok   1440 agent-lanes            L0=372 L1=372 F=372 Δ=0
+ok    390 agent-ledger           L0=524 L1=524 F=524 Δ=0
+ok   1440 agent-ledger           L0=480 L1=480 F=480 Δ=0
+ok    390 agent-plan             L0=760 L1=760 F=760 Δ=0
+ok   1440 agent-plan             L0=592 L1=592 F=592 Δ=0
+ok    390 agent-queue            L0=596 L1=596 F=596 Δ=0
+ok   1440 agent-queue            L0=568 L1=568 F=568 Δ=0
+ok    390 agent-steering         L0=750 L1=750 F=750 Δ=0
+ok   1440 agent-steering         L0=672 L1=672 F=672 Δ=0
+ok    390 approval-card          L0=310 L1=310 F=310 Δ=0
+ok   1440 approval-card          L0=274 L1=274 F=274 Δ=0
+ok    390 autonomy-dial          L0=742 L1=742 F=742 Δ=0
+ok   1440 autonomy-dial          L0=422 L1=422 F=422 Δ=0
+FAIL  390 candidate-card         L0=140 L1=195 F=195 Δ=-55 (se resuelve)
+FAIL 1440 candidate-card         L0=140 L1=195 F=195 Δ=-55 (se resuelve)
+ok    390 cited-answer           L0=348 L1=348 F=348 Δ=0
+ok   1440 cited-answer           L0=246 L1=246 F=246 Δ=0
+ok    390 conflict-radar         L0=762 L1=762 F=762 Δ=0
+ok   1440 conflict-radar         L0=489 L1=489 F=489 Δ=0
+ok    390 context-map            L0=598 L1=598 F=598 Δ=0
+ok   1440 context-map            L0=378 L1=378 F=378 Δ=0
+ok    390 context-window         L0=432 L1=432 F=432 Δ=0
+ok   1440 context-window         L0=404 L1=404 F=404 Δ=0
+ok    390 decision-inbox         L0=376 L1=376 F=376 Δ=0
+ok   1440 decision-inbox         L0=288 L1=288 F=288 Δ=0
+ok    390 decision-tree          L0=452 L1=452 F=452 Δ=0
+ok   1440 decision-tree          L0=384 L1=384 F=384 Δ=0
+ok    390 delegate-board         L0=462 L1=462 F=462 Δ=0
+ok   1440 delegate-board         L0=434 L1=434 F=434 Δ=0
+ok    390 email-draft            L0=520 L1=520 F=520 Δ=0
+ok   1440 email-draft            L0=452 L1=452 F=452 Δ=0
+FAIL  390 expandable-table       L0=408 L1=408 F=779 Δ=-371
+FAIL 1440 expandable-table       L0=332 L1=332 F=585 Δ=-253
+ok    390 fan-out-grid           L0=508 L1=508 F=508 Δ=0
+ok   1440 fan-out-grid           L0=314 L1=314 F=314 Δ=0
+ok    390 inline-diff            L0=400 L1=400 F=400 Δ=0
+ok   1440 inline-diff            L0=292 L1=292 F=292 Δ=0
+ok    390 memory-panel           L0=756.4 L1=756.4 F=756.4 Δ=0
+ok   1440 memory-panel           L0=710 L1=710 F=710 Δ=0
+ok    390 message-actions        L0=260 L1=260 F=260 Δ=0
+ok   1440 message-actions        L0=180 L1=180 F=180 Δ=0
+ok    390 parallel-attempts      L0=546 L1=546 F=546 Δ=0
+ok   1440 parallel-attempts      L0=426 L1=426 F=426 Δ=0
+ok    390 permission-request     L0=440 L1=440 F=440 Δ=0
+ok   1440 permission-request     L0=416 L1=416 F=416 Δ=0
+ok    390 plan-vs-actual         L0=508 L1=508 F=508 Δ=0
+ok   1440 plan-vs-actual         L0=380 L1=380 F=380 Δ=0
+ok    390 planning-grid          L0=781.1 L1=781.1 F=781.1 Δ=0
+ok   1440 planning-grid          L0=553.7 L1=553.7 F=553.7 Δ=0
+ok    390 prompt-library         L0=649.5 L1=649.5 F=649.5 Δ=0
+ok   1440 prompt-library         L0=564 L1=564 F=564 Δ=0
+ok    390 review-center          L0=624 L1=624 F=624 Δ=0
+ok   1440 review-center          L0=370 L1=370 F=370 Δ=0
+ok    390 time-off-request       L0=536 L1=536 F=536 Δ=0
+ok   1440 time-off-request       L0=476 L1=476 F=476 Δ=0
+ok    390 time-off-stats         L0=265.7 L1=265.7 F=265.7 Δ=0
+ok   1440 time-off-stats         L0=265.7 L1=265.7 F=265.7 Δ=0
+FAIL  390 tool-approval          L0=570.3 L1=570.3 F=554.3 Δ=16
+FAIL 1440 tool-approval          L0=530.3 L1=530.3 F=570.3 Δ=-40
+ok    390 trace-waterfall        L0=540 L1=540 F=540 Δ=0
+ok   1440 trace-waterfall        L0=356 L1=356 F=356 Δ=0
+FAIL  390 usage-meter            L0=324 L1=292 F=368 Δ=32 (se resuelve)
+FAIL 1440 usage-meter            L0=260 L1=228 F=268 Δ=32 (se resuelve)
+skeletons: 70 medidas · 8 fuera de ±2 px
