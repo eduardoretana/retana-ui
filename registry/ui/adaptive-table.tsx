@@ -110,6 +110,64 @@ export function resolveAdaptiveLayout<Row>(
   return visibility
 }
 
+export type AdaptiveLayout = {
+  /** The layout applies below this container width. `null` for the widest one. */
+  below: number | null
+  visibility: AdaptiveVisibility[]
+}
+
+function usedWidth<Row>(columns: readonly AdaptiveColumn<Row>[], visibility: readonly AdaptiveVisibility[]) {
+  return columns.reduce((sum, column, index) => (visibility[index] === "visible" ? sum + column.minWidth : sum), 0)
+}
+
+/** Every layout `resolveAdaptiveLayout` can return, widest first, with the width each one starts below. */
+export function adaptiveLayouts<Row>(columns: readonly AdaptiveColumn<Row>[]): AdaptiveLayout[] {
+  const list: AdaptiveLayout[] = [{ below: null, visibility: resolveAdaptiveLayout(columns, Number.POSITIVE_INFINITY) }]
+  for (let guard = 0; guard <= columns.length; guard += 1) {
+    const last = list[list.length - 1]
+    const below = usedWidth(columns, last.visibility)
+    if (below <= 0) break
+    const next = resolveAdaptiveLayout(columns, below - 1e-6)
+    if (next.join() === last.visibility.join()) break
+    list.push({ below, visibility: next })
+  }
+  return list
+}
+
+/** Container-query CSS that reproduces each layout before the table is measured. */
+export function adaptiveTableCss<Row>(scope: string, columns: readonly AdaptiveColumn<Row>[]) {
+  const root = `[data-adaptive-table="${scope}"]`
+  const name = `adaptive-${scope}`
+  const rules = (visibility: readonly AdaptiveVisibility[]) => {
+    const total = usedWidth(columns, visibility) || 1
+    return columns
+      .map((column, index) => {
+        const id = column.id
+        const cell = `${root} [data-ac-cell="${id}"]`
+        if (visibility[index] !== "visible") return `${root} col[data-ac="${id}"],${cell}{display:none}`
+        let css = `${root} col[data-ac="${id}"]{display:table-column;width:${(column.minWidth / total) * 100}%}${cell}{display:table-cell}`
+        const sources = columns.filter((source) => source.mergeInto === id)
+        if (sources.length === 0) return css
+        const folded = sources.filter((source) => visibility[columns.indexOf(source)] === "merged")
+        if (folded.length > 0) {
+          css += `${root} [data-ac-plain="${id}"]{display:none}${root} [data-ac-fold="${id}"]{display:flex}${root} td[data-ac-cell="${id}"]{text-align:start}`
+          for (const source of sources) css += `${root} [data-ac-src="${source.id}"]{display:${folded.includes(source) ? "inline" : "none"}}`
+        } else {
+          css += `${root} [data-ac-plain="${id}"]{display:block}${root} [data-ac-fold="${id}"]{display:none}`
+          if (column.align === "end") css += `${root} td[data-ac-cell="${id}"]{text-align:end}`
+        }
+        return css
+      })
+      .join("")
+  }
+  const layouts = adaptiveLayouts(columns)
+  return [
+    `${root}{container-type:inline-size;container-name:${name}}`,
+    rules(layouts[0].visibility),
+    ...layouts.slice(1).map((layout) => `@container ${name} (width < ${layout.below}px){${rules(layout.visibility)}}`),
+  ].join("")
+}
+
 function useElementWidth(ref: React.RefObject<HTMLElement | null>) {
   const [width, setWidth] = React.useState<number | null>(null)
   React.useEffect(() => {
@@ -141,7 +199,8 @@ function useFlip(ref: React.RefObject<HTMLElement | null>, signature: string) {
       seen.add(id)
       const next = node.getBoundingClientRect()
       const last = previous.current.get(id)
-      if (last && !reduced) {
+      // A cell that was hidden by CSS has no box yet: nothing to animate from.
+      if (last && !reduced && (last.width > 0 || last.height > 0)) {
         const dx = last.left - next.left
         const dy = last.top - next.top
         if ((Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) && typeof node.animate === "function") {
@@ -183,8 +242,11 @@ export function AdaptiveTable<Row>({
 }: AdaptiveTableProps<Row>) {
   const measureRef = React.useRef<HTMLDivElement>(null)
   const width = useElementWidth(measureRef)
+  // Until the container is measured (server HTML, hydration) every column is rendered and container queries pick the layout.
+  const auto = width === null
+  const scope = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const layout = resolveAdaptiveLayout(columns, width ?? Number.POSITIVE_INFINITY)
-  const visible = columns.filter((_, index) => layout[index] === "visible")
+  const visible = auto ? [...columns] : columns.filter((_, index) => layout[index] === "visible")
   const signature = `${layout.join(".")}:${groups.map((group) => `${group.id}:${group.rows.length}`).join("|")}`
   useFlip(measureRef, signature)
   const [closed, setClosed] = React.useState<ReadonlySet<string>>(() => new Set())
@@ -193,6 +255,7 @@ export function AdaptiveTable<Row>({
   const totalMin = visible.reduce((sum, column) => sum + column.minWidth, 0) || 1
 
   function mergedInto(columnId: string) {
+    if (auto) return columns.filter((column) => column.mergeInto === columnId)
     return columns.filter((column, index) => layout[index] === "merged" && column.mergeInto === columnId)
   }
 
@@ -225,7 +288,8 @@ export function AdaptiveTable<Row>({
           </div>
         </div>
       ) : null}
-      <div ref={measureRef} className="min-w-0">
+      <div ref={measureRef} data-adaptive-table={scope} className="min-w-0">
+        {auto && !loading && hasRows ? <style>{adaptiveTableCss(scope, columns)}</style> : null}
         {loading ? (
           <p className="px-3 py-6 text-sm text-muted-foreground" role="status">
             {loadingLabel}
@@ -237,7 +301,7 @@ export function AdaptiveTable<Row>({
             <caption className="sr-only">{title ?? "Table"}</caption>
             <colgroup>
               {visible.map((column) => (
-                <col key={column.id} style={{ width: `${(column.minWidth / totalMin) * 100}%` }} />
+                <col key={column.id} data-ac={column.id} style={auto ? undefined : { width: `${(column.minWidth / totalMin) * 100}%` }} />
               ))}
             </colgroup>
             <tbody>
@@ -251,6 +315,7 @@ export function AdaptiveTable<Row>({
                         visible.map((column, columnIndex) => (
                           <th
                             key={column.id}
+                            data-ac-cell={auto ? column.id : undefined}
                             scope="col"
                             className={cn("px-3 py-2 text-start font-medium", column.align === "end" && "text-end")}
                           >
@@ -293,7 +358,7 @@ export function AdaptiveTable<Row>({
                           </th>
                         ))
                       ) : (
-                        <th scope="rowgroup" colSpan={visible.length} className="px-3 py-2 text-start font-medium">
+                        <th scope="rowgroup" colSpan={auto ? columns.length : visible.length} className="px-3 py-2 text-start font-medium">
                           <span className="flex min-w-0 items-center gap-2">
                             {collapsibleGroups ? (
                               <button
@@ -353,13 +418,28 @@ export function AdaptiveTable<Row>({
                                   <td
                                     key={column.id}
                                     data-flip-id={`${rowId}-${column.id}`}
+                                    data-ac-cell={auto ? column.id : undefined}
                                     className={cn(
                                       "px-3 py-2 align-middle",
-                                      column.align === "end" && folded.length === 0 && "text-end",
+                                      !auto && column.align === "end" && folded.length === 0 && "text-end",
                                       cellClassName,
                                     )}
                                   >
-                                    {folded.length > 0 ? (
+                                    {auto && folded.length > 0 ? (
+                                      <>
+                                        <span data-ac-plain={column.id} className="block min-w-0 overflow-hidden [overflow-wrap:anywhere]">
+                                          {column.render(row)}
+                                        </span>
+                                        <span data-ac-fold={column.id} className="min-w-0 items-center gap-2">
+                                          <span className="min-w-0 flex-1 truncate">{column.render(row)}</span>
+                                          {folded.map((source) => (
+                                            <span key={source.id} data-ac-src={source.id} className="shrink-0 text-muted-foreground tabular-nums">
+                                              {source.compactRender?.(row) ?? source.textValue?.(row)}
+                                            </span>
+                                          ))}
+                                        </span>
+                                      </>
+                                    ) : folded.length > 0 ? (
                                       <span className="flex min-w-0 items-center gap-2">
                                         <span className="min-w-0 flex-1 truncate">{column.render(row)}</span>
                                         {folded.map((source) => (
