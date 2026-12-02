@@ -129,6 +129,9 @@ export function RecordHeader({
   const middle = crumbs.length > 2 ? crumbs.slice(1, -1) : []
   const foldSecondary = collapseActions && narrow
   const menuActions = [...menu, ...(foldSecondary ? secondary : [])]
+  // El plegado se decide con una container query: el HTML ya sale con el layout correcto y nada salta
+  // cuando el ResizeObserver llega. `narrow` solo llena el contenido del menú, que va en un portal.
+  const showMenu = menu.length > 0 || (collapseActions && secondary.length > 0)
   return (
     <header ref={rootRef} data-slot="record-header" className={cn("@container min-w-0", className, classNames?.root)}>
       {crumbs.length ? (
@@ -231,10 +234,16 @@ export function RecordHeader({
         </div>
         <div className={cn("flex flex-wrap items-center gap-2", classNames?.actions)}>
           {aside}
-          {menuActions.length ? (
+          {showMenu ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="More actions">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className={cn("rounded-full", menu.length === 0 && "@min-[400px]:hidden")}
+                  aria-label="More actions"
+                >
                   <MoreHorizontal />
                 </Button>
               </DropdownMenuTrigger>
@@ -248,7 +257,7 @@ export function RecordHeader({
             </DropdownMenu>
           ) : null}
           {foldSecondary ? null : (
-            <div className="flex flex-wrap gap-2">
+            <div className={cn("flex flex-wrap gap-2", collapseActions && "@max-[399.98px]:hidden")}>
               {secondary.map((action) => (
                 <Button key={action.id} type="button" variant="secondary" className="rounded-full bg-muted" onClick={action.onSelect}>
                   {action.label}
