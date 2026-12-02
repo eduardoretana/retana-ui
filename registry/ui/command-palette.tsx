@@ -15,6 +15,17 @@ import {
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
 
+const noop = () => () => {}
+
+/** False in the server HTML and during hydration, true afterwards. */
+function useHydrated() {
+  return React.useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  )
+}
+
 export type CommandPaletteItem = {
   id: string
   label: string
@@ -57,6 +68,9 @@ export function CommandPalette({
     }
     return order.map((group) => ({ group, items: map.get(group) ?? [] }))
   }, [items])
+  // cmdk counts 0 items until they register in effects, so the server HTML would show the empty message above the list.
+  const hydrated = useHydrated()
+  const showEmpty = hydrated || items.length === 0
 
   return (
     <Command
@@ -66,7 +80,7 @@ export function CommandPalette({
     >
       <CommandInput placeholder={placeholder} aria-label={label} className={classNames?.input} />
       <CommandList className={classNames?.list}>
-        <CommandEmpty>{emptyLabel}</CommandEmpty>
+        {showEmpty ? <CommandEmpty>{emptyLabel}</CommandEmpty> : null}
         {groups.map(({ group, items: groupItems }) => (
           <CommandGroup key={group || "default"} heading={group || undefined}>
             {groupItems.map((item) => (
