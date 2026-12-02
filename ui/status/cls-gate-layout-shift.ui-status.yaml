@@ -1,0 +1,53 @@
+schema: uis.status/v2
+ui_system: {version: 4.0.0}
+declaration: "UI_SYSTEM: APPLIES"
+cycle_state: AUDITORIA
+spec_id: cls-gate-layout-shift
+profile: STANDARD
+head: 32ade13bb45881c7cd2e5208801a695deba6fb61
+head_note: "Último commit de código, tests, payload y docs. El commit que actualiza este archivo y el spec solo toca ui/."
+base: {branch: CPL, sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c, note: "origin/CPL local; no se confirmó en GitHub"}
+local_only: "Rama local sin push ni PR. La rama la sube Eduardo; merge solo con PASS del Auditor y su sí."
+retana_ui:
+  sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+  registry_source: git-sha
+red:
+  manifest: ui-tests/expected-red.yaml
+  entries: 17
+  commits_fase_1: [39aa1582a63dbe8295907dc2c6fedb7bcaa289af, 11337a37a6719c6d102295e3a68e798787486ae0, ce0550ef91a44ba7319d29260a38d2466a0f560b, ed5b27639c58eee13cb2f5738244265bdd0d5284]
+  commits_fase_2: [7a528356193189f03c06683eb3bc9499fd420796, 1f37679f7bb4d7c2fc3c82fadee566aaddfce304, a9832ae5b9fed336e8c31a6386cb0731afdb8008, ff6b6c9ed93e448a1abfb7283dac610241aa920c, 43e3e71c7f32b91c4573c1db91cb9c069d2092ba, 81232c761015ba4fe7bcdb897233915995021588, 22a6c9bd387788df8956de650b87e7a163069c84, ac1400c606aa51e8f55ab2cb4b28fefbb6c62e71, 4fe83b2cfad7db52aae504196f398eb5362ef3b9, 847d4c88f2ae1e1e4a01f05d8e1825eb234573fd, 6f67dbb65ff1ea3795d8c6d3bb640dac55a0ee89]
+  corrections: "Tres pruebas rojas se corrigieron en su commit de arreglo y siguen rojas sobre su base: contact-section (variante form), adaptive-table demo (marco que se arrastra) y la base de skeleton-lib/cls-budget (ac1400c / 4710a12d). Anotado en cada note."
+tests: {files: 253, passed: 790, failed: 0}
+typecheck: {tsc: pass, strict_host: pass}
+plan: ui/specs/cls-gate-layout-shift.md
+piece:
+  fase_1: [registry/blocks/anatomy-workspace.tsx, registry/ui/record-header.tsx, registry/ui/code-block.tsx, registry/ui/chat-message.tsx, app/catalog/code-block.tsx]
+  fase_2_cls: [registry/ui/slope-chart.tsx, registry/ui/pinned-steps.tsx, registry/ui/adaptive-table.tsx, registry/ui/command-palette.tsx, app/examples/adaptive-table/demo.tsx]
+  fase_2_labels: [registry/blocks/page-header.tsx, registry/blocks/contact-section.tsx, registry/blocks/gauge-studio/code-drawer.tsx]
+  fase_2_skeletons: "registry/lib/loading-veil.tsx + 32 piezas de registry/ui (ver docs/layout-shift.md, Cambios de API) + escenas de candidate-card, expandable-table y usage-meter"
+tooling: [scripts/cls-lib.ts, scripts/measure-cls.ts, scripts/skeleton-lib.ts, scripts/measure-skeletons.ts, ui-tests/cls-budget.json, ui-tests/skeleton-parity.json, docs/layout-shift.md, .github/workflows/cls.yml]
+ci:
+  workflow: .github/workflows/cls.yml
+  jobs: "build (15 min) → cls 4 shards (20 min c/u) + skeletons (20 min)"
+  secrets: none
+  permissions: "contents: read"
+plp: "sin pieza nueva; las piezas tocadas conservan sus escenas"
+exceptions: []
+animation_review: []
+anim_perf_lint:
+  files: "51 archivos tocados"
+  result: "2 señales RUI-ANIM-PERF-002 preexistentes en CPL bf1682d4 (page-header.tsx height con Motion; expandable-table.tsx transition grid-template-rows). Las mismas dos salen en base; esta rama no agrega ninguna. LoadingVeil solo anima opacidad (animate-pulse, apagado con motion-reduce)."
+measurement:
+  method: "Layout Instability API, Slow 4G, caché apagada, 390 px (CPU x4) y 1440 px"
+  measured_on: 32ade13bb45881c7cd2e5208801a695deba6fb61
+  full_pass: {routes: 424, measurements: 848, errors: 0, over_0_1: 0, max: "0.0973 mobile /examples/mention-input", elapsed_4_workers_s: 1609}
+  budget: {default: 0.1, tolerance: 0.005, known: {}}
+  fixed_fase_2: {slope-chart: "0.5712/0.2632 -> 0/0", pinned-steps: "0/0.4773 -> 0/0", adaptive-table: "0.3392/0.0529 -> 0.0053/0.0049", command-palette: "0.1091/0.0308 -> 0/0"}
+  labels: {page-header-follow: "76->94 px -> 94->94", page-header-share: "117->82->79 -> 117", contact-copy: "85->62 -> 85", code-drawer-copy: "68->80 (dx 12) -> 80"}
+  skeletons: {pieces: 35, measurements: 70, before_out_of_2px: 70, after_out_of_2px: 0, tool: "pnpm skeletons"}
+  not_verified: "scrollbar y diálogo (Chrome headless usa scrollbar overlay)"
+references:
+  - "emilkowalski/skills fix-layout-shift@cbf2854 (MIT)"
+decision: "Fase 1: tarea de EduardoBot 2026-12-02 09:11 CDMX. Fase 2: Eduardo aprobó las siete decisiones 2026-12-02 12:16 CDMX (por EduardoBot). Push, PR y merge fuera: la rama la sube Eduardo."
+auditor: pendiente (se pide por VibeBot)
+auditor_is_builder: false
