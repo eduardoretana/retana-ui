@@ -14,6 +14,7 @@ export function SceneFrameView({
 }) {
   return (
     <div
+      data-slot="scene-frame"
       className={cn(
         "mx-auto min-w-0 rounded-xl border border-border",
         sceneSizeClass[frame.size],
