@@ -1,0 +1,61 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ × __tests__/layout-shift-chat-message.test.tsx > LS-LABEL chat-message: Copy y Copied comparten celda > monta las dos etiquetas y esconde la inactiva con visibility 127ms
+   → Unable to find an element with the text: Copied. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/layout-shift-chat-message.test.tsx > LS-LABEL chat-message: Copy y Copied comparten celda > al copiar se intercambian y el nombre accesible cambia 34ms
+   → Unable to find an element with the text: Copy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/layout-shift-chat-message.test.tsx > LS-LABEL chat-message: Copy y Copied comparten celda > monta las dos etiquetas y esconde la inactiva con visibility
+TestingLibraryElementError: Unable to find an element with the text: Copied. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/layout-shift-chat-message.test.tsx:18:27
+     16|     )
+     17|     const button = screen.getByRole("button", { name: "Copy" })
+     18|     const copied = screen.getByText("Copied")
+       |                           ^
+     19|     expect(button).toContainElement(copied)
+     20|     expect(copied).toHaveAttribute("aria-hidden", "true")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __tests__/layout-shift-chat-message.test.tsx > LS-LABEL chat-message: Copy y Copied comparten celda > al copiar se intercambian y el nombre accesible cambia
+TestingLibraryElementError: Unable to find an element with the text: Copy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/layout-shift-chat-message.test.tsx:34:19
+     32|     fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+     33|     await waitFor(() => expect(screen.getByRole("button", { name: "Cop…
+     34|     expect(screen.getByText("Copy")).toHaveClass("invisible")
+       |                   ^
+     35|     expect(screen.getByText("Copied")).not.toHaveClass("invisible")
+     36|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  09:52:32
+   Duration  1.29s (environment 50%, import 19%, tests 15%, setup 9%, transform 7%)
+
+exit=1

@@ -1,0 +1,52 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ × __tests__/layout-shift-adaptive-table.test.tsx > LS-CQ adaptive-table: el primer pintado lo deciden container queries > adaptiveLayouts da los mismos cortes que resolveAdaptiveLayout en cualquier ancho 7ms
+   → expected 'undefined' to be 'function' // Object.is equality
+ × __tests__/layout-shift-adaptive-table.test.tsx > LS-CQ adaptive-table: el primer pintado lo deciden container queries > el HTML del servidor trae el contenedor, las reglas por ancho y todas las columnas 14ms
+   → expected '<section class="flex min-w-0 flex-col…' to match /container-type:\s*inline-size/
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/layout-shift-adaptive-table.test.tsx > LS-CQ adaptive-table: el primer pintado lo deciden container queries > adaptiveLayouts da los mismos cortes que resolveAdaptiveLayout en cualquier ancho
+AssertionError: expected 'undefined' to be 'function' // Object.is equality
+
+Expected: "function"
+Received: "undefined"
+
+ ❯ __tests__/layout-shift-adaptive-table.test.tsx:33:28
+     31|   it("adaptiveLayouts da los mismos cortes que resolveAdaptiveLayout e…
+     32|     const layouts = (Adaptive as unknown as { adaptiveLayouts?: Layout…
+     33|     expect(typeof layouts).toBe("function")
+       |                            ^
+     34|     const list = layouts!(columns)
+     35|     for (let width = 0; width <= 900; width += 0.5) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __tests__/layout-shift-adaptive-table.test.tsx > LS-CQ adaptive-table: el primer pintado lo deciden container queries > el HTML del servidor trae el contenedor, las reglas por ancho y todas las columnas
+AssertionError: expected '<section class="flex min-w-0 flex-col…' to match /container-type:\s*inline-size/
+
+- Expected:
+/container-type:\s*inline-size/
+
++ Received:
+"<section class=\"flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card\"><div class=\"flex items-center gap-2 border-b border-border px-3 py-2\"><h2 class=\"truncate text-sm font-semibold\">Pipeline</h2><span data-slot=\"badge\" data-variant=\"secondary\" class=\"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3! bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 tabular-nums\">2</span><div class=\"ms-auto\"></div></div><div class=\"min-w-0\"><table class=\"w-full table-fixed border-collapse text-sm tabular-nums\"><caption class=\"sr-only\">Pipeline</caption><colgroup><col style=\"width:47.82608695652174%\"/><col style=\"width:23.91304347826087%\"/><col style=\"width:28.26086956521739%\"/></colgroup><tbody><tr class=\"bg-muted/60\"><th scope=\"col\" class=\"px-3 py-2 text-start font-medium\"><span class=\"flex min-w-0 items-center gap-2\"><span class=\"truncate\">Intro</span><span data-slot=\"badge\" data-variant=\"secondary\" class=\"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3! bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 tabular-nums\">1</span><span class=\"sr-only\">Name</span></span></th><th scope=\"col\" class=\"px-3 py-2 font-medium text-end\"><span data-flip-id=\"header-amount\" class=\"inline-flex items-center justify-end text-muted-foreground\"><span class=\"sr-only\">Amount</span><span aria-hidden=\"true\" class=\"[&amp;_svg]:size-3.5\"><span>A</span></span></span></th><th scope=\"col\" class=\"px-3 py-2 text-start font-medium\"><span data-flip-id=\"header-note\" class=\"inline-flex items-center justify-end text-muted-foreground\"><span class=\"sr-only\">Participants</span><span aria-hidden=\"true\" class=\"[&amp;_svg]:size-3.5\"><span>P</span></span></span></th></tr><tr id=\"intro-rows\" class=\"border-t border-border\"><td data-flip-id=\"pebble-name\" class=\"px-3 py-2 align-middle\"><span class=\"block min-w-0 overflow-hidden [overflow-wrap:anywhere]\">Pebble Co</span></td><td data-flip-id=\"pebble-amount\" class=\"px-3 py-2 align-middle text-end\"><span class=\"block min-w-0 overflow-hidden [overflow-wrap:anywhere]\">$1800</span></td><td data-flip-id=\"pebble-note\" class=\"px-3 py-2 align-middle\"><span class=\"block min-w-0 overflow-hidden [overflow-wrap:anywhere]\">people</span></td></tr><tr class=\"bg-muted/60\"><th scope=\"rowgroup\" colSpan=\"3\" class=\"px-3 py-2 text-start font-medium\"><span class=\"flex min-w-0 items-center gap-2\"><span class=\"truncate\">Scope</span><span data-slot=\"badge\" data-variant=\"secondary\" class=\"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3! bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 tabular-nums\">1</span></span></th></tr><tr id=\"scope-rows\" class=\"border-t border-border\"><td data-flip-id=\"otter-name\" class=\"px-3 py-2 align-middle\"><span class=\"block min-w-0 overflow-hidden [overflow-wrap:anywhere]\">Otter Lane</span></td><td data-flip-id=\"otter-amount\" class=\"px-3 py-2 align-middle text-end\"><span class=\"block min-w-0 overflow-hidden [overflow-wrap:anywhere]\">$3300</span></td><td data-flip-id=\"otter-note\" class=\"px-3 py-2 align-middle\"><span class=\"block min-w-0 overflow-hidden [overflow-wrap:anywhere]\">people</span></td></tr></tbody></table></div></section>"
+
+ ❯ __tests__/layout-shift-adaptive-table.test.tsx:45:18
+     43|   it("el HTML del servidor trae el contenedor, las reglas por ancho y …
+     44|     const html = renderToString(<AdaptiveTable title="Pipeline" column…
+     45|     expect(html).toMatch(/container-type:\s*inline-size/)
+       |                  ^
+     46|     expect(html).toMatch(/@container [\w-]+ \(width < 460px\)/)
+     47|     expect(html).toMatch(/@container [\w-]+ \(width < 330px\)/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  12:22:26
+   Duration  1.32s (environment 46%, import 35%, transform 9%, setup 8%, tests 2%)
+
+exit=1
