@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const INBOX_STATUSES = ["needs-you", "running", "failed", "done"] as const
 
@@ -80,6 +81,8 @@ export type AgentInboxProps<TMeta = unknown> = {
   openIds?: readonly string[]
   onOpenChange?: (ids: string[]) => void
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   title?: string
   onOpen?: (id: string) => void
@@ -154,6 +157,7 @@ export function AgentInbox<TMeta = unknown>({
   openIds: openProp,
   onOpenChange,
   loading = false,
+  loadingRows = 2,
   error,
   title,
   onOpen,
@@ -212,113 +216,118 @@ export function AgentInbox<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && tasks.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-16 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-16 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-16 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && tasks.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : tasks.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {error ? (
-            <li role="alert" className="text-destructive">
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && tasks.length === 0 ? (
+            <p role="alert" className="text-destructive">
               {error}
-            </li>
-          ) : null}
-          {visible.length === 0 ? <li className="text-muted-foreground">{labels.noneInFilter}</li> : null}
-          {visible.map((task) => {
-            const open = openIds.includes(task.id)
-            const age = now == null ? null : labels.age(inboxAgeMinutes(task.startedAt, now))
-            return (
-              <li key={task.id} className={cn("rounded-lg border border-border px-3 py-2", classNames?.task)}>
-                <div className="flex flex-wrap items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-medium">{task.title}</h3>
-                      <Badge variant={task.status === "failed" ? "destructive" : "outline"}>{labels.status[task.status]}</Badge>
+            </p>
+          ) : tasks.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {error ? (
+                <li role="alert" className="text-destructive">
+                  {error}
+                </li>
+              ) : null}
+              {visible.length === 0 ? <li className="text-muted-foreground">{labels.noneInFilter}</li> : null}
+              {visible.map((task) => {
+                const open = openIds.includes(task.id)
+                const age = now == null ? null : labels.age(inboxAgeMinutes(task.startedAt, now))
+                return (
+                  <li key={task.id} className={cn("rounded-lg border border-border px-3 py-2", classNames?.task)}>
+                    <div className="flex flex-wrap items-start gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-medium">{task.title}</h3>
+                          <Badge variant={task.status === "failed" ? "destructive" : "outline"}>{labels.status[task.status]}</Badge>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {labels.from(task.agent)}
+                          {age ? ` · ${age}` : ""}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">{task.summary}</p>
+                      </div>
+                      <Button type="button" size="sm" variant="ghost" aria-expanded={open} aria-label={labels.toggle(task.title, open)} onClick={() => toggle(task.id)}>
+                        <ChevronDown aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+                      </Button>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {labels.from(task.agent)}
-                      {age ? ` · ${age}` : ""}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">{task.summary}</p>
-                  </div>
-                  <Button type="button" size="sm" variant="ghost" aria-expanded={open} aria-label={labels.toggle(task.title, open)} onClick={() => toggle(task.id)}>
-                    <ChevronDown aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
-                  </Button>
-                </div>
-                {open ? (
-                  <div className={cn("mt-2 border-t border-border pt-2", classNames?.steps)}>
-                    <p className="text-xs font-medium text-muted-foreground">{labels.steps}</p>
-                    <ol className="mt-1 flex flex-col gap-1">
-                      {(task.steps ?? []).map((step) => (
-                        <li key={step.id} className="text-xs">
-                          {step.label}
-                          {now != null ? <span className="text-muted-foreground"> · {labels.age(inboxAgeMinutes(step.at, now))}</span> : null}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ) : null}
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" onClick={() => onOpen?.(task.id)}>
-                    {labels.open}
-                  </Button>
-                  {task.status === "needs-you" ? (
-                    <>
-                      <Button
-                        type="button"
-                        size="sm"
-                        aria-label={labels.approveNamed(task.title)}
-                        onClick={() => {
-                          onApprove?.(task.id)
-                          setLive(labels.approved(task.title))
-                        }}
-                      >
-                        <Check aria-hidden="true" />
-                        {labels.approve}
+                    {open ? (
+                      <div className={cn("mt-2 border-t border-border pt-2", classNames?.steps)}>
+                        <p className="text-xs font-medium text-muted-foreground">{labels.steps}</p>
+                        <ol className="mt-1 flex flex-col gap-1">
+                          {(task.steps ?? []).map((step) => (
+                            <li key={step.id} className="text-xs">
+                              {step.label}
+                              {now != null ? <span className="text-muted-foreground"> · {labels.age(inboxAgeMinutes(step.at, now))}</span> : null}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    ) : null}
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Button type="button" size="sm" variant="outline" onClick={() => onOpen?.(task.id)}>
+                        {labels.open}
                       </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        aria-label={labels.sendBackNamed(task.title)}
-                        onClick={() => {
-                          onSendBack?.(task.id)
-                          setLive(labels.sentBack(task.title))
-                        }}
-                      >
-                        <Undo2 aria-hidden="true" />
-                        {labels.sendBack}
-                      </Button>
-                    </>
-                  ) : null}
-                  {task.status === "failed" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label={labels.retryNamed(task.title)}
-                      onClick={() => {
-                        onRetry?.(task.id)
-                        setLive(labels.retried(task.title))
-                      }}
-                    >
-                      <RotateCcw aria-hidden="true" />
-                      {labels.retry}
-                    </Button>
-                  ) : null}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+                      {task.status === "needs-you" ? (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            aria-label={labels.approveNamed(task.title)}
+                            onClick={() => {
+                              onApprove?.(task.id)
+                              setLive(labels.approved(task.title))
+                            }}
+                          >
+                            <Check aria-hidden="true" />
+                            {labels.approve}
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-label={labels.sendBackNamed(task.title)}
+                            onClick={() => {
+                              onSendBack?.(task.id)
+                              setLive(labels.sentBack(task.title))
+                            }}
+                          >
+                            <Undo2 aria-hidden="true" />
+                            {labels.sendBack}
+                          </Button>
+                        </>
+                      ) : null}
+                      {task.status === "failed" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label={labels.retryNamed(task.title)}
+                          onClick={() => {
+                            onRetry?.(task.id)
+                            setLive(labels.retried(task.title))
+                          }}
+                        >
+                          <RotateCcw aria-hidden="true" />
+                          {labels.retry}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )
