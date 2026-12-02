@@ -6,7 +6,7 @@
  * motion stack the step and its visual in normal flow.
  */
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { useMinWidth } from "@/registry/retana/hooks/use-min-width"
@@ -21,6 +21,35 @@ const fade = `${motionPresets.duration.considered}s cubic-bezier(${ease})`
 
 export function pinnedStepsMode(wide: boolean, reduced: boolean) {
   return wide && !reduced ? "pinned" : "stacked"
+}
+
+const noop = () => () => {}
+
+/** False in the server HTML and during hydration, true afterwards. */
+function useHydrated() {
+  return useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  )
+}
+
+/**
+ * The first paint has no viewport width and no stored motion preference, so CSS decides the layout:
+ * pinned from the cutoff up when the system allows motion, stacked otherwise. JS only confirms it after hydration.
+ */
+export function pinnedStepsCss(scope: string, minWidth: number) {
+  const root = `[data-pinned-steps="${scope}"][data-mode="auto"]`
+  return [
+    `${root}{display:flex;flex-direction:column;gap:2.5rem}`,
+    `${root}>[data-slot="pinned-steps-visual"]{display:none}`,
+    `@media (min-width: ${minWidth}px) and (prefers-reduced-motion: no-preference){`,
+    `${root}{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:2rem}`,
+    `${root}>[data-slot="pinned-steps-visual"]{display:flex}`,
+    `${root} [data-slot="pinned-step"]{min-height:80vh}`,
+    `${root} [data-slot="pinned-step"]>[data-slot="pinned-step-visual"]{display:none}`,
+    `}`,
+  ].join("")
 }
 
 export function pinnedStepMotion(active: boolean, reduced: boolean): CSSProperties {
@@ -62,7 +91,11 @@ export function PinnedSteps({
 }: PinnedStepsProps) {
   const reduced = useMotionPreference()
   const wide = useMinWidth(minWidth)
-  const mode = pinnedStepsMode(wide, reduced)
+  const hydrated = useHydrated()
+  const resolved = pinnedStepsMode(wide, reduced)
+  const mode = hydrated ? resolved : "auto"
+  const cutoff = Number.isFinite(minWidth) ? Math.max(0, Math.round(minWidth)) : 0
+  const scope = useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const nodes = useRef(new Map<string, HTMLElement>())
   const stepsRef = useRef(steps)
   const stepKey = steps.map((step) => step.id).join("\0")
@@ -78,7 +111,7 @@ export function PinnedSteps({
   }, [active, stepKey])
 
   useEffect(() => {
-    if (mode !== "pinned") return
+    if (resolved !== "pinned") return
     const observers: IntersectionObserver[] = []
     for (const step of stepsRef.current) {
       const node = nodes.current.get(step.id)
@@ -95,7 +128,7 @@ export function PinnedSteps({
     return () => {
       for (const observer of observers) observer.disconnect()
     }
-  }, [mode, stepKey])
+  }, [resolved, stepKey])
 
   if (steps.length === 0) {
     return (
@@ -109,9 +142,11 @@ export function PinnedSteps({
     <div
       data-slot="pinned-steps"
       data-mode={mode}
-      className={cn(mode === "pinned" ? "grid grid-cols-2 items-start gap-8" : "flex flex-col gap-10", className)}
+      data-pinned-steps={scope}
+      className={cn(mode === "pinned" ? "grid grid-cols-2 items-start gap-8" : mode === "stacked" ? "flex flex-col gap-10" : null, className)}
     >
-      {mode === "pinned" ? (
+      {mode === "auto" ? <style>{pinnedStepsCss(scope, cutoff)}</style> : null}
+      {mode !== "stacked" ? (
         <div
           data-slot="pinned-steps-visual"
           className={cn("sticky top-0 flex h-[70vh] items-center", visualClassName)}
@@ -151,7 +186,7 @@ export function PinnedSteps({
             >
               <h3 className="text-lg font-semibold tracking-tight [overflow-wrap:anywhere]">{step.title}</h3>
               <p className="text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]">{step.body}</p>
-              {mode === "stacked" ? <StepVisual step={step} active reduced={reduced} className="relative h-48" /> : null}
+              {mode !== "pinned" ? <StepVisual step={step} active reduced={reduced} className="relative h-48" /> : null}
             </article>
           )
         })}
