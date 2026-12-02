@@ -14,9 +14,15 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
           window.setTimeout(() => setCopied(false), 1500)
         })
       }}
-      className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.96]"
+      className="inline-grid place-items-center rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.96]"
     >
-      {copied ? "Copied" : label}
+      {/* Las dos etiquetas comparten celda: el botón mide siempre lo de la más ancha y no se mueve al copiar. */}
+      <span className={`col-start-1 row-start-1${copied ? " invisible" : ""}`} aria-hidden={copied || undefined}>
+        {label}
+      </span>
+      <span className={`col-start-1 row-start-1${copied ? "" : " invisible"}`} aria-hidden={!copied || undefined}>
+        Copied
+      </span>
     </button>
   )
 }
