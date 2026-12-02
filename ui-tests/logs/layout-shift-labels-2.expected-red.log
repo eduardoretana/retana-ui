@@ -1,0 +1,201 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ × __tests__/layout-shift-labels-2.test.tsx > LS-LABEL page-header: Follow/Following y Share update/Sharing/Shared no cambian el ancho > Follow monta Following y al seguir se intercambian 304ms
+   → falta la celda compartida: expected null not to be null
+ × __tests__/layout-shift-labels-2.test.tsx > LS-LABEL page-header: Follow/Following y Share update/Sharing/Shared no cambian el ancho > Share update monta Sharing y Shared 83ms
+   → falta la celda compartida: expected null not to be null
+ × __tests__/layout-shift-labels-2.test.tsx > LS-LABEL contact-section: Copy email → Copied > monta las dos etiquetas y al copiar se intercambian 65ms
+   → Unable to find an accessible element with the role "button" and name "Copy email"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Get in touch":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Get in touch":
+  ...
+
+  Name "Chat with the studio":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  tablist:
+
+  Name "Ways to reach us":
+  ...
+
+  --------------------------------------------------
+  tab:
+
+  Name "Chat with the studioReplies in a few minutes":
+  ...
+
+  Name "Email the studioReplies within a business day":
+  ...
+
+  Name "Request a callWeekdays, 9am to 6pm":
+  ...
+
+  Name "Ask the workshopOpen to past students":
+  ...
+
+  --------------------------------------------------
+  tabpanel:
+
+  Name "Chat with the studioReplies in a few minutes":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Start a chat":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/layout-shift-labels-2.test.tsx > LS-LABEL gauge-studio code-drawer: Copy → Copied > monta las dos etiquetas y al copiar se intercambian 39ms
+   → falta la celda compartida: expected null not to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/layout-shift-labels-2.test.tsx > LS-LABEL page-header: Follow/Following y Share update/Sharing/Shared no cambian el ancho > Follow monta Following y al seguir se intercambian
+AssertionError: falta la celda compartida: expected null not to be null
+ ❯ expectStacked __tests__/layout-shift-labels-2.test.tsx:19:49
+     17| function expectStacked(button: HTMLElement, active: string, inactive: …
+     18|   const grid = button.querySelector(".inline-grid")
+     19|   expect(grid, "falta la celda compartida").not.toBeNull()
+       |                                                 ^
+     20|   const shown = within(button).getByText(active)
+     21|   expect(shown).toHaveClass("col-start-1", "row-start-1")
+ ❯ __tests__/layout-shift-labels-2.test.tsx:34:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  __tests__/layout-shift-labels-2.test.tsx > LS-LABEL page-header: Follow/Following y Share update/Sharing/Shared no cambian el ancho > Share update monta Sharing y Shared
+AssertionError: falta la celda compartida: expected null not to be null
+ ❯ expectStacked __tests__/layout-shift-labels-2.test.tsx:19:49
+     17| function expectStacked(button: HTMLElement, active: string, inactive: …
+     18|   const grid = button.querySelector(".inline-grid")
+     19|   expect(grid, "falta la celda compartida").not.toBeNull()
+       |                                                 ^
+     20|   const shown = within(button).getByText(active)
+     21|   expect(shown).toHaveClass("col-start-1", "row-start-1")
+ ❯ __tests__/layout-shift-labels-2.test.tsx:44:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  __tests__/layout-shift-labels-2.test.tsx > LS-LABEL contact-section: Copy email → Copied > monta las dos etiquetas y al copiar se intercambian
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Copy email"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Get in touch":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Get in touch":
+  ...
+
+  Name "Chat with the studio":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  tablist:
+
+  Name "Ways to reach us":
+  ...
+
+  --------------------------------------------------
+  tab:
+
+  Name "Chat with the studioReplies in a few minutes":
+  ...
+
+  Name "Email the studioReplies within a business day":
+  ...
+
+  Name "Request a callWeekdays, 9am to 6pm":
+  ...
+
+  Name "Ask the workshopOpen to past students":
+  ...
+
+  --------------------------------------------------
+  tabpanel:
+
+  Name "Chat with the studioReplies in a few minutes":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Start a chat":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ __tests__/layout-shift-labels-2.test.tsx:57:27
+     55|     clipboard()
+     56|     render(<ContactSection variant="channels" />)
+     57|     const button = screen.getAllByRole("button", { name: "Copy email" …
+       |                           ^
+     58|     expectStacked(button, "Copy email", ["Copied"])
+     59|     fireEvent.click(button)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  __tests__/layout-shift-labels-2.test.tsx > LS-LABEL gauge-studio code-drawer: Copy → Copied > monta las dos etiquetas y al copiar se intercambian
+AssertionError: falta la celda compartida: expected null not to be null
+ ❯ expectStacked __tests__/layout-shift-labels-2.test.tsx:19:49
+     17| function expectStacked(button: HTMLElement, active: string, inactive: …
+     18|   const grid = button.querySelector(".inline-grid")
+     19|   expect(grid, "falta la celda compartida").not.toBeNull()
+       |                                                 ^
+     20|   const shown = within(button).getByText(active)
+     21|   expect(shown).toHaveClass("col-start-1", "row-start-1")
+ ❯ __tests__/layout-shift-labels-2.test.tsx:69:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  12:26:43
+   Duration  1.84s (environment 33%, tests 29%, import 18%, transform 14%, setup 6%)
+
+exit=1

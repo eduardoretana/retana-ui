@@ -1,0 +1,395 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ × __tests__/layout-shift-fixes.test.tsx > LS-VIEWPORT anatomy-workspace: el layout lo decide el CSS, no matchMedia > el panel lateral existe en el DOM aunque el visor sea estrecho y solo lo muestra lg 44ms
+   → expected null not to be null
+ × __tests__/layout-shift-fixes.test.tsx > LS-VIEWPORT anatomy-workspace: el layout lo decide el CSS, no matchMedia > el botón que abre el árbol existe en el DOM aunque el visor sea ancho y solo lo muestra por debajo de lg 149ms
+   → Unable to find an accessible element with the role "button" and name "Open anatomy"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Corazón de prueba":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Show all":
+  ...
+
+  Name "Collapse Cámaras":
+  ...
+
+  Name "Cámaras":
+  ...
+
+  Name "Visible: hide Cámaras":
+  ...
+
+  Name "Ventrículo":
+  ...
+
+  Name "Visible: hide Ventrículo":
+  ...
+
+  Name "Atrio":
+  ...
+
+  Name "Visible: hide Atrio":
+  ...
+
+  --------------------------------------------------
+  complementary:
+
+  Name "Anatomy":
+  ...
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  searchbox:
+
+  Name "Search corazón de prueba anatomy":
+  ...
+
+  --------------------------------------------------
+  tree:
+
+  Name "Corazón de prueba anatomy":
+  ...
+
+  --------------------------------------------------
+  treeitem:
+
+  Name "Cámaras, visible":
+  ...
+
+  Name "Ventrículo, visible":
+  ...
+
+  Name "Atrio, visible":
+  ...
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/layout-shift-fixes.test.tsx > LS-VIEWPORT anatomy-workspace: el layout lo decide el CSS, no matchMedia > la cabecera y el panel salen con el mismo marcado con cualquier visor 15ms
+   → expected '<header class="flex h-14 shrink-0 ite…' to be '<header class="flex h-14 shrink-0 ite…' // Object.is equality
+ × __tests__/layout-shift-fixes.test.tsx > LS-CONTAINER record-header: las acciones secundarias se pliegan con una container query > las acciones secundarias se ocultan con @max de 400 px sin esperar al ResizeObserver 10ms
+   → expect(element).toHaveClass("@max-[399.98px]:hidden")
+
+Expected the element to have class:
+  @max-[399.98px]:hidden
+Received:
+  flex flex-wrap gap-2
+ × __tests__/layout-shift-fixes.test.tsx > LS-CONTAINER record-header: las acciones secundarias se pliegan con una container query > el menú Más acciones ya está en el DOM y solo lo muestra el ancho estrecho 11ms
+   → Unable to find an accessible element with the role "button" and name "More actions"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Orden 42":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Duplicar":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ✓ __tests__/layout-shift-fixes.test.tsx > LS-CONTAINER record-header: las acciones secundarias se pliegan con una container query > con collapseActions apagado no hay clases de plegado ni menú 6ms
+ ✓ __tests__/layout-shift-fixes.test.tsx > LS-CONTAINER record-header: las acciones secundarias se pliegan con una container query > si ya hay acciones de menú el botón queda siempre visible 12ms
+ × __tests__/layout-shift-fixes.test.tsx > LS-LABEL catalog CopyButton: el botón mide lo mismo antes y después de copiar > monta las dos etiquetas en la misma celda y esconde la inactiva con visibility 7ms
+   → Unable to find an element with the text: Copied. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/layout-shift-fixes.test.tsx > LS-LABEL catalog CopyButton: el botón mide lo mismo antes y después de copiar > al copiar se intercambian: la etiqueta nueva se ve y el nombre accesible cambia 21ms
+   → Unable to find an element with the text: Copy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-VIEWPORT anatomy-workspace: el layout lo decide el CSS, no matchMedia > el panel lateral existe en el DOM aunque el visor sea estrecho y solo lo muestra lg
+AssertionError: expected null not to be null
+ ❯ __tests__/layout-shift-fixes.test.tsx:49:23
+     47|     const { container } = render(<AnatomyWorkspace model={model} />)
+     48|     const aside = container.querySelector('aside[aria-label="Anatomy"]…
+     49|     expect(aside).not.toBeNull()
+       |                       ^
+     50|     expect(aside).toHaveClass("hidden", "lg:flex")
+     51|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-VIEWPORT anatomy-workspace: el layout lo decide el CSS, no matchMedia > el botón que abre el árbol existe en el DOM aunque el visor sea ancho y solo lo muestra por debajo de lg
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Open anatomy"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Corazón de prueba":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Show all":
+  ...
+
+  Name "Collapse Cámaras":
+  ...
+
+  Name "Cámaras":
+  ...
+
+  Name "Visible: hide Cámaras":
+  ...
+
+  Name "Ventrículo":
+  ...
+
+  Name "Visible: hide Ventrículo":
+  ...
+
+  Name "Atrio":
+  ...
+
+  Name "Visible: hide Atrio":
+  ...
+
+  --------------------------------------------------
+  complementary:
+
+  Name "Anatomy":
+  ...
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  searchbox:
+
+  Name "Search corazón de prueba anatomy":
+  ...
+
+  --------------------------------------------------
+  tree:
+
+  Name "Corazón de prueba anatomy":
+  ...
+
+  --------------------------------------------------
+  treeitem:
+
+  Name "Cámaras, visible":
+  ...
+
+  Name "Ventrículo, visible":
+  ...
+
+  Name "Atrio, visible":
+  ...
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/layout-shift-fixes.test.tsx:56:19
+     54|     mockViewport(true)
+     55|     render(<AnatomyWorkspace model={model} />)
+     56|     expect(screen.getByRole("button", { name: "Open anatomy" })).toHav…
+       |                   ^
+     57|   })
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-VIEWPORT anatomy-workspace: el layout lo decide el CSS, no matchMedia > la cabecera y el panel salen con el mismo marcado con cualquier visor
+AssertionError: expected '<header class="flex h-14 shrink-0 ite…' to be '<header class="flex h-14 shrink-0 ite…' // Object.is equality
+
+Expected: "<header class="flex h-14 shrink-0 items-center gap-3 border-b px-4"><h1 class="font-medium">Corazón de prueba</h1><p class="truncate text-sm text-muted-foreground">2 structures</p><button data-slot="button" data-variant="ghost" data-size="sm" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;_svg:not([class*='size-'])]:size-3.5 ml-auto" disabled="">Show all</button></header>"
+Received: "<header class="flex h-14 shrink-0 items-center gap-3 border-b px-4"><button data-slot="button" data-variant="outline" data-size="icon" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8" aria-label="Open anatomy"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-panel-left lucide-sidebar" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><h1 class="font-medium">Corazón de prueba</h1><p class="truncate text-sm text-muted-foreground">2 structures</p><button data-slot="button" data-variant="ghost" data-size="sm" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;_svg:not([class*='size-'])]:size-3.5 ml-auto" disabled="">Show all</button></header>"
+
+ ❯ __tests__/layout-shift-fixes.test.tsx:67:62
+     65|     mockViewport(false)
+     66|     const narrow = render(<AnatomyWorkspace model={model} />)
+     67|     expect(markup(narrow.container.querySelector("header"))).toBe(wide…
+       |                                                              ^
+     68|     expect(markup(narrow.container.querySelector("aside"))).toBe(wideA…
+     69|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-CONTAINER record-header: las acciones secundarias se pliegan con una container query > las acciones secundarias se ocultan con @max de 400 px sin esperar al ResizeObserver
+Error: expect(element).toHaveClass("@max-[399.98px]:hidden")
+
+Expected the element to have class:
+  @max-[399.98px]:hidden
+Received:
+  flex flex-wrap gap-2
+ ❯ __tests__/layout-shift-fixes.test.tsx:78:20
+     76|     const { container } = render(<RecordHeader title="Orden 42" second…
+     77|     const inline = screen.getByRole("button", { name: "Duplicar" }).pa…
+     78|     expect(inline).toHaveClass("@max-[399.98px]:hidden")
+       |                    ^
+     79|     expect(container.querySelector("header")).toHaveClass("@container")
+     80|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-CONTAINER record-header: las acciones secundarias se pliegan con una container query > el menú Más acciones ya está en el DOM y solo lo muestra el ancho estrecho
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "More actions"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Orden 42":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Duplicar":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/layout-shift-fixes.test.tsx:84:19
+     82|   it("el menú Más acciones ya está en el DOM y solo lo muestra el anch…
+     83|     render(<RecordHeader title="Orden 42" secondary={secondary} />)
+     84|     expect(screen.getByRole("button", { name: "More actions" })).toHav…
+       |                   ^
+     85|   })
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-LABEL catalog CopyButton: el botón mide lo mismo antes y después de copiar > monta las dos etiquetas en la misma celda y esconde la inactiva con visibility
+TestingLibraryElementError: Unable to find an element with the text: Copied. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/layout-shift-fixes.test.tsx:103:27
+    101|     render(<CopyButton value="pnpm dlx shadcn add x" />)
+    102|     const button = screen.getByRole("button", { name: "Copy" })
+    103|     const copied = screen.getByText("Copied")
+       |                           ^
+    104|     expect(button).toContainElement(copied)
+    105|     expect(copied).toHaveAttribute("aria-hidden", "true")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  __tests__/layout-shift-fixes.test.tsx > LS-LABEL catalog CopyButton: el botón mide lo mismo antes y después de copiar > al copiar se intercambian: la etiqueta nueva se ve y el nombre accesible cambia
+TestingLibraryElementError: Unable to find an element with the text: Copy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/layout-shift-fixes.test.tsx:114:19
+    112|     fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+    113|     await waitFor(() => expect(screen.getByRole("button", { name: "Cop…
+    114|     expect(screen.getByText("Copy")).toHaveAttribute("aria-hidden", "t…
+       |                   ^
+    115|     expect(screen.getByText("Copy")).toHaveClass("invisible")
+    116|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 2 passed (9)
+   Start at  09:46:16
+   Duration  1.68s (environment 35%, transform 22%, tests 18%, import 17%, setup 7%)
+
+exit=1
