@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const WINDOW_PRESSURES = ["room", "tight", "full"] as const
 
@@ -64,6 +65,8 @@ export type ContextWindowProps<TMeta = unknown> = {
   limit?: number
   note?: string
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onRemove?: (partId: string, itemId: string) => void
@@ -149,6 +152,7 @@ export function ContextWindow<TMeta = unknown>({
   limit = 0,
   note,
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onRemove,
@@ -185,107 +189,113 @@ export function ContextWindow<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && parts.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-28 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-28 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && parts.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : parts.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && parts.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div aria-hidden="true" className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))` }}>
-            {cells.map((cell, index) => (
-              <span
-                key={index}
-                className={cn("h-2 rounded-sm", cell ? cell.tone : "border border-dashed border-border", hotId && cell?.id === hotId && "ring-1 ring-ring")}
-              />
-            ))}
-          </div>
-          <ul className="flex flex-col gap-2">
-            {parts.map((part) => {
-              const tokens = windowTokens(part)
-              const open = openId === part.id
-              return (
-                <li
-                  key={part.id}
-                  className={cn("rounded-lg border border-border px-3 py-2", classNames?.part)}
-                  onMouseEnter={() => setHotId(part.id)}
-                  onMouseLeave={() => setHotId(null)}
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    {part.items ? (
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        aria-label={labels.open(part.label)}
-                        className="font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        onClick={() => setOpenId(open ? null : part.id)}
-                        onFocus={() => setHotId(part.id)}
-                      >
-                        {part.label}
-                      </button>
-                    ) : (
-                      <h3 className="font-medium">{part.label}</h3>
-                    )}
-                    <span className="text-xs text-muted-foreground">{labels.tokens(tokens)}</span>
-                    {part.compact ? <Badge variant="secondary">{labels.compacted}</Badge> : null}
-                    {part.compactable && !part.compact ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="ms-auto"
-                        aria-label={labels.compactNamed(part.label)}
-                        onClick={() => {
-                          onCompact?.(part.id)
-                          setLive(labels.compacting(part.label))
-                        }}
-                      >
-                        {labels.compact}
-                      </Button>
-                    ) : null}
-                  </div>
-                  {open && part.items ? (
-                    <ul className="mt-2 flex flex-col gap-1">
-                      {part.items.map((item) => (
-                        <li key={item.id} className="flex flex-wrap items-center gap-2">
-                          <span>{item.label}</span>
-                          <span className="text-xs text-muted-foreground">{labels.tokens(item.tokens)}</span>
-                          {part.locked ? null : (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              className="ms-auto"
-                              aria-label={labels.removeNamed(item.label)}
-                              onClick={() => {
-                                onRemove?.(part.id, item.id)
-                                setLive(labels.removed(item.label))
-                              }}
-                            >
-                              {labels.remove}
-                            </Button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-          {pressure !== "room" ? <p className="text-xs text-muted-foreground">{labels.left(Math.max(0, limit - used))}</p> : null}
-        </div>
+          ) : parts.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div aria-hidden="true" className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))` }}>
+                {cells.map((cell, index) => (
+                  <span
+                    key={index}
+                    className={cn("h-2 rounded-sm", cell ? cell.tone : "border border-dashed border-border", hotId && cell?.id === hotId && "ring-1 ring-ring")}
+                  />
+                ))}
+              </div>
+              <ul className="flex flex-col gap-2">
+                {parts.map((part) => {
+                  const tokens = windowTokens(part)
+                  const open = openId === part.id
+                  return (
+                    <li
+                      key={part.id}
+                      className={cn("rounded-lg border border-border px-3 py-2", classNames?.part)}
+                      onMouseEnter={() => setHotId(part.id)}
+                      onMouseLeave={() => setHotId(null)}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        {part.items ? (
+                          <button
+                            type="button"
+                            aria-expanded={open}
+                            aria-label={labels.open(part.label)}
+                            className="font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            onClick={() => setOpenId(open ? null : part.id)}
+                            onFocus={() => setHotId(part.id)}
+                          >
+                            {part.label}
+                          </button>
+                        ) : (
+                          <h3 className="font-medium">{part.label}</h3>
+                        )}
+                        <span className="text-xs text-muted-foreground">{labels.tokens(tokens)}</span>
+                        {part.compact ? <Badge variant="secondary">{labels.compacted}</Badge> : null}
+                        {part.compactable && !part.compact ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="ms-auto"
+                            aria-label={labels.compactNamed(part.label)}
+                            onClick={() => {
+                              onCompact?.(part.id)
+                              setLive(labels.compacting(part.label))
+                            }}
+                          >
+                            {labels.compact}
+                          </Button>
+                        ) : null}
+                      </div>
+                      {open && part.items ? (
+                        <ul className="mt-2 flex flex-col gap-1">
+                          {part.items.map((item) => (
+                            <li key={item.id} className="flex flex-wrap items-center gap-2">
+                              <span>{item.label}</span>
+                              <span className="text-xs text-muted-foreground">{labels.tokens(item.tokens)}</span>
+                              {part.locked ? null : (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="ms-auto"
+                                  aria-label={labels.removeNamed(item.label)}
+                                  onClick={() => {
+                                    onRemove?.(part.id, item.id)
+                                    setLive(labels.removed(item.label))
+                                  }}
+                                >
+                                  {labels.remove}
+                                </Button>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+              {pressure !== "room" ? <p className="text-xs text-muted-foreground">{labels.left(Math.max(0, limit - used))}</p> : null}
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )
