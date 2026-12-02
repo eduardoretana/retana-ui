@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const REVIEW_RISKS = ["high", "medium", "low"] as const
 export const REVIEW_FILTERS = ["all", "high", "unsure"] as const
@@ -162,6 +163,7 @@ export function ReviewCenter<TMeta = unknown>({
   reasons = ["The deposit does not match", "The tone is off", "It should not go out yet", "Another reason"],
   undo,
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onDecide,
@@ -182,6 +184,8 @@ export function ReviewCenter<TMeta = unknown>({
   reasons?: readonly string[]
   undo?: { title: string } | null
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onDecide?: (id: string, result: ReviewResult) => void
@@ -326,199 +330,205 @@ export function ReviewCenter<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && items.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-40 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-40 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && items.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : items.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && items.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div role="radiogroup" aria-label={labels.filter} className="flex flex-wrap gap-1">
-            {REVIEW_FILTERS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={filter === option}
-                className={cn(
-                  "rounded-md px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  filter === option ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
-                )}
-                onClick={() => chooseFilter(option)}
-              >
-                {labels.filters[option]}
-              </button>
-            ))}
-          </div>
-          {queue.length === 0 ? (
-            <p className="text-muted-foreground">{labels.emptyFilter}</p>
+          ) : items.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
           ) : (
-            <div className="flex flex-col gap-3 md:flex-row">
-              <ul aria-label={heading} className="flex max-h-48 flex-col gap-1 overflow-auto md:w-60 md:max-h-80">
-                {queue.map((item) => {
-                  const percent = percentOf(item.confidence)
-                  const current = item.id === active?.id
-                  return (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        aria-current={current ? "true" : undefined}
-                        aria-label={labels.row(item.title, item.type, labels.risk[item.risk], percent, item.waiting)}
-                        className={cn(
-                          "flex w-full flex-col gap-1 rounded-md border px-2 py-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                          current ? "border-ring bg-muted" : "border-border",
-                        )}
-                        onClick={() => choose(item.id)}
-                      >
-                        <span className="font-medium">{item.title}</span>
-                        <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                          <span>{item.type}</span>
-                          <span className={item.late ? "text-destructive" : undefined}>{item.waiting}</span>
-                          {item.skipped ? <Badge variant="outline">{labels.skipped}</Badge> : null}
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-              {active ? (
-                <div className="flex min-w-0 flex-1 flex-col gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{active.agent}</p>
-                    <Badge variant={active.risk === "high" ? "destructive" : "outline"}>{labels.risk[active.risk]}</Badge>
-                    {active.confidence < lowConfidence ? <Badge variant="outline">{labels.unsure}</Badge> : null}
-                    <span className="text-xs text-muted-foreground">{labels.confidence(percentOf(active.confidence))}</span>
-                  </div>
-                  {active.reasoning ? (
-                    <p>
-                      <span className="text-muted-foreground">{labels.why}. </span>
-                      {active.reasoning}
-                    </p>
-                  ) : null}
-                  {flagIndexes.length > 0 ? <p className="text-xs text-muted-foreground">{labels.flags(flagIndexes.length)}</p> : null}
-                  {editing ? (
-                    <Textarea aria-label={labels.draft} value={draft} onChange={(event) => setDraft(event.target.value)} />
-                  ) : active.body && active.body.length > 0 ? (
-                    <p className="leading-6">
-                      {active.body.map((span, index) =>
-                        span.note ? (
-                          <React.Fragment key={`${span.text}-${index}`}>
-                            <button
-                              type="button"
-                              className="rounded-sm bg-chart-4/20 underline decoration-chart-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                              aria-describedby={`${titleId}-note-${index}`}
-                              onClick={() => setNoteId(noteId === index ? null : index)}
-                            >
-                              {span.text}
-                            </button>
-                            <span id={`${titleId}-note-${index}`} className={noteId === index ? "mt-1 block text-xs" : "sr-only"}>
-                              {span.note}
-                            </span>
-                          </React.Fragment>
-                        ) : (
-                          <span key={`${span.text}-${index}`}>{span.text}</span>
-                        ),
-                      )}
-                    </p>
-                  ) : null}
-                  {active.files && active.files.length > 0 ? (
-                    <div className="flex flex-col gap-2">
-                      <h3 className="text-xs font-medium text-muted-foreground">{labels.files}</h3>
-                      <ul className="flex flex-col gap-2">
-                        {active.files.map((file) => (
-                          <li key={file.path} className="min-w-0">
-                            <p className="flex flex-wrap gap-2 text-xs">
-                              <span className="font-medium">{file.path}</span>
-                              <span className="text-primary">+{file.added ?? 0}</span>
-                              <span className="text-destructive">−{file.removed ?? 0}</span>
-                            </p>
-                            {file.lines ? (
-                              <pre className="mt-1 overflow-x-auto rounded-md border border-border p-2 text-xs">
-                                {file.lines.map((line, index) => (
-                                  <div
-                                    key={`${line.kind}-${index}`}
-                                    className={cn(
-                                      "flex gap-2",
-                                      line.kind === "add" && "bg-primary/10",
-                                      line.kind === "remove" && "bg-destructive/10",
-                                    )}
-                                  >
-                                    <span className="w-6 shrink-0 text-end text-muted-foreground">{line.number ?? ""}</span>
-                                    <span>
-                                      {line.kind === "add" ? "+" : line.kind === "remove" ? "−" : " "} {line.text}
-                                    </span>
-                                  </div>
-                                ))}
-                              </pre>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                  {rejecting ? (
-                    <div role="group" aria-label={labels.reasons} className="flex flex-wrap gap-1">
-                      {reasons.map((reason, index) => (
-                        <Button key={reason} type="button" size="sm" variant="outline" className="h-auto whitespace-normal" onClick={() => reject(reason)}>
-                          {index + 1}. {reason}
-                        </Button>
-                      ))}
-                    </div>
-                  ) : null}
-                  <div className="flex flex-wrap gap-2">
-                    {editing ? (
-                      <Button type="button" size="sm" aria-keyshortcuts="Control+Enter" onClick={() => approve(draft)}>
-                        {labels.save}
-                      </Button>
-                    ) : (
-                      <Button type="button" size="sm" aria-keyshortcuts="A" onClick={() => approve()}>
-                        {labels.approve}
-                      </Button>
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div role="radiogroup" aria-label={labels.filter} className="flex flex-wrap gap-1">
+                {REVIEW_FILTERS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={filter === option}
+                    className={cn(
+                      "rounded-md px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      filter === option ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
                     )}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-keyshortcuts="E"
-                      onClick={() => {
-                        setDraft(plainText(active.body))
-                        setEditing((value) => !value)
-                        setRejecting(false)
-                      }}
-                    >
-                      {editing ? labels.cancel : labels.edit}
-                    </Button>
-                    <Button type="button" size="sm" variant="outline" aria-keyshortcuts="R" aria-expanded={rejecting} onClick={() => setRejecting((value) => !value)}>
-                      {labels.reject}
-                    </Button>
-                    <Button type="button" size="sm" variant="outline" aria-keyshortcuts="S" onClick={skip}>
-                      {labels.skip}
-                    </Button>
-                  </div>
+                    onClick={() => chooseFilter(option)}
+                  >
+                    {labels.filters[option]}
+                  </button>
+                ))}
+              </div>
+              {queue.length === 0 ? (
+                <p className="text-muted-foreground">{labels.emptyFilter}</p>
+              ) : (
+                <div className="flex flex-col gap-3 md:flex-row">
+                  <ul aria-label={heading} className="flex max-h-48 flex-col gap-1 overflow-auto md:w-60 md:max-h-80">
+                    {queue.map((item) => {
+                      const percent = percentOf(item.confidence)
+                      const current = item.id === active?.id
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            aria-current={current ? "true" : undefined}
+                            aria-label={labels.row(item.title, item.type, labels.risk[item.risk], percent, item.waiting)}
+                            className={cn(
+                              "flex w-full flex-col gap-1 rounded-md border px-2 py-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                              current ? "border-ring bg-muted" : "border-border",
+                            )}
+                            onClick={() => choose(item.id)}
+                          >
+                            <span className="font-medium">{item.title}</span>
+                            <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                              <span>{item.type}</span>
+                              <span className={item.late ? "text-destructive" : undefined}>{item.waiting}</span>
+                              {item.skipped ? <Badge variant="outline">{labels.skipped}</Badge> : null}
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  {active ? (
+                    <div className="flex min-w-0 flex-1 flex-col gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-medium">{active.agent}</p>
+                        <Badge variant={active.risk === "high" ? "destructive" : "outline"}>{labels.risk[active.risk]}</Badge>
+                        {active.confidence < lowConfidence ? <Badge variant="outline">{labels.unsure}</Badge> : null}
+                        <span className="text-xs text-muted-foreground">{labels.confidence(percentOf(active.confidence))}</span>
+                      </div>
+                      {active.reasoning ? (
+                        <p>
+                          <span className="text-muted-foreground">{labels.why}. </span>
+                          {active.reasoning}
+                        </p>
+                      ) : null}
+                      {flagIndexes.length > 0 ? <p className="text-xs text-muted-foreground">{labels.flags(flagIndexes.length)}</p> : null}
+                      {editing ? (
+                        <Textarea aria-label={labels.draft} value={draft} onChange={(event) => setDraft(event.target.value)} />
+                      ) : active.body && active.body.length > 0 ? (
+                        <p className="leading-6">
+                          {active.body.map((span, index) =>
+                            span.note ? (
+                              <React.Fragment key={`${span.text}-${index}`}>
+                                <button
+                                  type="button"
+                                  className="rounded-sm bg-chart-4/20 underline decoration-chart-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                  aria-describedby={`${titleId}-note-${index}`}
+                                  onClick={() => setNoteId(noteId === index ? null : index)}
+                                >
+                                  {span.text}
+                                </button>
+                                <span id={`${titleId}-note-${index}`} className={noteId === index ? "mt-1 block text-xs" : "sr-only"}>
+                                  {span.note}
+                                </span>
+                              </React.Fragment>
+                            ) : (
+                              <span key={`${span.text}-${index}`}>{span.text}</span>
+                            ),
+                          )}
+                        </p>
+                      ) : null}
+                      {active.files && active.files.length > 0 ? (
+                        <div className="flex flex-col gap-2">
+                          <h3 className="text-xs font-medium text-muted-foreground">{labels.files}</h3>
+                          <ul className="flex flex-col gap-2">
+                            {active.files.map((file) => (
+                              <li key={file.path} className="min-w-0">
+                                <p className="flex flex-wrap gap-2 text-xs">
+                                  <span className="font-medium">{file.path}</span>
+                                  <span className="text-primary">+{file.added ?? 0}</span>
+                                  <span className="text-destructive">−{file.removed ?? 0}</span>
+                                </p>
+                                {file.lines ? (
+                                  <pre className="mt-1 overflow-x-auto rounded-md border border-border p-2 text-xs">
+                                    {file.lines.map((line, index) => (
+                                      <div
+                                        key={`${line.kind}-${index}`}
+                                        className={cn(
+                                          "flex gap-2",
+                                          line.kind === "add" && "bg-primary/10",
+                                          line.kind === "remove" && "bg-destructive/10",
+                                        )}
+                                      >
+                                        <span className="w-6 shrink-0 text-end text-muted-foreground">{line.number ?? ""}</span>
+                                        <span>
+                                          {line.kind === "add" ? "+" : line.kind === "remove" ? "−" : " "} {line.text}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </pre>
+                                ) : null}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                      {rejecting ? (
+                        <div role="group" aria-label={labels.reasons} className="flex flex-wrap gap-1">
+                          {reasons.map((reason, index) => (
+                            <Button key={reason} type="button" size="sm" variant="outline" className="h-auto whitespace-normal" onClick={() => reject(reason)}>
+                              {index + 1}. {reason}
+                            </Button>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="flex flex-wrap gap-2">
+                        {editing ? (
+                          <Button type="button" size="sm" aria-keyshortcuts="Control+Enter" onClick={() => approve(draft)}>
+                            {labels.save}
+                          </Button>
+                        ) : (
+                          <Button type="button" size="sm" aria-keyshortcuts="A" onClick={() => approve()}>
+                            {labels.approve}
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-keyshortcuts="E"
+                          onClick={() => {
+                            setDraft(plainText(active.body))
+                            setEditing((value) => !value)
+                            setRejecting(false)
+                          }}
+                        >
+                          {editing ? labels.cancel : labels.edit}
+                        </Button>
+                        <Button type="button" size="sm" variant="outline" aria-keyshortcuts="R" aria-expanded={rejecting} onClick={() => setRejecting((value) => !value)}>
+                          {labels.reject}
+                        </Button>
+                        <Button type="button" size="sm" variant="outline" aria-keyshortcuts="S" onClick={skip}>
+                          {labels.skip}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+              {undo ? (
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-2">
+                  <p className="text-xs">{labels.undoOffer(undo.title)}</p>
+                  <Button type="button" size="sm" variant="outline" className="ms-auto" aria-keyshortcuts="Control+Z" onClick={() => onUndo?.()}>
+                    {labels.undo}
+                  </Button>
                 </div>
               ) : null}
             </div>
           )}
-          {undo ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-2">
-              <p className="text-xs">{labels.undoOffer(undo.title)}</p>
-              <Button type="button" size="sm" variant="outline" className="ms-auto" aria-keyshortcuts="Control+Z" onClick={() => onUndo?.()}>
-                {labels.undo}
-              </Button>
-            </div>
-          ) : null}
-        </div>
+        </LoadingVeil>
       )}
     </section>
   )
