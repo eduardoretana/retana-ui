@@ -1,0 +1,42 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ ✓ __tests__/cls-budget.test.ts > CLS-BUDGET: el presupuesto de layout shift es coherente > el tope por defecto es el umbral bueno de web.dev y la tolerancia es chica 1ms
+ ✓ __tests__/cls-budget.test.ts > CLS-BUDGET: el presupuesto de layout shift es coherente > cada ruta conocida existe, trae causa y solo guarda valores que superan el tope por defecto 2ms
+ × __tests__/cls-budget.test.ts > CLS-BUDGET: el presupuesto de layout shift es coherente > las cuatro rutas arregladas ya no son excepción: todas caen bajo el tope por defecto 6ms
+   → /examples/slope-chart sigue en known: expected { mobile: 0.5712, …(3) } to be undefined
+ ✓ __tests__/cls-budget.test.ts > CLS-BUDGET: el presupuesto de layout shift es coherente > el comando y el documento existen 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/cls-budget.test.ts > CLS-BUDGET: el presupuesto de layout shift es coherente > las cuatro rutas arregladas ya no son excepción: todas caen bajo el tope por defecto
+AssertionError: /examples/slope-chart sigue en known: expected { mobile: 0.5712, …(3) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "cause": "registry/ui/slope-chart.tsx:147-158,302,417: el ancho arranca en 0 y el SVG solo se pinta con width > 0; mientras tanto se ve el mensaje de min-h-40 (160 px) y la gráfica empuja el contenido (342→496 px). Pendiente: primer pintado con alto reservado por CSS.",
+  "desktop": 0.2632,
+  "mobile": 0.5712,
+  "status": "sin arreglar; decisión de Eduardo",
+}
+
+ ❯ __tests__/cls-budget.test.ts:39:64
+     37|     const budget = loadBudget()
+     38|     for (const route of ["/examples/slope-chart", "/examples/pinned-st…
+     39|       expect(budget.known?.[route], `${route} sigue en known`).toBeUnd…
+       |                                                                ^
+     40|     }
+     41|     expect(Object.keys(budget.known ?? {})).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:01:55
+   Duration  751ms (environment 74%, setup 15%, transform 8%, tests 2%, worker 1%)
+
+exit=1
