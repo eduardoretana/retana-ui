@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const QUEUE_LANES = ["queued", "running", "done", "failed"] as const
 
@@ -81,6 +82,8 @@ export type AgentQueueProps<TMeta = unknown> = {
   depth?: readonly number[]
   paused?: boolean
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   title?: string
   onPause?: () => void
@@ -158,6 +161,7 @@ export function AgentQueue<TMeta = unknown>({
   depth = [],
   paused = false,
   loading = false,
+  loadingRows = 2,
   error,
   title,
   onPause,
@@ -205,118 +209,123 @@ export function AgentQueue<TMeta = unknown>({
         </div>
       </header>
 
-      {loading ? (
+      {loading && jobs.length === 0 ? (
         <div className="flex flex-col gap-2" role="status">
           <span className="sr-only">{labels.loading}</span>
           <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-14 w-full" key={index} />
+          ))}
         </div>
-      ) : error && jobs.length === 0 ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : jobs.length === 0 && workers.length === 0 ? (
-        <p className={cn("text-sm text-muted-foreground", classNames?.empty)}>{labels.empty}</p>
       ) : (
-        <>
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && jobs.length === 0 ? (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
-          ) : null}
-          {depth.length > 0 ? (
-            <Depth samples={depth} label={labels.backlog(depth[depth.length - 1] ?? 0)} className={classNames?.depth} />
-          ) : null}
+          ) : jobs.length === 0 && workers.length === 0 ? (
+            <p className={cn("text-sm text-muted-foreground", classNames?.empty)}>{labels.empty}</p>
+          ) : (
+            <>
+              {error ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              {depth.length > 0 ? (
+                <Depth samples={depth} label={labels.backlog(depth[depth.length - 1] ?? 0)} className={classNames?.depth} />
+              ) : null}
 
-          <div className="flex flex-col gap-2">
-            <h3 className="text-xs font-medium text-muted-foreground">{labels.workers}</h3>
-            {workers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{labels.free}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {workers.map((worker) => {
-                  const used = workerUsage(worker.id, jobs)
-                  const mine = running.filter((job) => job.workerId === worker.id)
-                  return (
-                    <li key={worker.id} className={cn("rounded-lg border border-border p-2", classNames?.worker)}>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{worker.name}</span>
-                        <span className="text-xs text-muted-foreground">{labels.slots(used, worker.slots)}</span>
-                        {paused ? (
-                          <Badge variant="outline" className="ms-auto bg-chart-4/15">
-                            {labels.held}
-                          </Badge>
-                        ) : used === 0 ? (
-                          <span className="ms-auto text-xs text-muted-foreground">{labels.free}</span>
-                        ) : null}
-                      </div>
-                      {mine.map((job) => (
-                        <JobRow key={job.id} job={job} labels={labels} onOpen={onOpen} className={classNames?.job} />
-                      ))}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            {orphans.map((job) => (
-              <JobRow key={job.id} job={job} labels={labels} onOpen={onOpen} className={classNames?.job} kicker={labels.orphan} />
-            ))}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="text-xs font-medium text-muted-foreground">{labels.queue}</h3>
-            {queued.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{labels.empty}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {queued.map((job, index) => (
-                  <li key={job.id}>
-                    <JobRow
-                      job={job}
-                      labels={labels}
-                      onOpen={onOpen}
-                      className={classNames?.job}
-                      action={
-                        index > 0 && onMoveUp ? (
-                          <Button type="button" size="sm" variant="ghost" aria-label={labels.moveUp(job.title)} onClick={() => onMoveUp(job.id)}>
-                            <ArrowUp aria-hidden="true" />
-                          </Button>
-                        ) : null
-                      }
-                    />
-                  </li>
+              <div className="flex flex-col gap-2">
+                <h3 className="text-xs font-medium text-muted-foreground">{labels.workers}</h3>
+                {workers.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{labels.free}</p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {workers.map((worker) => {
+                      const used = workerUsage(worker.id, jobs)
+                      const mine = running.filter((job) => job.workerId === worker.id)
+                      return (
+                        <li key={worker.id} className={cn("rounded-lg border border-border p-2", classNames?.worker)}>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{worker.name}</span>
+                            <span className="text-xs text-muted-foreground">{labels.slots(used, worker.slots)}</span>
+                            {paused ? (
+                              <Badge variant="outline" className="ms-auto bg-chart-4/15">
+                                {labels.held}
+                              </Badge>
+                            ) : used === 0 ? (
+                              <span className="ms-auto text-xs text-muted-foreground">{labels.free}</span>
+                            ) : null}
+                          </div>
+                          {mine.map((job) => (
+                            <JobRow key={job.id} job={job} labels={labels} onOpen={onOpen} className={classNames?.job} />
+                          ))}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+                {orphans.map((job) => (
+                  <JobRow key={job.id} job={job} labels={labels} onOpen={onOpen} className={classNames?.job} kicker={labels.orphan} />
                 ))}
-              </ul>
-            )}
-          </div>
+              </div>
 
-          {settled.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium text-muted-foreground">{labels.settled}</h3>
-              <ul className="flex flex-col gap-2">
-                {settled.map((job) => (
-                  <li key={job.id}>
-                    <JobRow
-                      job={job}
-                      labels={labels}
-                      onOpen={onOpen}
-                      className={classNames?.job}
-                      action={
-                        job.lane === "failed" && onRetry ? (
-                          <Button type="button" size="sm" variant="outline" onClick={() => onRetry(job.id)}>
-                            <RotateCcw aria-hidden="true" />
-                            {labels.retry}
-                          </Button>
-                        ) : null
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </>
+              <div className="flex flex-col gap-2">
+                <h3 className="text-xs font-medium text-muted-foreground">{labels.queue}</h3>
+                {queued.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{labels.empty}</p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {queued.map((job, index) => (
+                      <li key={job.id}>
+                        <JobRow
+                          job={job}
+                          labels={labels}
+                          onOpen={onOpen}
+                          className={classNames?.job}
+                          action={
+                            index > 0 && onMoveUp ? (
+                              <Button type="button" size="sm" variant="ghost" aria-label={labels.moveUp(job.title)} onClick={() => onMoveUp(job.id)}>
+                                <ArrowUp aria-hidden="true" />
+                              </Button>
+                            ) : null
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {settled.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium text-muted-foreground">{labels.settled}</h3>
+                  <ul className="flex flex-col gap-2">
+                    {settled.map((job) => (
+                      <li key={job.id}>
+                        <JobRow
+                          job={job}
+                          labels={labels}
+                          onOpen={onOpen}
+                          className={classNames?.job}
+                          action={
+                            job.lane === "failed" && onRetry ? (
+                              <Button type="button" size="sm" variant="outline" onClick={() => onRetry(job.id)}>
+                                <RotateCcw aria-hidden="true" />
+                                {labels.retry}
+                              </Button>
+                            ) : null
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

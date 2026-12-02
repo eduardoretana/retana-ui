@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const STEER_STEP_STATUSES = ["done", "active", "pending"] as const
 export const STEER_RUN_STATUSES = ["running", "paused", "done"] as const
@@ -76,6 +77,8 @@ export type AgentSteeringProps<TMeta = unknown> = {
   draft?: string
   defaultDraft?: string
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   placeholder?: string
   onDraftChange?: (text: string) => void
@@ -127,6 +130,7 @@ export function AgentSteering<TMeta = unknown>({
   draft: draftProp,
   defaultDraft = "",
   loading = false,
+  loadingRows = 2,
   error,
   placeholder,
   onDraftChange,
@@ -207,125 +211,130 @@ export function AgentSteering<TMeta = unknown>({
       <p id={liveId} className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && steps.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-10 w-full" key={index} />
+          ))}
         </div>
-      ) : error && steps.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
       ) : (
-        <>
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && steps.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          {steps.length === 0 ? (
-            <p className="text-muted-foreground">{labels.emptyPlan}</p>
           ) : (
-            <ol aria-label={labels.plan} className="flex flex-col gap-2">
-              {steps.map((step, index) => {
-                const stepStatus = step.status ?? "pending"
-                return (
-                  <li
-                    key={step.id}
-                    aria-current={stepStatus === "active" ? "step" : undefined}
-                    className={cn(
-                      "rounded-lg border border-border px-2 py-2",
-                      stepStatus === "active" && "bg-chart-2/10",
-                      classNames?.step,
-                    )}
-                  >
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-xs text-muted-foreground tabular-nums">{index + 1}</span>
-                      <span className={cn("font-medium", stepStatus === "done" && "text-muted-foreground")}>{step.title}</span>
-                      <span className="ms-auto text-xs text-muted-foreground">
-                        {stepStatus === "active" ? labels.active : stepStatus === "done" ? labels.stepDone : labels.pending}
-                      </span>
-                    </div>
-                    {step.notes && step.notes.length > 0 ? (
-                      <ul className="mt-2 flex flex-col gap-1">
-                        {step.notes.map((note) => (
-                          <li key={note.id} className={cn("rounded-md bg-muted px-2 py-1 text-xs", classNames?.note)}>
-                            {note.text}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </li>
-                )
-              })}
-            </ol>
-          )}
-
-          {queue.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium text-muted-foreground">{labels.queue}</h3>
-              <ul className="flex flex-col gap-2">
-                {queue.map((note) => (
-                  <li key={note.id} className="flex items-start gap-2 rounded-lg border border-dashed border-border px-2 py-2">
-                    <p className="min-w-0 flex-1 text-sm">{note.text}</p>
-                    {onInterrupt && status === "running" ? (
-                      <Button type="button" size="sm" variant="outline" onClick={() => submit("interrupt", note.text, note.id)}>
-                        <Zap aria-hidden="true" />
-                        {labels.now}
-                      </Button>
-                    ) : null}
-                    {onRemove ? (
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={labels.remove(note.text)}
-                        onClick={() => {
-                          onRemove(note.id)
-                          setLive(labels.removedLive(note.text))
-                        }}
-                      >
-                        <X aria-hidden="true" />
-                      </Button>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${titleId}-note`} className="text-xs font-medium text-muted-foreground">
-              {labels.field}
-            </label>
-            <Textarea
-              id={`${titleId}-note`}
-              value={draft}
-              placeholder={placeholder ?? labels.placeholder}
-              disabled={closed}
-              aria-describedby={hintId}
-              className={classNames?.field}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={onKeyDown}
-            />
-            <p id={hintId} className="text-xs text-muted-foreground">
-              {labels.hint}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="outline" disabled={closed || draft.trim().length === 0} onClick={() => submit("queue", draft)}>
-                <Send aria-hidden="true" />
-                {labels.queueAction}
-              </Button>
-              {onInterrupt ? (
-                <Button type="button" size="sm" disabled={closed || draft.trim().length === 0} onClick={() => submit("interrupt", draft)}>
-                  <Zap aria-hidden="true" />
-                  {labels.interrupt}
-                </Button>
+            <>
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
               ) : null}
-            </div>
-          </div>
-        </>
+              {steps.length === 0 ? (
+                <p className="text-muted-foreground">{labels.emptyPlan}</p>
+              ) : (
+                <ol aria-label={labels.plan} className="flex flex-col gap-2">
+                  {steps.map((step, index) => {
+                    const stepStatus = step.status ?? "pending"
+                    return (
+                      <li
+                        key={step.id}
+                        aria-current={stepStatus === "active" ? "step" : undefined}
+                        className={cn(
+                          "rounded-lg border border-border px-2 py-2",
+                          stepStatus === "active" && "bg-chart-2/10",
+                          classNames?.step,
+                        )}
+                      >
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xs text-muted-foreground tabular-nums">{index + 1}</span>
+                          <span className={cn("font-medium", stepStatus === "done" && "text-muted-foreground")}>{step.title}</span>
+                          <span className="ms-auto text-xs text-muted-foreground">
+                            {stepStatus === "active" ? labels.active : stepStatus === "done" ? labels.stepDone : labels.pending}
+                          </span>
+                        </div>
+                        {step.notes && step.notes.length > 0 ? (
+                          <ul className="mt-2 flex flex-col gap-1">
+                            {step.notes.map((note) => (
+                              <li key={note.id} className={cn("rounded-md bg-muted px-2 py-1 text-xs", classNames?.note)}>
+                                {note.text}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+
+              {queue.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium text-muted-foreground">{labels.queue}</h3>
+                  <ul className="flex flex-col gap-2">
+                    {queue.map((note) => (
+                      <li key={note.id} className="flex items-start gap-2 rounded-lg border border-dashed border-border px-2 py-2">
+                        <p className="min-w-0 flex-1 text-sm">{note.text}</p>
+                        {onInterrupt && status === "running" ? (
+                          <Button type="button" size="sm" variant="outline" onClick={() => submit("interrupt", note.text, note.id)}>
+                            <Zap aria-hidden="true" />
+                            {labels.now}
+                          </Button>
+                        ) : null}
+                        {onRemove ? (
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={labels.remove(note.text)}
+                            onClick={() => {
+                              onRemove(note.id)
+                              setLive(labels.removedLive(note.text))
+                            }}
+                          >
+                            <X aria-hidden="true" />
+                          </Button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor={`${titleId}-note`} className="text-xs font-medium text-muted-foreground">
+                  {labels.field}
+                </label>
+                <Textarea
+                  id={`${titleId}-note`}
+                  value={draft}
+                  placeholder={placeholder ?? labels.placeholder}
+                  disabled={closed}
+                  aria-describedby={hintId}
+                  className={classNames?.field}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={onKeyDown}
+                />
+                <p id={hintId} className="text-xs text-muted-foreground">
+                  {labels.hint}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" variant="outline" disabled={closed || draft.trim().length === 0} onClick={() => submit("queue", draft)}>
+                    <Send aria-hidden="true" />
+                    {labels.queueAction}
+                  </Button>
+                  {onInterrupt ? (
+                    <Button type="button" size="sm" disabled={closed || draft.trim().length === 0} onClick={() => submit("interrupt", draft)}>
+                      <Zap aria-hidden="true" />
+                      {labels.interrupt}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            </>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )
