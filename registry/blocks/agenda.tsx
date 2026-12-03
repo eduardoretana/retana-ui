@@ -2,8 +2,10 @@
 
 /**
  * Clean-room agenda for any CRM.
- * Day, week, and month. The host owns the records.
+ * Day, week, month, a chronological list, and a year overview. The host owns the records.
  * Move, resize, and create go out through callbacks.
+ * One-letter shortcuts switch the view (`labels.viewShortcuts`); they never fire while typing or with a modifier.
+ * The person or resource filter is controlled or uncontrolled; the host owns the resources.
  * `view-calendar` stays the date-field month inside multi-view.
  */
 
@@ -27,7 +29,15 @@ import { AgendaDetail } from "@/registry/retana/ui/agenda-detail"
 import { toast } from "sonner"
 
 import { AgendaCategoryIcon, AgendaEventCard } from "@/registry/retana/ui/agenda-event"
+import { AgendaList, AgendaResourceFilter, AgendaYear } from "@/registry/retana/ui/agenda-views"
 import {
+  AGENDA_VIEWS,
+  DEFAULT_AGENDA_LIST_DAYS,
+  DEFAULT_DENSITY_BOUNDS,
+  isOverlayTarget,
+  matchesResources,
+  viewForShortcut,
+  type AgendaResource,
   DEFAULT_AGENDA_LOCALE,
   DEFAULT_AGENDA_TIME_ZONE,
   DEFAULT_SNAP_MINUTES,
@@ -69,6 +79,10 @@ import {
 } from "@/registry/retana/lib/agenda"
 
 const GUTTER = "4.5rem"
+
+const EMPTY_RESOURCES: readonly AgendaResource[] = []
+
+const EMPTY_IDS: readonly string[] = []
 
 export type AgendaProps<TMeta = Record<string, unknown>> = {
   events: readonly AgendaEvent<TMeta>[]
@@ -118,6 +132,29 @@ export type AgendaProps<TMeta = Record<string, unknown>> = {
   hourHeight?: number
   snapMinutes?: number
   labels?: Partial<AgendaLabels>
+  /** Views offered in the switcher and by shortcut. Default: all five. */
+  views?: readonly AgendaView[]
+  /** Days the agenda list covers from the anchor. Default 30. */
+  listDays?: number
+  /** Where a day picked in the year opens. Default `day`. */
+  yearDayTarget?: "day" | "week"
+  /** Upper bounds for density levels one and two in the year. Default [1, 3]. */
+  densityBounds?: readonly [number, number]
+  /**
+   * One-letter view shortcuts. `true` listens while focus is inside the agenda,
+   * `"document"` listens on the page, `false` turns them off. Default `true`.
+   */
+  shortcuts?: boolean | "document"
+  /** People, rooms, or resources for the filter. The filter shows when the list is not empty. */
+  resources?: readonly AgendaResource[]
+  /** Empty means everyone. */
+  selectedResourceIds?: readonly string[]
+  defaultSelectedResourceIds?: readonly string[]
+  onSelectedResourceIdsChange?: (ids: readonly string[]) => void
+  /** Host rule for "event belongs to resource". Default: `resourceIds` or a participant id. */
+  matchResource?: (event: AgendaEvent<TMeta>, resourceId: string) => boolean
+  /** Avatars in the filter button before a count. Default 3. */
+  maxResourceAvatars?: number
   className?: string
   toolbarClassName?: string
   gridClassName?: string
@@ -168,6 +205,17 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
   hourHeight = 64,
   snapMinutes = DEFAULT_SNAP_MINUTES,
   labels: labelOverrides,
+  views = AGENDA_VIEWS,
+  listDays = DEFAULT_AGENDA_LIST_DAYS,
+  yearDayTarget = "day",
+  densityBounds = DEFAULT_DENSITY_BOUNDS,
+  shortcuts = true,
+  resources = EMPTY_RESOURCES,
+  selectedResourceIds: selectedResourcesProp,
+  defaultSelectedResourceIds = EMPTY_IDS,
+  onSelectedResourceIdsChange,
+  matchResource,
+  maxResourceAvatars = 3,
   className,
   toolbarClassName,
   gridClassName,
@@ -187,12 +235,66 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
   )
   const [selectedId, setSelectedId] = useControllable(selectedProp, defaultSelectedId, onSelectedIdChange)
   const [hidden, setHidden] = useControllable(hiddenProp, defaultHiddenCategoryIds, onHiddenCategoryIdsChange)
+  const [selectedResources, setSelectedResources] = useControllable(
+    selectedResourcesProp,
+    defaultSelectedResourceIds,
+    onSelectedResourceIdsChange,
+  )
   const [sidebarOpen, setSidebarOpen] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState("")
+  const rootRef = React.useRef<HTMLDivElement>(null)
 
-  const visible = events.filter((event) => isCategoryVisible(event.categoryId, hidden))
+  const visible = events.filter(
+    (event) => isCategoryVisible(event.categoryId, hidden) && matchesResources(event, selectedResources, matchResource),
+  )
   const selected = events.find((event) => event.id === selectedId) ?? null
-  const range = formatRangeLabel(view, anchor, locale, weekStartsOn)
+  const range = formatRangeLabel(view, anchor, locale, weekStartsOn, listDays)
+  const viewLabels: Record<AgendaView, string> = {
+    day: labels.dayView,
+    week: labels.weekView,
+    month: labels.monthView,
+    agenda: labels.agendaView,
+    year: labels.yearView,
+  }
+  const shortcutPairs = views.map((item) => [labels.viewShortcuts[item].toUpperCase(), viewLabels[item]] as const)
+
+  function changeView(next: AgendaView) {
+    if (next === view) return
+    setView(next)
+    setAnnouncement(labels.viewChanged(viewLabels[next]))
+  }
+
+  function onShortcut(native: KeyboardEvent | React.KeyboardEvent) {
+    if (native.defaultPrevented || isOverlayTarget(native.target, rootRef.current)) return
+    const next = viewForShortcut(
+      {
+        key: native.key,
+        altKey: native.altKey,
+        ctrlKey: native.ctrlKey,
+        metaKey: native.metaKey,
+        shiftKey: native.shiftKey,
+        isComposing: "isComposing" in native ? native.isComposing : native.nativeEvent.isComposing,
+        repeat: native.repeat,
+        target: native.target,
+      },
+      labels.viewShortcuts,
+      views,
+    )
+    if (!next) return
+    native.preventDefault()
+    changeView(next)
+  }
+
+  const shortcutRef = React.useRef(onShortcut)
+  React.useLayoutEffect(() => {
+    shortcutRef.current = onShortcut
+  })
+  React.useEffect(() => {
+    if (shortcuts !== "document") return
+    const listener = (native: KeyboardEvent) => shortcutRef.current(native)
+    document.addEventListener("keydown", listener)
+    return () => document.removeEventListener("keydown", listener)
+  }, [shortcuts])
   const categoryById = React.useMemo(() => new Map(categories.map((category) => [category.id, category])), [categories])
 
   function select(id: string | null) {
@@ -273,6 +375,7 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
       className={sidebarClassName}
       onAnchorChange={setAnchor}
       onToggleCategory={toggleCategory}
+      shortcutHint={shortcuts ? labels.viewShortcutsHint(shortcutPairs) : null}
       onSync={onSync}
       onCreate={() => requestCreate(defaultDraft(anchor, timeZone))}
       onSelect={(id) => {
@@ -286,6 +389,7 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
 
   const showGrid = !loading && !error
   const listWeek = narrow && view === "week"
+  const timed = view === "day" || view === "week"
 
   return (
     <div
@@ -294,6 +398,8 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
       data-layout={narrow ? "compact" : "full"}
       data-readonly={readOnly ? "true" : "false"}
       data-reduced-motion={reduced ? "true" : "false"}
+      ref={rootRef}
+      onKeyDown={shortcuts === true ? onShortcut : undefined}
       className={cn("flex h-full min-h-0 flex-col bg-background text-foreground", className)}
     >
       <header className={cn("flex flex-wrap items-end justify-between gap-3 border-b border-border px-3 py-3", toolbarClassName)}>
@@ -303,31 +409,35 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1">
-            <Button type="button" variant="outline" size="icon-sm" aria-label={labels.previousRange} onClick={() => setAnchor(shiftAnchor(view, anchor, -1, weekStartsOn))}>
+            <Button type="button" variant="outline" size="icon-sm" aria-label={labels.previousRange} onClick={() => setAnchor(shiftAnchor(view, anchor, -1, weekStartsOn, listDays))}>
               <ChevronLeft aria-hidden />
             </Button>
             <p className="min-w-36 text-center text-sm font-medium tabular-nums">{range}</p>
-            <Button type="button" variant="outline" size="icon-sm" aria-label={labels.nextRange} onClick={() => setAnchor(shiftAnchor(view, anchor, 1, weekStartsOn))}>
+            <Button type="button" variant="outline" size="icon-sm" aria-label={labels.nextRange} onClick={() => setAnchor(shiftAnchor(view, anchor, 1, weekStartsOn, listDays))}>
               <ChevronRight aria-hidden />
             </Button>
           </div>
-          <div role="group" aria-label={labels.viewLabel} className="flex rounded-lg border border-border p-0.5">
-            {(
-              [
-                ["day", labels.dayView],
-                ["week", labels.weekView],
-                ["month", labels.monthView],
-              ] as const
-            ).map(([value, label]) => (
+          {resources.length > 0 ? (
+            <AgendaResourceFilter
+              resources={resources}
+              selectedIds={selectedResources}
+              labels={labels}
+              maxAvatars={maxResourceAvatars}
+              onSelectedIdsChange={setSelectedResources}
+            />
+          ) : null}
+          <div role="group" aria-label={labels.viewLabel} className="flex flex-wrap rounded-lg border border-border p-0.5">
+            {views.map((value) => (
               <Button
                 key={value}
                 type="button"
                 size="sm"
                 variant={view === value ? "default" : "ghost"}
                 aria-pressed={view === value}
+                aria-keyshortcuts={shortcuts ? labels.viewShortcuts[value].toUpperCase() : undefined}
                 onClick={() => setView(value)}
               >
-                {label}
+                {viewLabels[value]}
               </Button>
             ))}
           </div>
@@ -338,7 +448,10 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
           ) : null}
         </div>
       </header>
-      <p className="sr-only">{labels.shortcuts}</p>
+      <p className="sr-only">
+        {labels.shortcuts}
+        {shortcuts ? ` ${labels.viewShortcutsHint(shortcutPairs)}` : null}
+      </p>
       {readOnly ? <p className="px-3 pt-2 text-xs text-muted-foreground">{labels.readOnlyNote}</p> : null}
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
@@ -394,7 +507,7 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
               onDelete={deleteEvent}
             />
           ) : null}
-          {showGrid && !listWeek && view !== "month" ? (
+          {showGrid && !listWeek && timed ? (
             <TimeGrid
               dates={visibleDates(view, anchor, weekStartsOn)}
               events={visible}
@@ -448,8 +561,54 @@ export function Agenda<TMeta extends Record<string, unknown> = Record<string, un
               onDelete={deleteEvent}
             />
           ) : null}
+          {showGrid && view === "agenda" && visible.length > 0 ? (
+            <AgendaList<TMeta>
+              dates={visibleDates("agenda", anchor, weekStartsOn, listDays)}
+              events={visible}
+              categoryById={categoryById}
+              labels={labels}
+              locale={locale}
+              timeZone={timeZone}
+              now={clock}
+              rangeLabel={range}
+              readOnly={readOnly}
+              snapMinutes={snapMinutes}
+              selectedId={selectedId}
+              inlineDetail={narrow ? detail : null}
+              holidays={holidays}
+              className={gridClassName}
+              eventClassName={eventClassName}
+              onSelect={select}
+              onReschedule={reschedule}
+              onJump={setAnchor}
+              onEdit={editEvent}
+              onDuplicate={duplicateEvent}
+              onDelete={deleteEvent}
+            />
+          ) : null}
+          {showGrid && view === "year" ? (
+            <AgendaYear
+              anchor={anchor}
+              events={visible}
+              labels={labels}
+              locale={locale}
+              timeZone={timeZone}
+              weekStartsOn={weekStartsOn}
+              now={clock}
+              densityBounds={densityBounds}
+              className={gridClassName}
+              onPickDay={(date) => {
+                setAnchor(date)
+                changeView(yearDayTarget)
+              }}
+              onPickMonth={(date) => {
+                setAnchor(date)
+                changeView("month")
+              }}
+            />
+          ) : null}
         </div>
-        {!narrow && view !== "month" && selected ? (
+        {!narrow && (timed || view === "agenda") && selected ? (
           <aside
             data-slot="agenda-detail-panel"
             aria-label={selected.title}
@@ -1140,6 +1299,7 @@ function AgendaSidebar<TMeta extends Record<string, unknown>>({
   className,
   onAnchorChange,
   onToggleCategory,
+  shortcutHint,
   onSync,
   onCreate,
   onSelect,
@@ -1158,6 +1318,7 @@ function AgendaSidebar<TMeta extends Record<string, unknown>>({
   className?: string
   onAnchorChange: (anchor: string) => void
   onToggleCategory: (id: string, shown: boolean) => void
+  shortcutHint?: string | null
   onSync?: () => void | Promise<void>
   onCreate: () => void
   onSelect: (id: string) => void
@@ -1247,6 +1408,11 @@ function AgendaSidebar<TMeta extends Record<string, unknown>>({
               </div>
             ))}
           </div>
+          {shortcutHint ? (
+            <p data-slot="agenda-shortcut-hint" aria-hidden className="text-[11px] text-muted-foreground">
+              {shortcutHint}
+            </p>
+          ) : null}
         </div>
       </ScrollArea>
     </aside>
