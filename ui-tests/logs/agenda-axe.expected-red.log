@@ -1,0 +1,78 @@
+head: a65ff12f9f7874158454f13cc0b9dcce3f788157
+exit: 1
+
+
+ RUN  v5.0.2 <repo>
+
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-VIEWS adds agenda and year after the original three 3ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-DATES spans every calendar day an event touches, end exclusive 41ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-GROUP groups by day, sorts all-day first then by start, and skips empty days 2ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-RANGE shifts and labels the agenda window and the year 4ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-DENSITY counts per day and maps counts to four levels 1ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-HEADING formats the day heading per locale 1ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-NEXT finds the first event day after a date 1ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-KEYS maps letters to views and ignores modifiers, typing targets and disabled views 10ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-INITIALS takes graphemes from the first and last word and skips suffixes 3ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: model > AV-MATCH filters by resource ids, participant ids, or a host matcher 2ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-COMPAT keeps the original API: week by default and day, week, month still there 237ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-VIEWS-PROP shows only the views the host allows 118ms
+ × __tests__/agenda-views.test.tsx > agenda views: component > AV-LIST renders day headings and full-width cards in the agenda view 115ms
+   → expected <button type="button" …(4)></button> to be null
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-LIST-EMPTY shows an empty state and jumps to the next event 265ms
+ × __tests__/agenda-views.test.tsx > agenda views: component > AV-YEAR renders twelve months with density in words and jumps to the day 1147ms
+   → expected 0 to be greater than 0
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-YEAR-WEEK can open the week instead of the day 1437ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-YEAR-KEYS moves focus with the arrow keys inside the year 3870ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-SHORTCUT switches view from inside the agenda and exposes aria-keyshortcuts 340ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-SHORTCUT-DOC listens on the document but never inside a host input 255ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-SHORTCUT-OFF can be turned off 120ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-FILTER uncontrolled: picking a person filters the agenda and reports the ids 510ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-FILTER controlled: the host owns the ids and can clear them 498ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-FILTER-EMPTY says when the filter leaves nothing 22ms
+ ✓ __tests__/agenda-views.test.tsx > agenda views: component > AV-EN uses the English labels and shortcut letters 213ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/agenda-views.test.tsx > agenda views: component > AV-LIST renders day headings and full-width cards in the agenda view
+AssertionError: expected <button type="button" …(4)></button> to be null
+
+- Expected:
+null
+
++ Received:
+<button
+  aria-label="Cambiar duración de Café con proveedor"
+  class="absolute inset-x-2 bottom-0 h-1.5 cursor-ns-resize rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+  data-agenda-ignore-drag=""
+  data-agenda-resize=""
+  type="button"
+/>
+
+ ❯ __tests__/agenda-views.test.tsx:247:56
+    245|     expect(within(list).getAllByText("Corte de caja")).toHaveLength(2)
+    246|     expect(within(list).queryByText("Entrega a cliente")).toBeNull()
+    247|     expect(list.querySelector("[data-agenda-resize]")).toBeNull()
+       |                                                        ^
+    248|   })
+    249|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __tests__/agenda-views.test.tsx > agenda views: component > AV-YEAR renders twelve months with density in words and jumps to the day
+AssertionError: expected 0 to be greater than 0
+ ❯ __tests__/agenda-views.test.tsx:272:106
+    270|     expect(within(year).getByRole("button", { name: /12 de abril de 20…
+    271|     for (const row of within(year).getAllByRole("row")) {
+    272|       expect(row.querySelectorAll('[role="gridcell"]:not([aria-hidden]…
+       |                                                                                                          ^
+    273|     }
+    274|     await user.click(day)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 22 passed (24)
+   Start at  10:20:40
+   Duration  12.13s (tests 77%, environment 9%, transform 8%, import 4%, setup 2%)
+

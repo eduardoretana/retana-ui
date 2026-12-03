@@ -94,3 +94,51 @@
       signatures:
         - "MB-CARD-CONTRAST: every text on the hover card reaches 4.5:1 in light"
         - "MB-CARD-CONTRAST: every text on the active card reaches 4.5:1 in light"
+- schema: uis.expected-red/v1
+  spec_id: agenda-list-year-views
+  profile: STANDARD
+  green_forbidden: true
+  note: "Rojo en 5834d93 sobre CPL bf1682d4: 20 fallan y 3 pasan (AV-COMPAT, AV-VIEWS-PROP y AV-SHORTCUT-OFF describen lo que la base ya cumple). Después del rojo, c951920 solo acotó selectores a la región de la vista porque la barra lateral repite títulos y fechas; no cambió ninguna expectativa."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    commit: 5834d93
+  commands:
+    - name: vistas
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/agenda-views.test.tsx
+      exit: 1
+      failed: 20
+      passed: 3
+      log: ui-tests/logs/agenda-list-year-views.expected-red.log
+    - name: axe
+      note: "Hallazgos de axe en las capturas: filas vacías del año con role=row sin celdas y asa de resize de 6 px en la lista. Rojo sobre a65ff12; arreglo en 96723b8. AV-INITIALS se agregó en el mismo commit y pasa también en a65ff12 (caracteriza)."
+      red_on: a65ff12f9f7874158454f13cc0b9dcce3f788157
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/agenda-views.test.tsx
+      exit: 1
+      failed: 2
+      passed: 22
+      log: ui-tests/logs/agenda-axe.expected-red.log
+  log: ui-tests/logs/agenda-list-year-views.expected-red.log
+  signatures:
+    - AV-VIEWS
+    - AV-SHORTCUT
+    - AV-SHORTCUT-DOC
+    - AV-LIST
+    - AV-LIST-EMPTY
+    - AV-YEAR
+    - AV-YEAR-KEYS
+    - AV-YEAR-WEEK
+    - AV-FILTER
+    - AV-FILTER-EMPTY
+    - AV-EN
+    - AV-DATES
+    - AV-RANGE
+    - AV-GROUP
+    - AV-DENSITY
+    - AV-NEXT
+    - AV-HEADING
+    - AV-MATCH
+    - AV-KEYS
+  passing_in_red:
+    - AV-COMPAT
+    - AV-VIEWS-PROP
+    - AV-SHORTCUT-OFF
