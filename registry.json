@@ -26942,6 +26942,7 @@
         "sonner"
       ],
       "registryDependencies": [
+        "avatar",
         "badge",
         "button",
         "dropdown-menu",
@@ -27046,6 +27047,11 @@
           "path": "registry/ui/agenda-detail.tsx",
           "type": "registry:component",
           "target": "@ui/agenda-detail.tsx"
+        },
+        {
+          "path": "registry/ui/agenda-views.tsx",
+          "type": "registry:component",
+          "target": "@ui/agenda-views.tsx"
         },
         {
           "path": "registry/lib/agenda.ts",
@@ -30835,12 +30841,12 @@
       "name": "agenda",
       "type": "registry:block",
       "title": "Agenda",
-      "description": "A CRM agenda: day, week, and month, a now line, overlap columns, drag or keyboard edits, and a sidebar with a mini month, upcoming items, and category filters.",
+      "description": "A CRM agenda: day, week, month, a chronological list, and a year overview, a now line, overlap columns, drag or keyboard edits, one-letter view shortcuts, a person or resource filter, and a sidebar with a mini month, upcoming items, and category filters.",
       "author": "Eduardo Retana",
       "dependencies": ["lucide-react", "sonner"],
-      "registryDependencies": ["badge", "button", "dropdown-menu", "popover", "scroll-area", "separator", "sheet", "skeleton", "switch", "tabs"],
+      "registryDependencies": ["avatar", "badge", "button", "dropdown-menu", "popover", "scroll-area", "separator", "sheet", "skeleton", "switch", "tabs"],
       "categories": ["block", "table"],
-      "docs": "Clean-room agenda for any CRM. Pass events and categories. onReschedule is move, resize, and all-day, from drag, Alt+arrows, and the actions menu. onCreate and onCreateRequest receive a draft when someone drags an empty slot, presses Enter on a slot, or uses New event. The agenda does not mutate events. onSync is a generic callback with no provider. onOpenTask and onOpenRecord hand back opaque ids. view-calendar stays the date-field month inside multi-view. On a wide screen the selected event opens a side panel with Detail and Participants. Month opens that detail in a sheet. Loading, error, empty, and readOnly are props. Below 768px the week becomes a list, the detail sits in the card, and the sidebar opens from a button. Reduced motion skips scroll animation. The default time zone is America/Mexico_City, the week starts on Monday, and formats use es-MX. Answer no if the CLI asks to overwrite a primitive the host already has, or date-range when the host already has it. The item ships no theme. No mockup source, copy, colors, or assets were copied.",
+      "docs": "Clean-room agenda for any CRM. Pass events and categories. onReschedule is move, resize, and all-day, from drag, Alt+arrows, and the actions menu. onCreate and onCreateRequest receive a draft when someone drags an empty slot, presses Enter on a slot, or uses New event. The agenda does not mutate events. onSync is a generic callback with no provider. onOpenTask and onOpenRecord hand back opaque ids. view-calendar stays the date-field month inside multi-view. On a wide screen the selected event opens a side panel with Detail and Participants. Month opens that detail in a sheet. Loading, error, empty, and readOnly are props. Below 768px the week becomes a list, the detail sits in the card, and the sidebar opens from a button. Reduced motion skips scroll animation. The default time zone is America/Mexico_City, the week starts on Monday, and formats use es-MX. Answer no if the CLI asks to overwrite a primitive the host already has, or date-range when the host already has it. The item ships no theme. No mockup source, copy, colors, or assets were copied. Agenda and year views, view shortcuts, and the person filter: clean-room from the public description and promo video of shadcn/studio Calendrix (paid template, not bought; idea, layout, and interaction only, no code, copy, or assets). The year view is our own design. The agenda list groups days with events under sticky headings; an empty range offers a jump to the next event. The year shows twelve mini months; density is a count of dots plus the count in the accessible name, not color alone; a day opens the day or week (yearDayTarget). Shortcuts come from labels.viewShortcuts (es-MX: D día, S semana, M mes, L lista, A año; English: D, W, M, A, Y); they skip inputs, textareas, selects, contenteditable, menus, dialogs, IME composition, key repeat, and any modifier. shortcuts=\"document\" listens on the page; false turns them off. The resource filter is controlled or uncontrolled; an empty selection shows everything; matchResource replaces the default rule (resourceIds or a participant id). Nothing new animates.",
       "files": [
         {
           "path": "registry/blocks/agenda.tsx",
@@ -30858,6 +30864,11 @@
           "target": "@ui/agenda-detail.tsx"
         },
         {
+          "path": "registry/ui/agenda-views.tsx",
+          "type": "registry:component",
+          "target": "@ui/agenda-views.tsx"
+        },
+        {
           "path": "registry/lib/agenda.ts",
           "type": "registry:lib",
           "target": "@lib/agenda.ts"
@@ -30870,9 +30881,21 @@
       ],
       "meta": {
         "titleEs": "Agenda",
-        "descriptionEs": "Día, semana y mes, línea de ahora, traslapes, arrastre o teclado, y una barra con mini calendario y categorías.",
+        "descriptionEs": "Día, semana, mes, lista y año, línea de ahora, traslapes, arrastre o teclado, atajos de una letra, filtro por persona o recurso, y una barra con mini calendario y categorías.",
         "preview": "app/examples/agenda/preview.tsx",
         "previewHref": "/examples/agenda",
+        "scenes": [
+          { "id": "filled", "label": "Lleno", "labelEn": "Filled" },
+          { "id": "list", "label": "Lista", "labelEn": "Agenda list" },
+          { "id": "year", "label": "Año denso", "labelEn": "Dense year" },
+          { "id": "empty", "label": "Vacío", "labelEn": "Empty" },
+          { "id": "loading", "label": "Cargando", "labelEn": "Loading" },
+          { "id": "error", "label": "Error", "labelEn": "Error" },
+          { "id": "list-empty", "label": "Lista vacía", "labelEn": "Empty range" },
+          { "id": "filter-empty", "label": "Filtro sin resultados", "labelEn": "Filter with no results" },
+          { "id": "read-only", "label": "Solo lectura", "labelEn": "Read only" },
+          { "id": "many-people", "label": "Muchas personas", "labelEn": "Many people" }
+        ],
         "examples": [
           {
             "title": "Estudio Cálamo",
@@ -30885,7 +30908,7 @@
             "description": "320px, vacío, carga, error, token largo y cuarenta eventos."
           }
         ],
-        "usage": "<Agenda\n  events={events}\n  categories={categories}\n  timeZone=\"America/Mexico_City\"\n  onReschedule={(id, move) => save(id, move)}\n  onCreate={(draft) => add(draft)}\n  onSync={() => sync()}\n  onOpenTask={(id, taskId) => openTask(taskId)}\n/>",
+        "usage": "<Agenda\n  events={events}\n  categories={categories}\n  resources={people}\n  timeZone=\"America/Mexico_City\"\n  onReschedule={(id, move) => save(id, move)}\n  onCreate={(draft) => add(draft)}\n  onSelectedResourceIdsChange={(ids) => setPeople(ids)}\n  onSync={() => sync()}\n/>",
         "api": [
           {
             "name": "events / categories",
@@ -30895,7 +30918,22 @@
           {
             "name": "view / anchor / selectedId / hiddenCategoryIds",
             "type": "controlled or uncontrolled",
-            "description": "Day, week, or month. anchor is YYYY-MM-DD. Hidden categories filter the grid and the sidebar."
+            "description": "Day, week, month, agenda, or year. anchor is YYYY-MM-DD. Hidden categories filter every view and the sidebar."
+          },
+          {
+            "name": "views / listDays / yearDayTarget / densityBounds",
+            "type": "AgendaView[], number, \"day\" | \"week\", [number, number]",
+            "description": "Views in the switcher (default all five). Days the agenda list covers (30). Where a day picked in the year opens (day). Upper bounds for density levels one and two ([1, 3])."
+          },
+          {
+            "name": "shortcuts",
+            "type": "boolean | \"document\"",
+            "description": "One-letter view shortcuts from labels.viewShortcuts, announced with aria-keyshortcuts. true listens inside the agenda, \"document\" on the page, false turns them off. Never while typing or with a modifier."
+          },
+          {
+            "name": "resources / selectedResourceIds / onSelectedResourceIdsChange / matchResource",
+            "type": "AgendaResource[], controlled or uncontrolled, rule",
+            "description": "People, rooms, or resources. Stacked avatars open a menu. Empty selection shows everything. Default rule: event.resourceIds or a participant id."
           },
           {
             "name": "onReschedule",
