@@ -1,0 +1,43 @@
+schema: uis.status/v2
+ui_system: {version: 4.0.0}
+declaration: "UI_SYSTEM: APPLIES"
+cycle_state: AUDITORIA
+spec_id: agenda-list-year-views
+profile: STANDARD
+head: 4e9c440cce41a01d7e7178bf6aa6b95de63f8d46
+head_note: "Último commit de código, payloads, docs y rojo esperado. El commit que agrega este archivo y el spec solo toca ui/."
+base: {branch: CPL, sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c, note: "origin/CPL del clon local; no se confirmó en GitHub"}
+local_only: "Rama local sin push ni PR. La rama la sube Eduardo; merge solo con PASS del Auditor y su sí."
+retana_ui:
+  sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+  registry_source: git-sha
+red:
+  manifest: ui-tests/expected-red.yaml
+  commit: 5834d93
+  failed: 20
+  passed: 3
+  log: ui-tests/logs/agenda-list-year-views.expected-red.log
+fix_red:
+  tests: [AV-LIST, AV-YEAR]
+  red_on: a65ff12f9f7874158454f13cc0b9dcce3f788157
+  green_on: 96723b8
+  log: ui-tests/logs/agenda-axe.expected-red.log
+tests: {files: 240, passed: 731, failed: 0}
+typecheck: {tsc: pass, strict_host: pass}
+lint: {eslint: "0 errores, 7 avisos preexistentes en archivos no tocados"}
+plan: ui/specs/agenda-list-year-views.md
+docs: docs/agenda.md
+piece: [registry/blocks/agenda.tsx, registry/ui/agenda-views.tsx, registry/ui/agenda-event.tsx, registry/lib/agenda.ts, app/examples/agenda]
+plp: "agenda con fixtures.ts y scenes.tsx: 10 escenas (filled, list, year, empty, loading, error, list-empty, filter-empty, read-only, many-people)"
+exceptions: []
+animation_review: []
+anim_perf_lint: {files: 9, result: PASS}
+measurement:
+  cls: "0 en 5 rutas × 2 anchos (herramienta RUDE-11, informativa; CPL no tiene gate)"
+  captures: {after: 88, before: 16, errors: 0}
+  axe: "sin hallazgos nuevos; los restantes están en partes de CPL bf1682d4 y salen igual en base"
+references:
+  - "shadcn/studio Calendrix: descripción pública, plantilla Pro no comprada; sala limpia, sin código ni recursos"
+decision: "Tarea de EduardoBot 2026-12-03. Push, PR y merge fuera: la rama la sube Eduardo."
+auditor: pendiente
+auditor_is_builder: false
