@@ -93,6 +93,8 @@ export type AgendaEventCardProps<TMeta = Record<string, unknown>> = {
   continuesBefore?: boolean
   continuesAfter?: boolean
   density?: "regular" | "compact"
+  /** Bottom edge handle for a time grid. Lists pass false; the actions menu still grows and shrinks. Default true. */
+  resizable?: boolean
   onSelect?: (id: string) => void
   onReschedule?: (id: string, move: AgendaMove, source: AgendaChangeSource) => void
   onEdit?: () => void
@@ -115,6 +117,7 @@ export function AgendaEventCard<TMeta extends Record<string, unknown> = Record<s
   continuesBefore = false,
   continuesAfter = false,
   density = "regular",
+  resizable = true,
   onSelect,
   onReschedule,
   onEdit,
@@ -264,7 +267,7 @@ export function AgendaEventCard<TMeta extends Record<string, unknown> = Record<s
           {children}
         </div>
       ) : null}
-      {canEdit && density === "regular" ? (
+      {canEdit && resizable && density === "regular" ? (
         <button
           type="button"
           data-agenda-resize=""

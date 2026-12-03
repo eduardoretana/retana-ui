@@ -8,7 +8,8 @@
 
 import { addZonedDays, startOfZonedDay, timeZoneOffsetMs } from "@/registry/retana/lib/date-range"
 
-export const AGENDA_VIEWS = ["day", "week", "month"] as const
+/** `agenda` is the chronological list. `year` is twelve mini months with density. */
+export const AGENDA_VIEWS = ["day", "week", "month", "agenda", "year"] as const
 
 export type AgendaView = (typeof AGENDA_VIEWS)[number]
 
@@ -31,6 +32,14 @@ export const DEFAULT_AGENDA_LOCALE = "es-MX"
 export const DEFAULT_WEEK_STARTS_ON = 1
 
 export const DEFAULT_SNAP_MINUTES = 15
+
+/** Days the agenda list covers from the anchor. */
+export const DEFAULT_AGENDA_LIST_DAYS = 30
+
+/** Upper bounds for density levels one and two. Anything above the last is level three. */
+export const DEFAULT_DENSITY_BOUNDS: readonly [number, number] = [1, 3]
+
+export type AgendaDensityLevel = 0 | 1 | 2 | 3
 
 const DAY_MS = 86_400_000
 
@@ -65,7 +74,20 @@ export type AgendaEvent<TMeta = Record<string, unknown>> = {
   taskId?: string | null
   recordId?: string | null
   participants?: readonly AgendaParticipant[]
+  /** Opaque ids of people, rooms, or resources. The person filter matches these and participant ids. */
+  resourceIds?: readonly string[]
   meta?: TMeta
+}
+
+/**
+ * Someone or something an event can belong to: a person, a room, a vehicle.
+ * The host owns the list. `kind` is display copy, for example "Sala".
+ */
+export type AgendaResource = {
+  id: string
+  name: string
+  kind?: string
+  avatarUrl?: string
 }
 
 export type AgendaMove = {
@@ -218,6 +240,27 @@ export type AgendaLabels = {
   duplicated: (title: string) => string
   deleted: (title: string) => string
   holiday: (title: string) => string
+  agendaView: string
+  yearView: string
+  /** One letter per view. Case does not matter. */
+  viewShortcuts: Record<AgendaView, string>
+  viewShortcutsHint: (pairs: readonly (readonly [key: string, view: string])[]) => string
+  viewChanged: (view: string) => string
+  agendaListLabel: (range: string) => string
+  agendaDayHeading: (parts: { day: string; month: string; weekday: string }) => string
+  agendaEmptyTitle: string
+  agendaEmptyHint: string
+  jumpToNext: (day: string) => string
+  yearLabel: (year: string) => string
+  yearTotal: (count: number) => string
+  yearDayLabel: (day: string, count: number) => string
+  openMonth: (month: string) => string
+  densityLegend: string
+  densityRange: (from: number, to: number | null) => string
+  resourceFilter: string
+  resourceMenu: string
+  resourceAll: string
+  resourceSummary: (count: number, firstName: string) => string
 }
 
 export type AgendaHoliday = {
@@ -243,7 +286,7 @@ export const agendaLabels: AgendaLabels = {
   emptyTitle: "No hay eventos",
   emptyHint: "Cuando existan, aparecen en el horario.",
   noMatchesTitle: "Ningún evento visible",
-  noMatchesHint: "Prueba con otra categoría.",
+  noMatchesHint: "Prueba con otra categoría o persona.",
   loadingLabel: "Cargando la agenda",
   errorTitle: "No se pudo cargar la agenda",
   retry: "Reintentar",
@@ -312,6 +355,26 @@ export const agendaLabels: AgendaLabels = {
   duplicated: () => "Evento duplicado",
   deleted: () => "Evento eliminado",
   holiday: (title) => `Festivo: ${title}`,
+  agendaView: "Lista",
+  yearView: "Año",
+  viewShortcuts: { day: "d", week: "s", month: "m", agenda: "l", year: "a" },
+  viewShortcutsHint: (pairs) => `Atajos: ${pairs.map(([key, view]) => `${key} ${view.toLowerCase()}`).join(" · ")}`,
+  viewChanged: (view) => `Vista: ${view}`,
+  agendaListLabel: (range) => `Lista de eventos, ${range}`,
+  agendaDayHeading: ({ day, month, weekday }) => `${day} ${month}, ${weekday}`,
+  agendaEmptyTitle: "Nada en este rango",
+  agendaEmptyHint: "Cambia de rango o quita un filtro.",
+  jumpToNext: (day) => `Ir al próximo: ${day}`,
+  yearLabel: (year) => `Año ${year}`,
+  yearTotal: (count) => (count === 1 ? "1 evento en el año" : `${count.toLocaleString("es-MX")} eventos en el año`),
+  yearDayLabel: (day, count) => `${day}, ${count === 0 ? "sin eventos" : count === 1 ? "1 evento" : `${count} eventos`}`,
+  openMonth: (month) => `Abrir ${month}`,
+  densityLegend: "Eventos por día",
+  densityRange: (from, to) => (to == null ? `${from} o más` : from === to ? (from === 1 ? "1 evento" : `${from} eventos`) : `${from} a ${to}`),
+  resourceFilter: "Filtrar por persona",
+  resourceMenu: "Personas",
+  resourceAll: "Todas las personas",
+  resourceSummary: (count, firstName) => (count === 1 ? firstName : `${count} personas`),
 }
 
 export const agendaLabelsEn: AgendaLabels = {
@@ -332,7 +395,7 @@ export const agendaLabelsEn: AgendaLabels = {
   emptyTitle: "No events",
   emptyHint: "When there are some, they show on the grid.",
   noMatchesTitle: "No visible events",
-  noMatchesHint: "Try another category.",
+  noMatchesHint: "Try another category or person.",
   loadingLabel: "Loading the agenda",
   errorTitle: "The agenda could not be loaded",
   retry: "Retry",
@@ -401,6 +464,26 @@ export const agendaLabelsEn: AgendaLabels = {
   duplicated: () => "Event duplicated",
   deleted: () => "Event deleted",
   holiday: (title) => `Holiday: ${title}`,
+  agendaView: "Agenda",
+  yearView: "Year",
+  viewShortcuts: { day: "d", week: "w", month: "m", agenda: "a", year: "y" },
+  viewShortcutsHint: (pairs) => `Shortcuts: ${pairs.map(([key, view]) => `${key} ${view.toLowerCase()}`).join(" · ")}`,
+  viewChanged: (view) => `View: ${view}`,
+  agendaListLabel: (range) => `Event list, ${range}`,
+  agendaDayHeading: ({ day, month, weekday }) => `${weekday}, ${month} ${day}`,
+  agendaEmptyTitle: "Nothing in this range",
+  agendaEmptyHint: "Change the range or clear a filter.",
+  jumpToNext: (day) => `Jump to next: ${day}`,
+  yearLabel: (year) => `Year ${year}`,
+  yearTotal: (count) => (count === 1 ? "1 event this year" : `${count.toLocaleString("en-US")} events this year`),
+  yearDayLabel: (day, count) => `${day}, ${count === 0 ? "no events" : count === 1 ? "1 event" : `${count} events`}`,
+  openMonth: (month) => `Open ${month}`,
+  densityLegend: "Events per day",
+  densityRange: (from, to) => (to == null ? `${from}+ events` : from === to ? (from === 1 ? "1 event" : `${from} events`) : `${from}–${to} events`),
+  resourceFilter: "Filter by person",
+  resourceMenu: "People",
+  resourceAll: "Everyone",
+  resourceSummary: (count, firstName) => (count === 1 ? firstName : `${count} people`),
 }
 
 export function resolveAgendaLabels(partial?: Partial<AgendaLabels>): AgendaLabels {
@@ -610,9 +693,23 @@ export function monthGrid(anchor: string, weekStartsOn = DEFAULT_WEEK_STARTS_ON)
   })
 }
 
-export function visibleDates(view: AgendaView, anchor: string, weekStartsOn = DEFAULT_WEEK_STARTS_ON) {
-  if (!parseCalendarDate(anchor)) return []
+export function visibleDates(
+  view: AgendaView,
+  anchor: string,
+  weekStartsOn = DEFAULT_WEEK_STARTS_ON,
+  listDays = DEFAULT_AGENDA_LIST_DAYS,
+) {
+  const parts = parseCalendarDate(anchor)
+  if (!parts) return []
   if (view === "day") return [anchor]
+  if (view === "agenda") {
+    return Array.from({ length: clampListDays(listDays) }, (_, index) => addCalendarDays(anchor, index))
+  }
+  if (view === "year") {
+    const first = formatCalendarDate({ year: parts.year, month: 1, day: 1 })
+    const length = isLeapYear(parts.year) ? 366 : 365
+    return Array.from({ length }, (_, index) => addCalendarDays(first, index))
+  }
   if (view === "week") {
     const start = startOfWeekDate(anchor, weekStartsOn)
     return Array.from({ length: 7 }, (_, index) => addCalendarDays(start, index))
@@ -625,8 +722,11 @@ export function shiftAnchor(
   anchor: string,
   direction: -1 | 1,
   weekStartsOn = DEFAULT_WEEK_STARTS_ON,
+  listDays = DEFAULT_AGENDA_LIST_DAYS,
 ) {
   if (view === "day") return addCalendarDays(anchor, direction)
+  if (view === "agenda") return addCalendarDays(anchor, direction * clampListDays(listDays))
+  if (view === "year") return addCalendarMonths(anchor, direction * 12)
   if (view === "week") return addCalendarDays(startOfWeekDate(anchor, weekStartsOn), direction * 7)
   return addCalendarMonths(anchor, direction)
 }
@@ -670,8 +770,14 @@ export function formatRangeLabel(
   anchor: string,
   locale: string,
   weekStartsOn = DEFAULT_WEEK_STARTS_ON,
+  listDays = DEFAULT_AGENDA_LIST_DAYS,
 ) {
   if (view === "day") return formatDayHeading(anchor, locale).full
+  if (view === "year") {
+    const parts = parseCalendarDate(anchor)
+    if (!parts) return anchor
+    return new Intl.DateTimeFormat(locale, { year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(parts.year, 0, 1)))
+  }
   if (view === "month") {
     const parts = parseCalendarDate(anchor)
     if (!parts) return anchor
@@ -679,9 +785,9 @@ export function formatRangeLabel(
       new Date(Date.UTC(parts.year, parts.month - 1, 1)),
     )
   }
-  const dates = visibleDates("week", anchor, weekStartsOn)
+  const dates = visibleDates(view === "agenda" ? "agenda" : "week", anchor, weekStartsOn, listDays)
   const start = parseCalendarDate(dates[0] ?? "")
-  const end = parseCalendarDate(dates[6] ?? "")
+  const end = parseCalendarDate(dates[dates.length - 1] ?? "")
   if (!start || !end) return anchor
   const formatter = new Intl.DateTimeFormat(locale, {
     day: "numeric",
@@ -1026,4 +1132,182 @@ export function attentionEvents<TMeta>(
       return Number.isFinite(end) && end > now
     })
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+}
+
+function clampListDays(days: number) {
+  if (!Number.isFinite(days)) return DEFAULT_AGENDA_LIST_DAYS
+  return Math.min(Math.max(Math.trunc(days), 1), 366)
+}
+
+function isLeapYear(year: number) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+}
+
+/** Longest span walked for one event. Longer events count on their first 400 days only. */
+const MAX_EVENT_DAYS = 400
+
+/**
+ * Every calendar day in `timeZone` the event touches. The end is exclusive,
+ * so a meeting that ends at midnight does not spill into the next day.
+ */
+export function eventDates(event: Pick<AgendaEvent, "startsAt" | "endsAt">, timeZone: string) {
+  const instants = eventInstants(event)
+  if (!instants) return []
+  const first = calendarDate(instants.start, timeZone)
+  const last = calendarDate(instants.end - 1, timeZone)
+  const dates: string[] = []
+  let cursor = first
+  while (cursor <= last && dates.length < MAX_EVENT_DAYS) {
+    dates.push(cursor)
+    cursor = addCalendarDays(cursor, 1)
+  }
+  return dates
+}
+
+export type AgendaDayItem<TMeta = Record<string, unknown>> = {
+  event: AgendaEvent<TMeta>
+  continuesBefore: boolean
+  continuesAfter: boolean
+}
+
+export type AgendaDayGroup<TMeta = Record<string, unknown>> = {
+  date: string
+  items: AgendaDayItem<TMeta>[]
+}
+
+/**
+ * Chronological groups for the agenda list. Days without events are skipped.
+ * All-day events lead each day, then by start, then by title.
+ */
+export function groupEventsByDay<TMeta>(
+  events: readonly AgendaEvent<TMeta>[],
+  dates: readonly string[],
+  timeZone: string,
+): AgendaDayGroup<TMeta>[] {
+  const wanted = new Set(dates)
+  const byDate = new Map<string, AgendaDayItem<TMeta>[]>()
+  for (const event of events) {
+    const span = eventDates(event, timeZone)
+    span.forEach((date, index) => {
+      if (!wanted.has(date)) return
+      const list = byDate.get(date) ?? []
+      list.push({ event, continuesBefore: index > 0, continuesAfter: index < span.length - 1 })
+      byDate.set(date, list)
+    })
+  }
+  return dates
+    .filter((date) => byDate.has(date))
+    .map((date) => ({
+      date,
+      items: byDate.get(date)!.sort((a, b) => {
+        const allDay = Number(Boolean(b.event.allDay)) - Number(Boolean(a.event.allDay))
+        if (allDay !== 0) return allDay
+        return Date.parse(a.event.startsAt) - Date.parse(b.event.startsAt) || a.event.title.localeCompare(b.event.title)
+      }),
+    }))
+}
+
+/** Events per calendar day in `timeZone`. Days without events are absent. */
+export function eventCountsByDate(events: readonly Pick<AgendaEvent, "startsAt" | "endsAt">[], timeZone: string) {
+  const counts = new Map<string, number>()
+  for (const event of events) {
+    for (const date of eventDates(event, timeZone)) counts.set(date, (counts.get(date) ?? 0) + 1)
+  }
+  return counts
+}
+
+/** 0 for a free day, then 1 to 3 by the two upper bounds. */
+export function densityLevel(count: number, bounds: readonly [number, number] = DEFAULT_DENSITY_BOUNDS): AgendaDensityLevel {
+  if (!Number.isFinite(count) || count <= 0) return 0
+  if (count <= bounds[0]) return 1
+  if (count <= bounds[1]) return 2
+  return 3
+}
+
+/** First calendar day on or after `from` that has an event. */
+export function nextEventDate(
+  events: readonly Pick<AgendaEvent, "startsAt" | "endsAt">[],
+  from: string,
+  timeZone: string,
+) {
+  let best: string | null = null
+  for (const event of events) {
+    const hit = eventDates(event, timeZone).find((date) => date >= from)
+    if (hit && (best == null || hit < best)) best = hit
+  }
+  return best
+}
+
+/** Day heading for the list, built by `labels.agendaDayHeading`. Uppercase is left to CSS. */
+export function formatAgendaDay(iso: string, locale: string, labels: Pick<AgendaLabels, "agendaDayHeading">) {
+  const parts = parseCalendarDate(iso)
+  if (!parts) return iso
+  const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day))
+  const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(date)
+  return labels.agendaDayHeading({
+    day: format({ day: "numeric" }),
+    month: format({ month: "short" }).replace(/\.$/, ""),
+    weekday: format({ weekday: "long" }),
+  })
+}
+
+/**
+ * Empty selection shows everything. Otherwise an event shows when it matches any selected id:
+ * through `matcher` when the host passes one, else `resourceIds` or a participant id.
+ */
+export function matchesResources<TMeta>(
+  event: AgendaEvent<TMeta>,
+  selectedIds: readonly string[],
+  matcher?: (event: AgendaEvent<TMeta>, resourceId: string) => boolean,
+) {
+  if (selectedIds.length === 0) return true
+  return selectedIds.some((id) => {
+    if (matcher) return matcher(event, id)
+    return Boolean(event.resourceIds?.includes(id) || event.participants?.some((participant) => participant.id === id))
+  })
+}
+
+const NON_TEXT_INPUTS = new Set(["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"])
+
+const TYPING_ROLES = '[role="textbox"],[role="searchbox"],[role="combobox"],[role="spinbutton"]'
+
+/** True when a key press should type, not trigger a shortcut. */
+export function isTypingTarget(target: EventTarget | null) {
+  if (typeof Element === "undefined" || !(target instanceof Element)) return false
+  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(target.type)
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true
+  if (target.closest('[contenteditable]:not([contenteditable="false"])')) return true
+  return Boolean(target.closest(TYPING_ROLES))
+}
+
+const OVERLAY_ROLES = '[role="menu"],[role="menubar"],[role="listbox"],[role="dialog"],[role="alertdialog"]'
+
+/** True when the key press comes from a menu or dialog that does not contain `host`. Menus use letters for typeahead. */
+export function isOverlayTarget(target: EventTarget | null, host?: Element | null) {
+  if (typeof Element === "undefined" || !(target instanceof Element)) return false
+  const overlay = target.closest(OVERLAY_ROLES)
+  return Boolean(overlay && !(host && overlay.contains(host)))
+}
+
+export type AgendaShortcutEvent = {
+  key: string
+  altKey: boolean
+  ctrlKey: boolean
+  metaKey: boolean
+  shiftKey: boolean
+  isComposing?: boolean
+  repeat?: boolean
+  target: EventTarget | null
+}
+
+/** The view a plain letter selects, or null. Any modifier, IME composition, key repeat, or typing target returns null. */
+export function viewForShortcut(
+  event: AgendaShortcutEvent,
+  shortcuts: Record<AgendaView, string>,
+  views: readonly AgendaView[],
+): AgendaView | null {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing || event.repeat) return null
+  if (event.key.length !== 1 || isTypingTarget(event.target)) return null
+  const key = event.key.toLowerCase()
+  return views.find((view) => shortcuts[view]?.toLowerCase() === key) ?? null
 }
