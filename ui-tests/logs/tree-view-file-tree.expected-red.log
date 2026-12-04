@@ -1,0 +1,685 @@
+
+ RUN  v5.0.2 <base-cpl@bf1682d4>
+
+ × __tests__/tree-view-file-tree.test.tsx > tree-view model > TV-MODEL-STATE derives checked, unchecked, and mixed from the checked leaves 5ms
+   → getTreeCheckState is not a function
+ × __tests__/tree-view-file-tree.test.tsx > tree-view model > TV-MODEL-TOGGLE fills and clears the enabled leaves and leaves disabled ones alone 1ms
+   → toggleTreeCheck is not a function
+ × __tests__/tree-view-file-tree.test.tsx > tree-view model > TV-INITIALS takes initials by grapheme and skips suffixes 0ms
+   → initialsOf is not a function
+ × __tests__/tree-view-file-tree.test.tsx > TreeView guides and toggle > TV-GUIDES draws elbow guides that join a row to its ancestors and none when turned off 176ms
+   → expected  to have a length of 2 but got +0
+ × __tests__/tree-view-file-tree.test.tsx > TreeView guides and toggle > TV-PLUSMINUS shows plus and minus when asked 18ms
+   → expect(received).toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ × __tests__/tree-view-file-tree.test.tsx > TreeView guides and toggle > TV-CHEVRON-LOGICAL keeps the chevron by default and uses logical padding 22ms
+   → expect(received).toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ × __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-CHECK-SPACE exposes aria-checked with mixed and toggles with Space 28ms
+   → expect(element).toHaveAttribute("aria-checked", "mixed") // element.getAttribute("aria-checked") === "mixed"
+
+Expected the element to have attribute:
+  aria-checked="mixed"
+Received:
+  null
+ × __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-CHECK-CONTROLLED is controlled when the host passes checkedIds 31ms
+   → expected "vi.fn()" to be called with arguments: [ [ 'reportes' ], ObjectContaining{…} ]
+
+Number of calls: 0
+
+ × __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-CHECK-HOST follows the host when it updates checkedIds 36ms
+   → expect(element).toHaveAttribute("aria-checked", "true") // element.getAttribute("aria-checked") === "true"
+
+Expected the element to have attribute:
+  aria-checked="true"
+Received:
+  null
+ × __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-DISABLED does not check or select a disabled branch 56ms
+   → expected "vi.fn()" to not be called at all, but actually been called 2 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "children": Array [
+          Object {
+            "id": "admin.usuarios",
+            "label": "Usuarios",
+          },
+        ],
+        "disabled": true,
+        "id": "admin",
+        "label": "Administración",
+      },
+    ]
+
+  2nd vi.fn() call:
+
+    Array [
+      Object {
+        "children": Array [
+          Object {
+            "id": "admin.usuarios",
+            "label": "Usuarios",
+          },
+        ],
+        "disabled": true,
+        "id": "admin",
+        "label": "Administración",
+      },
+    ]
+
+
+Number of calls: 2
+
+ × __tests__/tree-view-file-tree.test.tsx > TreeView icons and rich nodes > TV-ICONS uses renderIcon, then the node icon, then the extension map 21ms
+   → Unable to find an element by: [data-testid="custom"]
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/tree-view-file-tree.test.tsx > TreeView icons and rich nodes > TV-ICON-NULL hides the icon when renderIcon returns null 12ms
+   → expected <span …(3)>…(1)</span> to be null
+ × __tests__/tree-view-file-tree.test.tsx > TreeView icons and rich nodes > TV-AVATAR renders an avatar with initials and the role as a description 11ms
+   → Unable to find an element with the text: ÁN. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/tree-view-file-tree.test.tsx > TreeView states and keyboard > TV-STATES shows empty, loading, and error states with a retry 2ms
+   → Unable to find an element with the text: Sin archivos. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ × __tests__/tree-view-file-tree.test.tsx > TreeView states and keyboard > TV-KEYS jumps by typed letters and expands siblings with * 16ms
+   → expect(element).toHaveFocus()
+
+Expected element with focus:
+  <button
+  aria-level="1"
+  aria-posinset="2"
+  aria-selected="false"
+  aria-setsize="2"
+  class="relative mt-0.5 flex h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted hover:text-foreground"
+  data-slot="tree-view-item"
+  role="treeitem"
+  style="padding-left: calc(0.625rem);"
+  tabindex="-1"
+  type="button"
+>
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid h-4 w-3.5 shrink-0 place-items-center text-muted-foreground"
+    style="transform: none;"
+  />
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid size-4 shrink-0 place-items-center text-chart-3"
+    data-slot="tree-view-icon"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-file"
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.7"
+      viewBox="0 0 24 24"
+      width="16"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+      />
+      <path
+        d="M14 2v5a1 1 0 0 0 1 1h5"
+      />
+    </svg>
+  </span>
+  <span
+    class="relative z-10 min-w-0 truncate"
+    data-slot="tree-view-label"
+  >
+    README.md
+  </span>
+</button>
+Received element with focus:
+  <button
+  aria-expanded="false"
+  aria-level="1"
+  aria-posinset="1"
+  aria-selected="false"
+  aria-setsize="2"
+  class="relative mt-0.5 flex h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted hover:text-foreground"
+  data-slot="tree-view-item"
+  role="treeitem"
+  style="padding-left: calc(0.625rem);"
+  tabindex="0"
+  type="button"
+>
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid h-4 w-3.5 shrink-0 place-items-center text-muted-foreground"
+    style="transform: none;"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-chevron-right"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.9"
+      viewBox="0 0 24 24"
+      width="14"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="m9 18 6-6-6-6"
+      />
+    </svg>
+  </span>
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid size-4 shrink-0 place-items-center text-foreground"
+    data-slot="tree-view-icon"
+  >
+    <span
+      class="absolute inset-0 grid place-items-center"
+      style="opacity: 1; filter: blur(0px); transform: none;"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-folder"
+        fill="none"
+        height="16"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.7"
+        viewBox="0 0 24 24"
+        width="16"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+        />
+      </svg>
+    </span>
+  </span>
+  <span
+    class="relative z-10 min-w-0 truncate"
+    data-slot="tree-view-label"
+  >
+    src
+  </span>
+</button>
+ × __tests__/tree-view-file-tree.test.tsx > TreeView states and keyboard > TV-LONG-NAME keeps the label readable when a long file name truncates 7ms
+   → expect(element).toHaveAttribute("title", "informe-trimestral-de-cobranza-version-final-v12.pdf") // element.getAttribute("title") === "informe-trimestral-de-cobranza-version-final-v12.pdf"
+
+Expected the element to have attribute:
+  title="informe-trimestral-de-cobranza-version-final-v12.pdf"
+Received:
+  null
+ ✓ __tests__/tree-view.test.tsx > TreeView > expands, selects, and moves with the keyboard 689ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > tree-view model > TV-MODEL-STATE derives checked, unchecked, and mixed from the checked leaves
+TypeError: getTreeCheckState is not a function
+ ❯ __tests__/tree-view-file-tree.test.tsx:55:24
+     53| describe("tree-view model", () => {
+     54|   it("TV-MODEL-STATE derives checked, unchecked, and mixed from the ch…
+     55|     const state = Tree.getTreeCheckState(permisos, ["ventas.ver"])
+       |                        ^
+     56|     expect(state.get("ventas")).toBe("mixed")
+     57|     expect(state.get("ventas.ver")).toBe("checked")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > tree-view model > TV-MODEL-TOGGLE fills and clears the enabled leaves and leaves disabled ones alone
+TypeError: toggleTreeCheck is not a function
+ ❯ __tests__/tree-view-file-tree.test.tsx:63:25
+     61|
+     62|   it("TV-MODEL-TOGGLE fills and clears the enabled leaves and leaves d…
+     63|     const filled = Tree.toggleTreeCheck(permisos, [], "ventas")
+       |                         ^
+     64|     expect(filled.sort()).toEqual(["ventas.editar", "ventas.ver"])
+     65|     expect(Tree.toggleTreeCheck(permisos, filled, "ventas")).toEqual([…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > tree-view model > TV-INITIALS takes initials by grapheme and skips suffixes
+TypeError: initialsOf is not a function
+ ❯ __tests__/tree-view-file-tree.test.tsx:72:17
+     70|
+     71|   it("TV-INITIALS takes initials by grapheme and skips suffixes", () =…
+     72|     expect(Tree.initialsOf("Ángela Núñez")).toBe("ÁN")
+       |                 ^
+     73|     expect(Tree.initialsOf("Carlos Ibarra Montgomery III")).toBe("CM")
+     74|     expect(Tree.initialsOf("Jo")).toBe("J")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView guides and toggle > TV-GUIDES draws elbow guides that join a row to its ancestors and none when turned off
+AssertionError: expected  to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ __tests__/tree-view-file-tree.test.tsx:86:65
+     84|     const { rerender } = render(<TreeView nodes={deep} defaultExpanded…
+     85|     const row = item("page.tsx").closest("[data-slot=tree-view-row]") …
+     86|     expect(row.querySelectorAll("[data-slot=tree-view-guide]")).toHave…
+       |                                                                 ^
+     87|     rerender(<TreeView nodes={deep} defaultExpandedIds={["src", "app"]…
+     88|     expect(document.querySelectorAll("[data-slot=tree-view-guide]")).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView guides and toggle > TV-PLUSMINUS shows plus and minus when asked
+Error: expect(received).toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ❯ __tests__/tree-view-file-tree.test.tsx:95:20
+     93|     render(<TreeView nodes={deep} aria-label="Repo" toggle="plus-minus…
+     94|     const toggle = item("src").querySelector("[data-slot=tree-view-tog…
+     95|     expect(toggle).toHaveAttribute("data-variant", "plus-minus")
+       |                    ^
+     96|     expect(toggle).toHaveAttribute("data-state", "closed")
+     97|     await user.click(item("src"))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView guides and toggle > TV-CHEVRON-LOGICAL keeps the chevron by default and uses logical padding
+Error: expect(received).toHaveAttribute()
+
+received value must be an HTMLElement or an SVGElement.
+Received has type:  Null
+Received has value: null
+ ❯ __tests__/tree-view-file-tree.test.tsx:103:71
+    101|   it("TV-CHEVRON-LOGICAL keeps the chevron by default and uses logical…
+    102|     render(<TreeView nodes={deep} defaultExpandedIds={["src"]} aria-la…
+    103|     expect(item("src").querySelector("[data-slot=tree-view-toggle]")).…
+       |                                                                       ^
+    104|     expect(item("app").style.paddingInlineStart).not.toBe("")
+    105|     expect(item("app").style.paddingLeft).toBe("")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-CHECK-SPACE exposes aria-checked with mixed and toggles with Space
+Error: expect(element).toHaveAttribute("aria-checked", "mixed") // element.getAttribute("aria-checked") === "mixed"
+
+Expected the element to have attribute:
+  aria-checked="mixed"
+Received:
+  null
+ ❯ __tests__/tree-view-file-tree.test.tsx:123:28
+    121|       />,
+    122|     )
+    123|     expect(item("Ventas")).toHaveAttribute("aria-checked", "mixed")
+       |                            ^
+    124|     expect(item("Ver cotizaciones")).toHaveAttribute("aria-checked", "…
+    125|     expect(item("Reportes")).toHaveAttribute("aria-checked", "false")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-CHECK-CONTROLLED is controlled when the host passes checkedIds
+AssertionError: expected "vi.fn()" to be called with arguments: [ [ 'reportes' ], ObjectContaining{…} ]
+
+Number of calls: 0
+
+ ❯ __tests__/tree-view-file-tree.test.tsx:144:29
+    142|     const mark = item("Reportes").querySelector("[data-slot=tree-view-…
+    143|     await user.click(mark)
+    144|     expect(onCheckedChange).toHaveBeenCalledWith(["reportes"], expect.…
+       |                             ^
+    145|     expect(item("Reportes")).toHaveAttribute("aria-checked", "false")
+    146|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-CHECK-HOST follows the host when it updates checkedIds
+Error: expect(element).toHaveAttribute("aria-checked", "true") // element.getAttribute("aria-checked") === "true"
+
+Expected the element to have attribute:
+  aria-checked="true"
+Received:
+  null
+ ❯ __tests__/tree-view-file-tree.test.tsx:157:30
+    155|     item("Reportes").focus()
+    156|     await user.keyboard(" ")
+    157|     expect(item("Reportes")).toHaveAttribute("aria-checked", "true")
+       |                              ^
+    158|   })
+    159|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView checkboxes > TV-DISABLED does not check or select a disabled branch
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 2 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "children": Array [
+          Object {
+            "id": "admin.usuarios",
+            "label": "Usuarios",
+          },
+        ],
+        "disabled": true,
+        "id": "admin",
+        "label": "Administración",
+      },
+    ]
+
+  2nd vi.fn() call:
+
+    Array [
+      Object {
+        "children": Array [
+          Object {
+            "id": "admin.usuarios",
+            "label": "Usuarios",
+          },
+        ],
+        "disabled": true,
+        "id": "admin",
+        "label": "Administración",
+      },
+    ]
+
+
+Number of calls: 2
+
+ ❯ __tests__/tree-view-file-tree.test.tsx:171:26
+    169|     await user.keyboard("{Enter}")
+    170|     expect(onCheckedChange).not.toHaveBeenCalled()
+    171|     expect(onSelect).not.toHaveBeenCalled()
+       |                          ^
+    172|     expect(item("Administración")).toHaveAttribute("aria-disabled", "t…
+    173|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView icons and rich nodes > TV-ICONS uses renderIcon, then the node icon, then the extension map
+TestingLibraryElementError: Unable to find an element by: [data-testid="custom"]
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/tree-view-file-tree.test.tsx:188:38
+    186|       />,
+    187|     )
+    188|     expect(within(item("README.md")).getByTestId("custom")).toBeInTheD…
+       |                                      ^
+    189|     expect(within(item("globals.css")).getByTestId("css-icon")).toBeIn…
+    190|     expect(renderIcon).toHaveBeenCalledWith(expect.objectContaining({ …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView icons and rich nodes > TV-ICON-NULL hides the icon when renderIcon returns null
+AssertionError: expected <span …(3)>…(1)</span> to be null
+
+- Expected:
+null
+
++ Received:
+<span
+  aria-hidden="true"
+  class="relative z-10 grid size-4 shrink-0 place-items-center text-foreground"
+  data-slot="tree-view-icon"
+>
+  <span
+    class="absolute inset-0 grid place-items-center"
+    style="opacity: 1; filter: blur(0px); transform: none;"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-folder"
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.7"
+      viewBox="0 0 24 24"
+      width="16"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+      />
+    </svg>
+  </span>
+</span>
+
+ ❯ __tests__/tree-view-file-tree.test.tsx:195:69
+    193|   it("TV-ICON-NULL hides the icon when renderIcon returns null", () =>…
+    194|     render(<TreeView nodes={deep} aria-label="Repo" renderIcon={() => …
+    195|     expect(item("src").querySelector("[data-slot=tree-view-icon]")).to…
+       |                                                                     ^
+    196|     expect(item("README.md").querySelector("[data-slot=tree-view-icon]…
+    197|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView icons and rich nodes > TV-AVATAR renders an avatar with initials and the role as a description
+TestingLibraryElementError: Unable to find an element with the text: ÁN. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/tree-view-file-tree.test.tsx:207:24
+    205|     )
+    206|     const row = item("Ángela Núñez")
+    207|     expect(within(row).getByText("ÁN")).toBeInTheDocument()
+       |                        ^
+    208|     expect(row).toHaveAccessibleDescription("Directora de ventas")
+    209|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView states and keyboard > TV-STATES shows empty, loading, and error states with a retry
+TestingLibraryElementError: Unable to find an element with the text: Sin archivos. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ __tests__/tree-view-file-tree.test.tsx:217:19
+    215|     const onRetry = vi.fn()
+    216|     const { rerender } = render(<TreeView nodes={[]} aria-label="Repo"…
+    217|     expect(screen.getByText("Sin archivos")).toBeInTheDocument()
+       |                   ^
+    218|     rerender(<TreeView nodes={deep} aria-label="Repo" state="loading" …
+    219|     expect(screen.getByRole("tree")).toHaveAttribute("aria-busy", "tru…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView states and keyboard > TV-KEYS jumps by typed letters and expands siblings with *
+Error: expect(element).toHaveFocus()
+
+Expected element with focus:
+  <button
+  aria-level="1"
+  aria-posinset="2"
+  aria-selected="false"
+  aria-setsize="2"
+  class="relative mt-0.5 flex h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted hover:text-foreground"
+  data-slot="tree-view-item"
+  role="treeitem"
+  style="padding-left: calc(0.625rem);"
+  tabindex="-1"
+  type="button"
+>
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid h-4 w-3.5 shrink-0 place-items-center text-muted-foreground"
+    style="transform: none;"
+  />
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid size-4 shrink-0 place-items-center text-chart-3"
+    data-slot="tree-view-icon"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-file"
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.7"
+      viewBox="0 0 24 24"
+      width="16"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+      />
+      <path
+        d="M14 2v5a1 1 0 0 0 1 1h5"
+      />
+    </svg>
+  </span>
+  <span
+    class="relative z-10 min-w-0 truncate"
+    data-slot="tree-view-label"
+  >
+    README.md
+  </span>
+</button>
+Received element with focus:
+  <button
+  aria-expanded="false"
+  aria-level="1"
+  aria-posinset="1"
+  aria-selected="false"
+  aria-setsize="2"
+  class="relative mt-0.5 flex h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-left text-sm text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted hover:text-foreground"
+  data-slot="tree-view-item"
+  role="treeitem"
+  style="padding-left: calc(0.625rem);"
+  tabindex="0"
+  type="button"
+>
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid h-4 w-3.5 shrink-0 place-items-center text-muted-foreground"
+    style="transform: none;"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-chevron-right"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.9"
+      viewBox="0 0 24 24"
+      width="14"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="m9 18 6-6-6-6"
+      />
+    </svg>
+  </span>
+  <span
+    aria-hidden="true"
+    class="relative z-10 grid size-4 shrink-0 place-items-center text-foreground"
+    data-slot="tree-view-icon"
+  >
+    <span
+      class="absolute inset-0 grid place-items-center"
+      style="opacity: 1; filter: blur(0px); transform: none;"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-folder"
+        fill="none"
+        height="16"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.7"
+        viewBox="0 0 24 24"
+        width="16"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+        />
+      </svg>
+    </span>
+  </span>
+  <span
+    class="relative z-10 min-w-0 truncate"
+    data-slot="tree-view-label"
+  >
+    src
+  </span>
+</button>
+ ❯ __tests__/tree-view-file-tree.test.tsx:232:31
+    230|     item("src").focus()
+    231|     await user.keyboard("r")
+    232|     expect(item("README.md")).toHaveFocus()
+       |                               ^
+    233|     await user.keyboard("{Home}*")
+    234|     expect(item("src")).toHaveAttribute("aria-expanded", "true")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  __tests__/tree-view-file-tree.test.tsx > TreeView states and keyboard > TV-LONG-NAME keeps the label readable when a long file name truncates
+Error: expect(element).toHaveAttribute("title", "informe-trimestral-de-cobranza-version-final-v12.pdf") // element.getAttribute("title") === "informe-trimestral-de-cobranza-version-final-v12.pdf"
+
+Expected the element to have attribute:
+  title="informe-trimestral-de-cobranza-version-final-v12.pdf"
+Received:
+  null
+ ❯ __tests__/tree-view-file-tree.test.tsx:241:69
+    239|     render(<TreeView nodes={[{ id: "f", label: long }]} aria-label="Do…
+    240|     expect(item(long)).toBeInTheDocument()
+    241|     expect(item(long).querySelector("[data-slot=tree-view-label]")).to…
+       |                                                                     ^
+    242|     fireEvent.keyDown(item(long), { key: "ArrowDown" })
+    243|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  16 failed | 1 passed (17)
+   Start at  10:13:23
+   Duration  1.77s (tests 37%, environment 36%, import 16%, setup 7%, transform 4%)
+
+exit 1

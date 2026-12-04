@@ -94,3 +94,39 @@
       signatures:
         - "MB-CARD-CONTRAST: every text on the hover card reaches 4.5:1 in light"
         - "MB-CARD-CONTRAST: every text on the active card reaches 4.5:1 in light"
+- schema: uis.expected-red/v1
+  spec_id: tree-view-file-tree
+  profile: STANDARD
+  green_forbidden: true
+  note: "Rojo sobre la fuente de tree-view de CPL bf1682d4 con __tests__/tree-view-file-tree.test.tsx copiado encima (sin commit rojo en la rama: el rojo se ancla a la base para que sobreviva si la rama se publica con otros SHA). 16 fallan y pasa la prueba de compatibilidad de CPL (__tests__/tree-view.test.tsx). En verde, la suite completa sube de 239/707 a 240/723."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/tree-view.tsx@bf1682d4"
+    test_blob: c3b4d63f8257e9561f947c8f18175136d5b6a2d2
+  commands:
+    - name: arbol
+      run: DEBUG_PRINT_LIMIT=0 pnpm exec vitest run --reporter=verbose __tests__/tree-view-file-tree.test.tsx __tests__/tree-view.test.tsx
+      exit: 1
+      failed: 16
+      passed: 1
+      log: ui-tests/logs/tree-view-file-tree.expected-red.log
+  log: ui-tests/logs/tree-view-file-tree.expected-red.log
+  signatures:
+    - TV-MODEL-STATE
+    - TV-MODEL-TOGGLE
+    - TV-INITIALS
+    - TV-GUIDES
+    - TV-PLUSMINUS
+    - TV-CHEVRON-LOGICAL
+    - TV-CHECK-SPACE
+    - TV-CHECK-CONTROLLED
+    - TV-CHECK-HOST
+    - TV-DISABLED
+    - TV-ICONS
+    - TV-ICON-NULL
+    - TV-AVATAR
+    - TV-STATES
+    - TV-KEYS
+    - TV-LONG-NAME
+  passing_in_red:
+    - "TreeView > expands, selects, and moves with the keyboard"
