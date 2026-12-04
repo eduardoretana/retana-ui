@@ -506,7 +506,7 @@ Install any registered item with `npx shadcn@latest add @retana/<name>`.
 - [`slot-text`](registry/ui/slot-text.tsx) · ui — Text and numbers that spin into their next value on staggered reels, like a slot machine. Install: `npx shadcn@latest add @retana/slot-text`.
 - [`avatar-group`](registry/ui/avatar-group.tsx) · ui — Shows a team in a small stack, with an overflow count. Install: `npx shadcn@latest add @retana/avatar-group`.
 - [`empty-state`](registry/ui/empty-state.tsx) · ui — A useful next step when there is nothing to show yet. Install: `npx shadcn@latest add @retana/empty-state`.
-- [`tree-view`](registry/ui/tree-view.tsx) · ui — Navigates nested folders and structured content from the keyboard. Install: `npx shadcn@latest add @retana/tree-view`.
+- [`tree-view`](registry/ui/tree-view.tsx) · ui — Navigates nested folders, permissions, and people from the keyboard, with guides and tri-state checks. Install: `npx shadcn@latest add @retana/tree-view`.
 - [`filter-toolbar`](registry/ui/filter-toolbar.tsx) · ui — Keeps collection filters close and easy to reset. Install: `npx shadcn@latest add @retana/filter-toolbar`.
 - [`animated-counter`](registry/ui/animated-counter.tsx) · ui — Gives a changing total a clear sense of movement. Install: `npx shadcn@latest add @retana/animated-counter`.
 - [`image-compare`](registry/ui/image-compare.tsx) · ui — Drags a divider across two images to see what changed. Install: `npx shadcn@latest add @retana/image-compare`.

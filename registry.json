@@ -5533,68 +5533,159 @@
       "name": "tree-view",
       "type": "registry:ui",
       "title": "Tree view",
-      "description": "Navigates nested folders and structured content from the keyboard.",
+      "description": "Navigates nested folders, permissions, and people from the keyboard, with guides and tri-state checks.",
       "author": "Eduardo Retana",
       "dependencies": [
         "motion",
         "lucide-react"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "avatar",
+        "button",
+        "skeleton"
+      ],
       "categories": [
         "content"
       ],
       "meta": {
         "titleEs": "Árbol",
-        "descriptionEs": "Navega carpetas y contenido anidado con el teclado.",
+        "descriptionEs": "Navega carpetas, permisos y personas con el teclado. Trae líneas guía, casillas de tres estados y nodos con avatar.",
         "preview": "app/examples/tree-view/preview.tsx",
         "previewHref": "/examples/tree-view",
         "examples": [
           {
             "title": "Árbol",
             "href": "/examples/tree-view",
-            "description": "Navega carpetas y contenido anidado con el teclado."
+            "description": "Archivos, permisos con casillas de tres estados y un organigrama."
+          },
+          {
+            "title": "Estrés",
+            "href": "/examples/tree-view/stress",
+            "description": "320 px, nombres largos, siete niveles, RTL, texto al 200 % y mil archivos."
           }
         ],
-        "usage": "<TreeView label=\"Studio\" nodes={nodes} />",
+        "usage": "<TreeView\n  aria-label=\"Permisos del rol\"\n  nodes={nodes}\n  checkable\n  checkedIds={checked}\n  onCheckedChange={(ids) => setChecked(ids)}\n/>",
         "api": [
           {
             "name": "nodes",
             "type": "TreeNode[]",
-            "description": "nodes"
+            "description": "id, label, children, icon. Optional description (a second line such as a role), avatar ({ src, initials }), and disabled. A disabled node stays focusable and passes it to its children."
           },
           {
-            "name": "defaultExpandedIds",
-            "type": "string[]",
-            "description": "defaultExpandedIds"
-          },
-          {
-            "name": "expandedIds",
-            "type": "string[]",
-            "description": "expandedIds"
-          },
-          {
-            "name": "onExpandedChange",
-            "type": "(expandedIds: string[]) => void",
-            "description": "onExpandedChange"
+            "name": "defaultExpandedIds / expandedIds / onExpandedChange",
+            "type": "string[] / (ids: string[]) => void",
+            "description": "Open branches, uncontrolled or controlled."
           },
           {
             "name": "onSelect",
             "type": "(node: TreeNode) => void",
-            "description": "onSelect"
+            "description": "Enter or a click. Disabled nodes do not select."
+          },
+          {
+            "name": "guides",
+            "type": "\"lines\" | \"none\"",
+            "description": "Indent guide for every ancestor level. Default lines."
+          },
+          {
+            "name": "toggle",
+            "type": "\"chevron\" | \"plus-minus\"",
+            "description": "Branch toggle. Default chevron."
+          },
+          {
+            "name": "checkable / checkedIds / defaultCheckedIds / onCheckedChange",
+            "type": "boolean / string[] / (ids: string[], change: { id, node, checked }) => void",
+            "description": "Tri-state checks. Ids are leaves; a branch id stands for all of its leaves. A parent is mixed when only some leaves are on. Space toggles. Disabled leaves keep the value the host gave them. Pass checkedIds to control it."
+          },
+          {
+            "name": "renderIcon / fileIcons",
+            "type": "(node, { expanded, selected, hasChildren }) => ReactNode / Record<string, ReactNode>",
+            "description": "Order: renderIcon, node.icon, fileIcons by lowercase extension, then the folder or file icon. Tint icons with theme tokens."
+          },
+          {
+            "name": "state / onRetry / labels",
+            "type": "\"ready\" | \"loading\" | \"error\" / () => void / Partial<TreeViewLabels>",
+            "description": "Loading skeleton, an alert with a retry, and the empty message. English is the default copy."
+          },
+          {
+            "name": "getTreeCheckState / toggleTreeCheck",
+            "type": "(nodes, ids) => Map / (nodes, ids, id) => string[]",
+            "description": "The same check model as pure functions, for a host that saves permissions on the server."
           },
           {
             "name": "className / classNames",
             "type": "string",
-            "description": "Root class and slot classes."
+            "description": "Root class and slot classes: root, row, item, icon, label, description, guide, check."
+          }
+        ],
+        "scenes": [
+          {
+            "id": "filled",
+            "label": "Lleno",
+            "labelEn": "Filled"
+          },
+          {
+            "id": "empty",
+            "label": "Vacío",
+            "labelEn": "Empty"
+          },
+          {
+            "id": "loading",
+            "label": "Cargando",
+            "labelEn": "Loading"
+          },
+          {
+            "id": "error",
+            "label": "Error",
+            "labelEn": "Error"
+          },
+          {
+            "id": "deep",
+            "label": "Profundo",
+            "labelEn": "Deep"
+          },
+          {
+            "id": "indeterminate",
+            "label": "Indeterminado",
+            "labelEn": "Indeterminate"
+          },
+          {
+            "id": "disabled",
+            "label": "Deshabilitado",
+            "labelEn": "Disabled"
+          },
+          {
+            "id": "keyboard",
+            "label": "Teclado",
+            "labelEn": "Keyboard"
+          },
+          {
+            "id": "org",
+            "label": "Organigrama",
+            "labelEn": "Org chart"
+          },
+          {
+            "id": "plus-minus",
+            "label": "Más y menos",
+            "labelEn": "Plus and minus"
           }
         ]
       },
-      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion.",
+      "docs": "Adapted from Arc UI (MIT). The guides, plus and minus toggle, tri-state checks, file-type icon map, and person nodes are a clean-room extension inspired by the public shadcn/studio File Tree page; no shadcn/studio code or assets were copied. Answer no if the CLI asks to overwrite avatar, button, or skeleton. The item ships no theme, cssVars, or fixed colors. Rows follow the WAI-ARIA tree pattern with aria-checked mixed, type-ahead, and * to open siblings. Keyboard actions do not animate. With reduced motion rows only fade. Motion uses transform and opacity only.",
       "files": [
         {
           "path": "registry/ui/tree-view.tsx",
           "type": "registry:component",
           "target": "@ui/tree-view.tsx"
+        },
+        {
+          "path": "registry/ui/tree-view-parts.tsx",
+          "type": "registry:component",
+          "target": "@ui/tree-view-parts.tsx"
+        },
+        {
+          "path": "registry/lib/tree-view-model.ts",
+          "type": "registry:lib",
+          "target": "@lib/tree-view-model.ts"
         },
         {
           "path": "registry/lib/motion.ts",
