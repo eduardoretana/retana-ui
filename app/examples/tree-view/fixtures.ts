@@ -72,7 +72,7 @@ const roles: TreeSeed[] = [
     children: [
       { id: "ventas.ver", label: { es: "Ver cotizaciones", en: "View quotes" } },
       { id: "ventas.crear", label: { es: "Crear cotizaciones", en: "Create quotes" } },
-      { id: "ventas.descuentos", label: { es: "Aprobar descuentos de más de 15 %", en: "Approve discounts over 15%" } },
+      { id: "ventas.descuentos", label: { es: "Aprobar descuentos de más de 15\u00a0%", en: "Approve discounts over 15%" } },
     ],
   },
   {
