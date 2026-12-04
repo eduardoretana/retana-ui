@@ -4,16 +4,20 @@ declaration: "UI_SYSTEM: APPLIES"
 cycle_state: AUDITORIA
 spec_id: tree-view-file-tree
 profile: STANDARD
-head: 641beefb93cbe7b1ed3a61cf4477c11ad92916f1
+head: e2459b5e8913da454add2a8e9af57ddd4a9ed6f7
 head_tree: 3a96bc331f38ddf19a771c2ef91c1162b2f2d387
-head_note: "Último commit de código, payloads, docs y rojo esperado. El commit que agrega este archivo y el spec solo toca ui/. Si la rama se publica por otra vía y cambian los SHA, head_tree y los blobs siguen sirviendo para verificar el contenido."
+head_note: "Último commit de código, payloads, docs y rojo esperado en la rama remota feat/tree-view-file-tree (equivalente de 641beefb). El commit 078edfec agregó este archivo y el spec y su árbol 68526c7276970dc47c7fd6e1ba52cbbed4bb419b coincide con el local 24f9cfa3. Este commit solo reancla los SHA de head al remoto. head_tree y los blobs de código no cambian."
+verified_at:
+  sha: 078edfec849764992562abe57208f262d9718f1f
+  tree: 68526c7276970dc47c7fd6e1ba52cbbed4bb419b
+  local: 24f9cfa3e16e41707ee9ff362c996b9e4a3c9bdf
 blobs:
   registry/ui/tree-view.tsx: bf4c7874322ef861aa91c1590a00dec414e59876
   registry/ui/tree-view-parts.tsx: cb5c8625a348e603d802554345d49aef61b2b1a5
   registry/lib/tree-view-model.ts: ccffbf0dfa8823cca53f15156676a190a0eb0028
   __tests__/tree-view-file-tree.test.tsx: c3b4d63f8257e9561f947c8f18175136d5b6a2d2
-base: {branch: CPL, sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c, note: "origin/CPL del clon local"}
-local_only: "Rama local feat/tree-view-file-tree sin push ni PR. Push, PR y merge solo con el sí de Eduardo y PASS del Auditor."
+base: {branch: CPL, sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c, note: "origin/CPL"}
+local_only: "Rama publicada en origin/feat/tree-view-file-tree. PR y merge solo con el sí de Eduardo y PASS del Auditor."
 retana_ui:
   sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
   registry_source: git-sha
@@ -43,6 +47,6 @@ measurement:
 references:
   - "shadcn/studio File Tree: página pública y video del post de X 2128856329871933856; MIT con Commons Clause; sala limpia, sin código ni recursos"
   - "Arc UI (MIT): base de tree-view, aviso conservado"
-decision: "Tarea de EduardoBot 2026-12-04. Push, PR y merge fuera."
+decision: "Tarea de EduardoBot 2026-12-04. Rama publicada; PR y merge fuera (el PR lo abre Eduardo)."
 auditor: pendiente
 auditor_is_builder: false
