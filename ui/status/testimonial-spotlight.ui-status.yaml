@@ -4,9 +4,11 @@ declaration: "UI_SYSTEM: APPLIES"
 cycle_state: AUDITORIA
 spec_id: testimonial-spotlight
 profile: STANDARD
-head: 474f76a6145602448467f367e26bbaee95a7f43b
-head_note: "Sizer alineado con la caja viva, sufijo con espacio y reglas del hub. Este archivo se commitea junto con la Spec y los frames."
+head: 5e8f2832d9f0a9d6e0bea42911221d915bd827ca
+head_note: "Sizers estáticos, rail con scrollIntoView e iniciales en text-foreground."
 previous_heads:
+  - {sha: 29ec632b3f067b060c0e841968390e279206c266, reason: "sondas de altura y medidas de la Spec"}
+  - {sha: 474f76a6145602448467f367e26bbaee95a7f43b, reason: "sizer con la caja del contador"}
   - {sha: c029847b00fcb17036e5fcd8969446ae2f7aeea2, reason: "Spec de cuatro columnas y gate ok"}
   - {sha: 1c27bcc549e23f232ff494e3cd4df0fcf96cfba0, reason: "dígitos enteros y axe fuera"}
   - {sha: 75f99da52b12ae6a66e2bd98084fc1a793fc2867, reason: "ronda anterior: insumos fuera del árbol"}
@@ -27,6 +29,6 @@ open_risks:
   - id: D8
     summary: "La cita anterior se reemplaza en el mismo frame. No hay una salida de opacidad de 120 ms superpuesta a la entrada de 220 ms."
     cite: "spec: §4.3 M1. AC-8."
-  - id: AC-9-AC-18
-    summary: "La altura del sizer y el scrollWidth a 360 px se midieron en Chrome local (scroll delta 0 en las 19 escenas). Vitest no aserta layout: jsdom no tiene cajas. El job de CI no instala Chrome."
-    cite: "AC-9. AC-18."
+  - id: FOCUS-OUTLINE
+    summary: "El outline de foco en claro mide 2.58:1 contra el fondo (probe-contrast.json). El anillo del primitivo no se tocó para no cambiar el resto del catálogo."
+    cite: "AC-13. wcag: 2.4.13 / 1.4.11."
