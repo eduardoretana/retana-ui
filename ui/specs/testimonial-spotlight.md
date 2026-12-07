@@ -7,6 +7,13 @@ status: alineada con el build del PR #92
 profile: STANDARD
 states: [filled, selected-last, empty, loading, error, single, many, long-quote, no-avatar, no-metric, partial, i18n-long, rtl, en, narrow, reduced, controlled, side, dark]
 interaction_flow: SÍ
+direction:
+  mode: visual
+  references:
+    - {reference_id: REF-ship-testimonials-rest, screen_id: testimonial-spotlight, path: ui/direction/testimonial-spotlight/REF-ship-testimonials-rest.png, kind: image, status: current, valid_for_spec_version: "1.0.0", license: "Clean-room de Ship (shadcn/studio, plantilla de pago). Este frame es un render propio de la pieza. No incluye código, textos, nombres, cifras ni assets de Ship."}
+    - {reference_id: REF-ship-testimonials-selected, screen_id: testimonial-spotlight, path: ui/direction/testimonial-spotlight/REF-ship-testimonials-selected.png, kind: image, status: current, valid_for_spec_version: "1.0.0", license: "Ídem. Render propio del estado seleccionado."}
+data:
+  fixture: ui/direction/fixtures/testimonial-spotlight.yaml
 ---
 
 # testimonial-spotlight · spec 1.0.0
@@ -69,6 +76,29 @@ Los renders limpios (sin el mazo de la demo) salen de `/examples/testimonial-spo
 | D7 | La prueba de cadenas prohibidas suma `Marina`, `Mira`, `Teo` y `Theo`, con límite de palabra. | spec: §2. | Esos nombres se parecen a los del video. `\b` evita que «Mirador» dispare «Mira». |
 | D8 | Al cambiar de perfil la cita anterior se reemplaza en el mismo frame. No hay una salida de opacidad de 120 ms superpuesta. La entrada con puntero sigue siendo 220 ms (`opacity` y `translateY`). | spec: §4.3 M1. AC-8. | Una salida superpuesta deja dos citas en el escenario. La región viva tiene que anunciar una sola. |
 
-## 8. Criterios
+## 8. Criterios de aceptación
 
-Siguen los AC-1…AC-22 de la Spec de evaluación. El build cubre en Vitest la selección, el modo controlado, el teclado, el anuncio, el contador único, axe (`wcag2a`, `wcag2aa`, `wcag22aa`), el sizer, las iniciales, los estados, el SSR horizontal, las 19 escenas y las cadenas prohibidas. La altura en píxeles y el `scrollWidth` a 360 px se miden en los renders de `/frame`.
+| AC | texto | medida | prueba |
+|---|---|---|---|
+| AC-1 | Selección única y no controlado | Un clic deja un solo tab aria-selected y llama onValueChange una vez, no al montar ni al repetir | Vitest userEvent |
+| AC-2 | Controlado | Con value el clic no cambia la selección hasta que el padre actualiza; un id ausente cae al primero; el duplicado gana el primero | Vitest |
+| AC-3 | Semántica | tablist con nombre, tabpanel con aria-labelledby y tabindex 0, un solo aria-selected | Vitest. axe-core no es dependencia (AC-20) |
+| AC-4 | Teclado | Flechas del eje, Home y End mueven foco y selección; el otro eje no hace preventDefault; en RTL ArrowLeft es el siguiente; value externo no mueve el foco | Vitest |
+| AC-5 | Anuncio | role=status fuera del panel, una vez tras 300 ms, nada al montar | Vitest con timers |
+| AC-6 | Métrica | AnimatedCounter importado; el bloque no tiene Intl.NumberFormat ni useMotionValue; el nodo conserva identidad | Vitest y grep |
+| AC-7 | Movimiento reducido | 7a preferencia reduce: la cita queda en data-motion reduced, solo opacity. 7b la prop reduceMotion del contador | Vitest |
+| AC-8 | Presupuesto | M1 puntero entra; M2 teclado sin transform; sin transition-all ni will-change en el bloque nuevo | Vitest y grep |
+| AC-9 | Altura estable | Al elegir, la altura del root no cambia más de 1 px. Hay un sizer por item y ninguno si hay uno solo | Sonda de Chrome en probe.json y Vitest del sizer |
+| AC-10 | Cita larga | 600 caracteres siguen en el DOM; Leer más solo si scrollHeight supera al alto; se colapsa al cambiar de perfil | Vitest |
+| AC-11 | Datos incompletos | Iniciales IQ, sufijo III fuera, emoji vacío, sin separador huérfano | Vitest |
+| AC-12 | Cantidad | 0 empty, 1 sin tablist, 12 tabs | Vitest y escena many |
+| AC-13 | Objetivos | Cada tab declara min-width y min-height de 2.75rem | Vitest |
+| AC-14 | Contraste | Texto y marca usan tokens del host, sin paleta propia | registry:build |
+| AC-15 | Tokens | Cero hex, rgb, oklch, cssVars o clases de paleta en registry/ | registry:build |
+| AC-16 | RTL | La métrica va en dir=ltr; el texto accesible de 900 min conserva el orden; el sufijo queda después de los dígitos en el DOM del contador | Vitest de la pieza y del contador |
+| AC-17 | Estados | loading gana a error y a empty; Reintentar llama onRetry | Vitest |
+| AC-18 | Responsive | A 360 px el documento no desborda en las 19 escenas, claro y oscuro | Sonda de Chrome |
+| AC-19 | Catálogo | registry:build, NOTICE con la nota clean-room, y ninguna cadena prohibida | Vitest y registry:build |
+| AC-20 | Dependencias | motion y lucide-react. Sin paquete nuevo. Sin axe-core | package.json y registry.json |
+| AC-21 | SSR | renderToString no toca window y el primer render es horizontal | Vitest renderToString |
+| AC-22 | Dirección | direction-map con una cita por desviación y selection con el criterio de conservar A y B | Revisión del mapa en ui/specs/testimonial-spotlight.direction-map.md |

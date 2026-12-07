@@ -4,14 +4,16 @@ declaration: "UI_SYSTEM: APPLIES"
 cycle_state: AUDITORIA
 spec_id: testimonial-spotlight
 profile: STANDARD
-head: e7f4630a4d04f18c964ff37cd660faf7519df934
-head_note: "Commit de código de la ronda de correcciones. El commit que actualiza este archivo solo toca ui/status/."
+head: 1c27bcc549e23f232ff494e3cd4df0fcf96cfba0
+head_note: "Código de dígitos, pruebas y axe. La Spec y las referencias van en el commit que también toca este archivo."
 previous_heads:
-  - {sha: f671d45b917f7f9acbea1c70a1277b61ff505c6b, reason: "primer build: variantes A/B invertidas frente a la Spec §5 y E-1 dentro del contador"}
+  - {sha: 75f99da52b12ae6a66e2bd98084fc1a793fc2867, reason: "ronda anterior: gate en falso porque los insumos no estaban en el árbol"}
+  - {sha: e7f4630a4d04f18c964ff37cd660faf7519df934, reason: "alineación A/B y E-1 como prop"}
+  - {sha: f671d45b917f7f9acbea1c70a1277b61ff505c6b, reason: "primer build"}
 retana_ui:
   sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
   registry_source: git-sha
-tests: {files: 242, passed: 731}
+tests: {files: 242, passed: 737}
 plan: ui/specs/testimonial-spotlight.md
 docs: docs/testimonial-spotlight.md
 family_contract: contracts/testimonial-spotlight.contract.tsx

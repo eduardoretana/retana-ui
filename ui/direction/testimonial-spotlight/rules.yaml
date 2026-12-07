@@ -1,0 +1,19 @@
+schema: retana.rules-pin/v1
+spec_id: testimonial-spotlight
+source: eduardoretana/hub-vibecoding@main ui-system/knowledge/rules.yaml
+note: "Copia de las reglas que esta pieza cita. El archivo completo del hub no se vende ni se incrusta."
+rules:
+  - id: RUI-ANIM-PERF-001
+    cite: "Solo transform y opacity."
+  - id: RUI-ANIM-PERF-007
+    cite: "Sin transition-all, sin will-change, sin atajos x/y de motion en archivos nuevos."
+  - id: RUI-TOUCH-001
+    cite: "Objetivo mínimo 44 px, min-width y min-height, nunca altura fija."
+  - id: RUI-CONTRAST-001
+    cite: "Texto 4.5:1 y marca 3:1 con los tokens del host."
+  - id: UIS-COMP-DIP-001
+    cite: "Sin cliente de datos dentro de la pieza."
+  - id: UIS-COMP-OCP-001
+    cite: "No se copia un primitivo del host. E-1 extiende animated-counter con una prop."
+  - id: WCAG-2.2.2
+    cite: "M6: no hay rotación automática."
