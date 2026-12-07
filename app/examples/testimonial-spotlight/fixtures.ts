@@ -75,9 +75,8 @@ const pool = ["Nuria", "Omar", "Paz", "Quique", "Rita", "Saúl", "Uma", "Vero", 
 const orgs = ["Clínica Mirador", "Taller Alameda", "Escuela Lomas Verdes", "Cooperativa Tres Valles", "Logística Naranjo", "Contadores del Parque"]
 
 export const many: SpotlightFixture = {
+  defaultValue: "voz-12",
   items: Array.from({ length: 12 }, (_, index) => {
-    const base = [valeria, ramiro, itzel, hugo][index]
-    if (base && index < 4) return { ...base, id: `voz-${index + 1}` }
     const name = pool[index % pool.length] ?? "Nuria"
     return {
       id: `voz-${index + 1}`,
@@ -178,12 +177,12 @@ export const en: SpotlightFixture = {
   ],
 }
 
-export const narrow: SpotlightFixture = { ...filled, width: 390 }
+export const narrow: SpotlightFixture = { ...filled, width: 320 }
 
-export const reduced: SpotlightFixture = { ...filled, reduced: true }
+export const reduced: SpotlightFixture = { ...filled, reduced: true, defaultValue: "ramiro" }
 
 export const controlled: SpotlightFixture = { ...filled, controlled: true, value: "valeria" }
 
-export const side: SpotlightFixture = { ...filled, selector: "side" }
+export const side: SpotlightFixture = { ...filled, selector: "side", defaultValue: "itzel" }
 
 export const dark: SpotlightFixture = { ...filled, dark: true }

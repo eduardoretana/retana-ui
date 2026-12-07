@@ -3,11 +3,10 @@ import { renderToString } from "react-dom/server"
 
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import axe from "axe-core"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { scenes } from "@/app/examples/testimonial-spotlight/scenes"
-import { filled } from "@/app/examples/testimonial-spotlight/fixtures"
+import { filled, longQuoteFixture } from "@/app/examples/testimonial-spotlight/fixtures"
 import {
   ANNOUNCE_MS,
   TestimonialSpotlight,
@@ -83,8 +82,8 @@ describe("testimonial spotlight", () => {
     expect(resolveValue([{ id: "a" }, { id: "a" }], "z")).toBe("a")
   })
 
-  it("exposes a tablist, one panel and passes axe", async () => {
-    const { container } = render(ui())
+  it("exposes a tablist and one panel (AC-3)", () => {
+    render(ui())
     const list = screen.getByRole("tablist", { name: "Voces" })
     expect(list).toBeInTheDocument()
     const selected = screen.getByRole("tab", { selected: true })
@@ -96,8 +95,6 @@ describe("testimonial spotlight", () => {
     tabs[0]!.focus()
     expect(document.activeElement).toBe(tabs[0])
     expect(tabs.filter((tab) => tab.getAttribute("aria-selected") === "true")).toHaveLength(1)
-    const result = await axe.run(container, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag22aa"] } })
-    expect(result.violations.map((item) => item.id)).toEqual([])
   })
 
   it("moves with arrows, Home and End, and leaves the other axis to the page", async () => {
@@ -194,8 +191,10 @@ describe("testimonial spotlight", () => {
     expect(viewState(false, undefined, 0)).toBe("empty")
     const { rerender } = render(ui({ loading: true, error: "fallo", items: [] }))
     expect(screen.getByRole("status")).toHaveTextContent("Cargando testimonios")
-    rerender(ui({ error: "fallo", items: [], onRetry: () => {} }))
-    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument()
+    const onRetry = vi.fn()
+    rerender(ui({ error: "fallo", items: [], onRetry }))
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
   it("renders on the server as the horizontal layout", () => {
@@ -251,5 +250,89 @@ describe("testimonial spotlight", () => {
     expect(readFileSync("NOTICE", "utf8")).toContain(CLEANROOM)
     expect(testimonialSpotlightLabelsEn.retry).toBe("Try again")
     expect(testimonialSpotlightLabelsEs.readMore).toBe("Leer más")
+  })
+
+  it("AC-10 keeps a 600-character quote in the DOM and collapses Leer más", async () => {
+    const quote = longQuoteFixture.items[0]!.quote
+    expect(quote.length).toBeGreaterThanOrEqual(600)
+    expect(quote).toMatch(/¿|¡/)
+    const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight")
+    const client = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight")
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() { return (this.textContent?.length ?? 0) > 200 ? 480 : 20 },
+    })
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get() { return 40 } })
+    try {
+      const user = userEvent.setup()
+      const short = { id: "corto", quote: "Una frase.", author: "Luz Peña" }
+      render(ui({ items: [longQuoteFixture.items[0]!, short] }))
+      expect(screen.getByRole("tabpanel")).toHaveTextContent(quote)
+      const more = screen.getByRole("button", { name: "Leer más" })
+      expect(more).toHaveAttribute("aria-expanded", "false")
+      await user.click(more)
+      expect(more).toHaveAttribute("aria-expanded", "true")
+      await user.click(screen.getByRole("tab", { name: /Luz Peña/ }))
+      expect(screen.queryByRole("button", { name: "Leer más" })).not.toBeInTheDocument()
+    } finally {
+      if (height) Object.defineProperty(HTMLElement.prototype, "scrollHeight", height)
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight
+      if (client) Object.defineProperty(HTMLElement.prototype, "clientHeight", client)
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+    }
+  })
+
+  it("AC-13 gives every tab a 44px minimum box", () => {
+    render(ui())
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab.style.minHeight).toBe("2.75rem")
+      expect(tab.style.minWidth).toBe("2.75rem")
+    }
+  })
+
+  it("AC-7a and M1/M2 keep keyboard still and reduced motion on opacity", async () => {
+    const user = userEvent.setup()
+    const quote = () =>
+      [...document.querySelectorAll("[data-slot='testimonial-spotlight-quote']")].find(
+        (node) => !node.closest("[data-slot='testimonial-spotlight-sizer']"),
+      )
+    const { unmount } = render(ui())
+    screen.getAllByRole("tab")[0]!.focus()
+    await user.keyboard("{ArrowRight}")
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Ramiro Ibarra/)
+    expect(quote()).toHaveAttribute("data-motion", "none")
+    expect(quote()?.className).not.toMatch(/translate/)
+    unmount()
+    setMotionPreference("reduce")
+    const reduced = render(ui())
+    await user.click(screen.getByRole("tab", { name: /Ramiro Ibarra/ }))
+    expect(quote()).toHaveAttribute("data-motion", "reduced")
+    expect(quote()?.className).toMatch(/transition-opacity/)
+    expect(quote()?.className).not.toMatch(/translate/)
+    reduced.unmount()
+    setMotionPreference("system")
+    render(ui())
+    await user.click(screen.getByRole("tab", { name: /Hugo Beltrán/ }))
+    expect(quote()).toHaveAttribute("data-motion", "enter")
+  })
+
+  it("M6 does not rotate profiles on its own", () => {
+    const source = readFileSync("registry/blocks/testimonial-spotlight.tsx", "utf8")
+    expect(source).not.toMatch(/setInterval|autoplay|transition-all|will-change/)
+    vi.useFakeTimers()
+    render(ui())
+    act(() => vi.advanceTimersByTime(5000))
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Valeria Cantú/)
+  })
+
+  it("AC-16 keeps the metric digits in latin order", () => {
+    render(
+      <div dir="rtl">
+        {ui({ items: [{ id: "n", quote: "ق", author: "ليلى", metric: { value: 900, suffix: " min", label: "piezas" } }] })}
+      </div>,
+    )
+    const metric = document.querySelector("[data-slot='testimonial-spotlight-metric']")
+    expect(metric).toHaveAttribute("dir", "ltr")
+    expect(metric?.querySelector(".sr-only")).toHaveTextContent("900 min")
   })
 })

@@ -212,7 +212,7 @@ function MetricBlock({
     <div
       dir="ltr"
       data-slot="testimonial-spotlight-metric"
-      className="shrink-0 overflow-visible tabular-nums"
+      className="max-w-full shrink-0 overflow-visible ps-1 text-start tabular-nums"
       style={{ minWidth: `${ch}ch`, unicodeBidi: "isolate" }}
     >
       <p className="mb-1 max-w-full wrap-anywhere text-xs text-muted-foreground">{labels.metricOf(item.organization)}</p>
@@ -226,7 +226,7 @@ function MetricBlock({
           locale={locale}
           reduceMotion={reduce}
           className="min-w-max overflow-visible text-4xl"
-          classNames={{ value: "overflow-visible px-[0.12em]" }}
+          classNames={{ value: "overflow-visible" }}
         />
       ) : (
         <span className="inline-flex min-w-max flex-col text-4xl leading-none font-medium tabular-nums" aria-hidden="true">
@@ -352,7 +352,7 @@ export function TestimonialSpotlight({
       data-state={state}
       data-orientation={vertical ? "vertical" : "horizontal"}
       aria-busy={state === "loading" || undefined}
-      className={cn("@container flex w-full min-w-0 max-w-full flex-col gap-6", className, classNames?.root)}
+      className={cn("@container flex w-full min-w-0 max-w-full flex-col gap-6 px-4 pt-4", className, classNames?.root)}
     >
       {body}
     </div>
@@ -471,7 +471,11 @@ export function TestimonialSpotlight({
                     <span className="block wrap-anywhere">{item.author}</span>
                     {line ? <span className="block text-xs wrap-anywhere text-muted-foreground group-data-[state=active]:text-foreground">{line}</span> : null}
                   </span>
-                  {preview ? <span className="shrink-0 text-xs tabular-nums" aria-hidden="true">{preview}</span> : null}
+                  {preview ? (
+                    <span dir="ltr" className="shrink-0 text-xs tabular-nums" style={{ unicodeBidi: "isolate" }} aria-hidden="true">
+                      {preview}
+                    </span>
+                  ) : null}
                 </TabsTrigger>
               )
             })}

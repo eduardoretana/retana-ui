@@ -37,6 +37,17 @@ describe("AnimatedCounter", () => {
     expect(screen.getByText("Lotes").closest("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "reduce")
   })
 
+  it("AC-16 keeps the suffix after the digits when an ancestor is rtl", () => {
+    const { container } = render(
+      <div dir="rtl">
+        <AnimatedCounter value={900} suffix=" min" />
+      </div>,
+    )
+    const value = container.querySelector("[data-slot='animated-counter-value']")
+    expect(value?.lastElementChild).toHaveTextContent("min")
+    expect(container.querySelector(".sr-only")).toHaveTextContent("900 min")
+  })
+
   it("keeps the roll when reduceMotion is false", () => {
     render(<AnimatedCounter value={4} label="Hornos" reduceMotion={false} />)
     expect(document.querySelector("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "off")

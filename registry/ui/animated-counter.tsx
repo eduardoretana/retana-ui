@@ -127,7 +127,7 @@ function Glyph({ position, digit }: { position: MotionValue<number>; digit: numb
     Math.abs(current) < 0.02 || Math.abs(current) >= 1 ? "none" : `blur(${(Math.abs(current) * motionPresets.blur.subtle).toFixed(2)}px)`,
   )
   return (
-    <motion.span className="absolute inset-(--feather) text-center" style={{ y, opacity, filter, visibility }} aria-hidden="true">
+    <motion.span className="absolute inset-x-0 top-(--feather) bottom-(--feather) text-center" style={{ y, opacity, filter, visibility }} aria-hidden="true">
       {digit}
     </motion.span>
   )
@@ -162,7 +162,7 @@ function Column({
   }, [armed, delay, digit, direction, position, reduceMotion])
   return (
     <motion.span
-      className="relative inline-block min-w-[1ch] overflow-hidden px-[0.08em] [--feather:0.16em] -my-(--feather) py-(--feather)"
+      className="relative inline-block overflow-hidden [--feather:0.16em] -my-(--feather) py-(--feather)"
       style={wheelMask}
       {...presence}
       transition={reduceMotion ? { duration: 0 } : motionPresets.spring.morph}
