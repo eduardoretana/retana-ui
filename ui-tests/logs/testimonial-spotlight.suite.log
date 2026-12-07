@@ -1,0 +1,7 @@
+cmd: pnpm test
+exit: 0
+files: 242
+passed: 740
+failed: 0
+code: 474f76a6145602448467f367e26bbaee95a7f43b
+note: 740 pruebas en verde sobre ese código. Incluye AC-9 (sizer = caja viva), el espacio de 18 min y 24 perfiles.

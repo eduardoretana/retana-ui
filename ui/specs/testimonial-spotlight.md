@@ -80,25 +80,25 @@ Los renders limpios (sin el mazo de la demo) salen de `/examples/testimonial-spo
 
 | AC | texto | medida | prueba |
 |---|---|---|---|
-| AC-1 | Selección única y no controlado | Un clic deja un solo tab aria-selected y llama onValueChange una vez, no al montar ni al repetir | Vitest userEvent |
-| AC-2 | Controlado | Con value el clic no cambia la selección hasta que el padre actualiza; un id ausente cae al primero; el duplicado gana el primero | Vitest |
-| AC-3 | Semántica | tablist con nombre, tabpanel con aria-labelledby y tabindex 0, un solo aria-selected | Vitest. axe-core no es dependencia (AC-20) |
-| AC-4 | Teclado | Flechas del eje, Home y End mueven foco y selección; el otro eje no hace preventDefault; en RTL ArrowLeft es el siguiente; value externo no mueve el foco | Vitest |
-| AC-5 | Anuncio | role=status fuera del panel, una vez tras 300 ms, nada al montar | Vitest con timers |
-| AC-6 | Métrica | AnimatedCounter importado; el bloque no tiene Intl.NumberFormat ni useMotionValue; el nodo conserva identidad | Vitest y grep |
-| AC-7 | Movimiento reducido | 7a preferencia reduce: la cita queda en data-motion reduced, solo opacity. 7b la prop reduceMotion del contador | Vitest |
-| AC-8 | Presupuesto | M1 puntero entra; M2 teclado sin transform; sin transition-all ni will-change en el bloque nuevo | Vitest y grep |
-| AC-9 | Altura estable | Al elegir, la altura del root no cambia más de 1 px. Hay un sizer por item y ninguno si hay uno solo | Sonda de Chrome en probe.json y Vitest del sizer |
-| AC-10 | Cita larga | 600 caracteres siguen en el DOM; Leer más solo si scrollHeight supera al alto; se colapsa al cambiar de perfil | Vitest |
-| AC-11 | Datos incompletos | Iniciales IQ, sufijo III fuera, emoji vacío, sin separador huérfano | Vitest |
-| AC-12 | Cantidad | 0 empty, 1 sin tablist, 12 tabs | Vitest y escena many |
-| AC-13 | Objetivos | Cada tab declara min-width y min-height de 2.75rem | Vitest |
-| AC-14 | Contraste | Texto y marca usan tokens del host, sin paleta propia | registry:build |
-| AC-15 | Tokens | Cero hex, rgb, oklch, cssVars o clases de paleta en registry/ | registry:build |
-| AC-16 | RTL | La métrica va en dir=ltr; el texto accesible de 900 min conserva el orden; el sufijo queda después de los dígitos en el DOM del contador | Vitest de la pieza y del contador |
-| AC-17 | Estados | loading gana a error y a empty; Reintentar llama onRetry | Vitest |
-| AC-18 | Responsive | A 360 px el documento no desborda en las 19 escenas, claro y oscuro | Sonda de Chrome |
-| AC-19 | Catálogo | registry:build, NOTICE con la nota clean-room, y ninguna cadena prohibida | Vitest y registry:build |
-| AC-20 | Dependencias | motion y lucide-react. Sin paquete nuevo. Sin axe-core | package.json y registry.json |
-| AC-21 | SSR | renderToString no toca window y el primer render es horizontal | Vitest renderToString |
-| AC-22 | Dirección | direction-map con una cita por desviación y selection con el criterio de conservar A y B | Revisión del mapa en ui/specs/testimonial-spotlight.direction-map.md |
+| AC-1 | Selección única y no controlado | Clic en el perfil i: exactamente 1 tab con aria-selected=true; el panel muestra la cita i; onValueChange(id) se llama 1 vez; no se llama al montar, al re-clic en el mismo id ni al cambiar items | Vitest + RTL userEvent |
+| AC-2 | Controlado | Con value, el clic llama onValueChange(id) pero la selección no cambia hasta que el padre cambia value; value inexistente cae al primero, sin lanzar; id duplicado gana el primero | Vitest tabla |
+| AC-3 | Semántica | tablist con nombre (de label), cada tab con aria-controls, 1 tabpanel con aria-labelledby del tab activo y tabindex=0; roving (tabindex 0 solo en el activo); axe 0 violaciones wcag2a, wcag2aa, wcag22aa en las 4 combinaciones claro/oscuro × 1280/390 | Vitest + axe; Playwright + axe |
+| AC-4 | Teclado | Horizontal: flechas mueven foco y selección con vuelta; vertical: arriba/abajo; Inicio/Fin al extremo; las flechas no usadas siguen desplazando la página (defaultPrevented === false); Tab pasa del selector al panel; en RTL flecha izquierda = siguiente; document.activeElement es la pestaña tras elegir; el foco no se mueve al cambiar value desde fuera | Playwright keyboard + RTL |
+| AC-5 | Anuncio | Tras cambiar de perfil, el role=status contiene announce(item, metricText) una sola vez (debounce 300 ms: 5 pulsaciones en menos de 300 ms dan 1 aviso con el último); no hay aviso al montar; el panel visible no tiene aria-live | Vitest con timers falsos |
+| AC-6 | Métrica con animated-counter | La métrica se pinta con AnimatedCounter importado; el archivo nuevo no contiene useMotionValue, Intl.NumberFormat ni un segundo contador; files del registry no incluye animated-counter.tsx; el nodo data-slot=animated-counter conserva su identidad al elegir otro perfil; su texto sr-only es prefix+valor+suffix formateado con locale | Vitest (identidad de nodo, texto) + grep en CI |
+| AC-7 | Movimiento reducido | 7a con prefers-reduced-motion reduce: tras elegir, document.getAnimations().length === 0 en un frame o menos, la métrica ya muestra el valor final y la cita cambia solo con opacity (≤ 120 ms, sin transform). 7b lo mismo con la preferencia explícita reducir de motion-preference sin preferencia del sistema | Playwright emulateMedia reducedMotion + getAnimations; 7b en la suite del contador |
+| AC-8 | Presupuesto de movimiento | En archivos nuevos solo se animan transform y opacity; entrada ≤ 240 ms, salida ≤ 120 ms; 0 movimiento en selección por teclado; anim_perf_lint 0 señales; sin transition-all, sin will-change, sin y/x de motion | anim_perf_lint + grep + Playwright getAnimations tras keyboard.press |
+| AC-9 | Altura estable | Para cada item, la altura del root difiere ≤ 1 px de la de cualquier otro item, a 1280 y 390, incluida la fixture long-quote y no-metric; el elemento bajo la pieza no se mueve más de 1 px al elegir | Playwright getBoundingClientRect por item |
+| AC-10 | Cita larga | Cita de 600 caracteres: ≤ 6 líneas desde 48rem y 8 por debajo, con Leer más solo si se recorta; aria-expanded correcto; texto completo en el DOM; se colapsa al cambiar de perfil; sin scrollWidth mayor que clientWidth a 390 | Vitest (ResizeObserver mock) + Playwright |
+| AC-11 | Datos incompletos | Sin avatar o con avatarSrc roto: iniciales correctas (Dra. Itzel Quiroz da IQ, el sufijo III no entra, emoji da ícono); sin rol u organización no hay separadores huérfanos; sin métrica no hay caja vacía y AC-9 se cumple | Vitest initialsOf + escena no-avatar, partial y no-metric |
+| AC-12 | Cantidad | 0 da empty; 1 sin tablist; 12 todos alcanzables por teclado; 24 con scrollWidth de la página ≤ viewport y la pestaña elegida visible en el rail | Vitest + Playwright en /stress |
+| AC-13 | Objetivos y foco | Cada tab ≥ 44 × 44 px CSS (mínimo, crece con el contenido; ≥ 24 px siempre); el anillo de foco ≥ 3:1 contra el fondo en claro y oscuro y no se recorta por el rail con scroll | Playwright (medidas) + contrast_pairs |
+| AC-14 | Contraste | Texto sobre tarjeta en reposo, hover y seleccionada ≥ 4.5:1; borde o marca de selección ≥ 3:1; métrica y etiqueta ≥ 4.5:1; en claro y oscuro | contrast_pairs desde los tokens + axe color-contrast |
+| AC-15 | Tokens | 0 hex, rgb, oklch, clases de paleta o cssVars en registry/; radios y sombras solo por tokens del host | pnpm registry:build (validate-registry.ts) + token_scale + grep |
+| AC-16 | i18n y RTL | labels es-MX y EN completos; en dir=rtl la métrica 900 se ve 900, prefijo y sufijo en su lado lógico; la cita usa dir=auto; propiedades lógicas sin left/right físicos | Vitest (tipos + claves) + Playwright RTL |
+| AC-17 | Estados | loading: skeleton con aria-busy y copy; error: empty-state con Reintentar que llama onRetry; empty: copy. loading prevalece sobre error y empty | Vitest tabla viewState + 3 escenas |
+| AC-18 | Responsive | A 390 y 360 px: documentElement.scrollWidth ≤ innerWidth en las 19 escenas, claro y oscuro; en 320 solo la página de estrés sin desbordar; selector = rail con scroll-snap | Playwright por escena |
+| AC-19 | Catálogo y licencias | pnpm registry:build pasa; NOTICE y docs del item contienen la nota clean-room; ninguna cadena prohibida de la sección 2 | registry:build + Vitest sobre el árbol |
+| AC-20 | Dependencias | Solo motion y lucide-react (sin paquete nuevo); registryDependencies las de la sección 6; sin @supabase/*; sin copia ni edición de @retana/* | registry:build + lint de importaciones |
+| AC-21 | SSR e hidratación | renderToString no toca window; el primer render es el layout angosto u horizontal; sin advertencias de hidratación; useId estable | Vitest renderToString + Playwright |
+| AC-22 | Dirección | direction-map.md con una cita por desviación; las dos variantes capturadas a 1280 y 390, claro y oscuro; selection.md con scorecard | Revisión del Auditor + check_verdict |

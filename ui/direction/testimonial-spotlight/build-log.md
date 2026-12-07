@@ -18,7 +18,7 @@ El relleno `px-[0.08em]` por dígito, agregado para el recorte, separaba «62%»
 
 | Comando | Resultado |
 |---|---|
-| `pnpm test` | 242 archivos, 737 pruebas, en verde, sobre el código 1c27bcc. El log del head final está en `ui-tests/logs/testimonial-spotlight.suite.log` |
+| `pnpm test` | El log comprometido es `ui-tests/logs/testimonial-spotlight.suite.log` |
 | `pnpm typecheck:strict-host` | `registry/` con exactOptionalPropertyTypes y noUncheckedIndexedAccess |
 | `pnpm registry:build` | Regenera `public/r` |
 | `pnpm exec eslint` | Bloque, lib, contador y pruebas |

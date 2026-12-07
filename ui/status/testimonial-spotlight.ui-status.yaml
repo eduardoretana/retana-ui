@@ -4,16 +4,18 @@ declaration: "UI_SYSTEM: APPLIES"
 cycle_state: AUDITORIA
 spec_id: testimonial-spotlight
 profile: STANDARD
-head: 1c27bcc549e23f232ff494e3cd4df0fcf96cfba0
-head_note: "Código de dígitos, pruebas y axe. La Spec y las referencias van en el commit que también toca este archivo."
+head: 474f76a6145602448467f367e26bbaee95a7f43b
+head_note: "Sizer alineado con la caja viva, sufijo con espacio y reglas del hub. Este archivo se commitea junto con la Spec y los frames."
 previous_heads:
-  - {sha: 75f99da52b12ae6a66e2bd98084fc1a793fc2867, reason: "ronda anterior: gate en falso porque los insumos no estaban en el árbol"}
+  - {sha: c029847b00fcb17036e5fcd8969446ae2f7aeea2, reason: "Spec de cuatro columnas y gate ok"}
+  - {sha: 1c27bcc549e23f232ff494e3cd4df0fcf96cfba0, reason: "dígitos enteros y axe fuera"}
+  - {sha: 75f99da52b12ae6a66e2bd98084fc1a793fc2867, reason: "ronda anterior: insumos fuera del árbol"}
   - {sha: e7f4630a4d04f18c964ff37cd660faf7519df934, reason: "alineación A/B y E-1 como prop"}
   - {sha: f671d45b917f7f9acbea1c70a1277b61ff505c6b, reason: "primer build"}
 retana_ui:
   sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
   registry_source: git-sha
-tests: {files: 242, passed: 737}
+tests: {files: 242, passed: 740}
 plan: ui/specs/testimonial-spotlight.md
 docs: docs/testimonial-spotlight.md
 family_contract: contracts/testimonial-spotlight.contract.tsx
