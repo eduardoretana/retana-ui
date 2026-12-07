@@ -1,0 +1,44 @@
+{
+  "manyEnd": {
+    "tabs": 12,
+    "selected": "ZC\nZoe Contadores\nMostra",
+    "inside": true,
+    "item": {
+      "left": 82,
+      "right": 370
+    },
+    "rail": {
+      "left": 16,
+      "right": 374
+    },
+    "scroll": 3194
+  },
+  "twentyFourEnd": {
+    "tabs": 24,
+    "selected": "P2\nPersona 24\nArchivo · ",
+    "inside": true,
+    "item": {
+      "left": 162,
+      "right": 450
+    },
+    "rail": {
+      "left": 96,
+      "right": 454
+    },
+    "scroll": 6746
+  },
+  "twentyFourArrows": {
+    "tabs": 24,
+    "selected": "P2\nPersona 24\nArchivo · ",
+    "inside": true,
+    "item": {
+      "left": 162,
+      "right": 450
+    },
+    "rail": {
+      "left": 96,
+      "right": 454
+    },
+    "scroll": 6746
+  }
+}

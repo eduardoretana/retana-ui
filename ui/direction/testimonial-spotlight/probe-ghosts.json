@@ -1,0 +1,462 @@
+{
+  "expect": 0,
+  "max": 0,
+  "rows": [
+    {
+      "scene": "filled",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "selected-last",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "empty",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "loading",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "error",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "single",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "many",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "long-quote",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "no-avatar",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "no-metric",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "partial",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "i18n-long",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "rtl",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "en",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "narrow",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "reduced",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "controlled",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "side",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "dark",
+      "theme": "light",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "filled",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "selected-last",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "empty",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "loading",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "error",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "single",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "many",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "long-quote",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "no-avatar",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "no-metric",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "partial",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "i18n-long",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "rtl",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "en",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "narrow",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "reduced",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "controlled",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "side",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "dark",
+      "theme": "light",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "filled",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "selected-last",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "empty",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "loading",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "error",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "single",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "many",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "long-quote",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "no-avatar",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "no-metric",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "partial",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "i18n-long",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "rtl",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "en",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "narrow",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "reduced",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "controlled",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "side",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "dark",
+      "theme": "dark",
+      "width": 1280,
+      "visible": 0
+    },
+    {
+      "scene": "filled",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "selected-last",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "empty",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "loading",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "error",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "single",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "many",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "long-quote",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "no-avatar",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "no-metric",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "partial",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "i18n-long",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "rtl",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "en",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "narrow",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "reduced",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "controlled",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "side",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    },
+    {
+      "scene": "dark",
+      "theme": "dark",
+      "width": 390,
+      "visible": 0
+    }
+  ]
+}

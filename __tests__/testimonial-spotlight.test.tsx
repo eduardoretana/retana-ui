@@ -101,14 +101,22 @@ describe("testimonial spotlight", () => {
     const user = userEvent.setup()
     render(ui())
     const tabs = screen.getAllByRole("tab")
+    const seen: Element[] = []
+    const original = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = function scroll(this: Element) {
+      seen.push(this)
+    }
     tabs[0]!.focus()
     await user.keyboard("{ArrowRight}")
+    expect(seen.at(-1)).toBe(tabs[1])
     expect(tabs[1]).toHaveFocus()
     expect(tabs[1]).toHaveAttribute("aria-selected", "true")
     await user.keyboard("{End}")
+    expect(seen.at(-1)).toBe(tabs.at(-1))
     expect(tabs[3]).toHaveFocus()
     await user.keyboard("{Home}")
     expect(tabs[0]).toHaveFocus()
+    HTMLElement.prototype.scrollIntoView = original
     const down = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })
     tabs[0]!.dispatchEvent(down)
     expect(down.defaultPrevented).toBe(false)

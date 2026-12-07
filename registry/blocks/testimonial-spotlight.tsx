@@ -176,7 +176,7 @@ function Person({ item }: { item: SpotlightItem }) {
     <figcaption data-slot="testimonial-spotlight-author" className="flex min-w-0 items-center gap-3">
       <Avatar size="lg">
         {item.avatarSrc ? <AvatarImage src={item.avatarSrc} alt="" /> : null}
-        <AvatarFallback>
+        <AvatarFallback className="bg-muted text-foreground">
           {initials || <User aria-hidden="true" className="size-4" />}
         </AvatarFallback>
       </Avatar>
@@ -216,17 +216,24 @@ function MetricBlock({
       style={{ minWidth: `${ch}ch`, unicodeBidi: "isolate" }}
     >
       <p className="mb-1 max-w-full wrap-anywhere text-xs text-muted-foreground">{labels.metricOf(item.organization)}</p>
-      <AnimatedCounter
-        value={item.metric.value}
-        prefix={item.metric.prefix}
-        suffix={item.metric.suffix}
-        decimals={item.metric.decimals ?? 0}
-        label={item.metric.label}
-        locale={locale}
-        reduceMotion={live ? reduce : true}
-        className="min-w-max overflow-visible text-4xl"
-        classNames={{ value: "overflow-visible" }}
-      />
+      {live ? (
+        <AnimatedCounter
+          value={item.metric.value}
+          prefix={item.metric.prefix}
+          suffix={item.metric.suffix}
+          decimals={item.metric.decimals ?? 0}
+          label={item.metric.label}
+          locale={locale}
+          reduceMotion={reduce}
+          className="min-w-max overflow-visible text-4xl"
+          classNames={{ value: "overflow-visible" }}
+        />
+      ) : (
+        <span className="relative inline-flex min-w-max flex-col pb-1 text-4xl leading-none font-medium text-foreground tabular-nums" aria-hidden="true">
+          <span className="mb-2 block text-xs leading-normal font-normal text-muted-foreground">{item.metric.label}</span>
+          <span className="inline-flex min-w-max items-start whitespace-pre [--feather:0.16em] -my-(--feather) py-(--feather)">{text}</span>
+        </span>
+      )}
     </div>
   )
 }
@@ -335,6 +342,7 @@ export function TestimonialSpotlight({
     const target = tabs[next]
     if (!target || target === document.activeElement) return
     target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" })
   }
 
   const shell = (body: React.ReactNode) => (
@@ -458,7 +466,7 @@ export function TestimonialSpotlight({
                 >
                   <Avatar size="sm" aria-hidden="true">
                     {item.avatarSrc ? <AvatarImage src={item.avatarSrc} alt="" /> : null}
-                    <AvatarFallback>{initials || <User className="size-3" />}</AvatarFallback>
+                    <AvatarFallback className="bg-muted text-foreground">{initials || <User className="size-3" />}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1 text-start">
                     <span className="block wrap-anywhere">{item.author}</span>
