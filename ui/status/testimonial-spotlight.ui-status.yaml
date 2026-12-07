@@ -1,0 +1,28 @@
+schema: uis.status/v2
+ui_system: {version: 4.0.0}
+declaration: "UI_SYSTEM: APPLIES"
+cycle_state: AUDITORIA
+spec_id: testimonial-spotlight
+profile: STANDARD
+head: e7f4630a4d04f18c964ff37cd660faf7519df934
+head_note: "Commit de código de la ronda de correcciones. El commit que actualiza este archivo solo toca ui/status/."
+previous_heads:
+  - {sha: f671d45b917f7f9acbea1c70a1277b61ff505c6b, reason: "primer build: variantes A/B invertidas frente a la Spec §5 y E-1 dentro del contador"}
+retana_ui:
+  sha: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+  registry_source: git-sha
+tests: {files: 242, passed: 731}
+plan: ui/specs/testimonial-spotlight.md
+docs: docs/testimonial-spotlight.md
+family_contract: contracts/testimonial-spotlight.contract.tsx
+decision: "Eduardo, D4 «Sí autorizo el PR draft de testimonial-spotlight con la extensión E-1» (2026-12-07)"
+shadow_expires: 2027-03-31
+auditor: pendiente
+auditor_is_builder: false
+open_risks:
+  - id: D8
+    summary: "La cita anterior se reemplaza en el mismo frame. No hay una salida de opacidad de 120 ms superpuesta a la entrada de 220 ms."
+    cite: "spec: §4.3 M1. AC-8."
+  - id: AC-9-AC-18
+    summary: "La altura del sizer y el scrollWidth a 360 px se midieron en Chrome local (scroll delta 0 en las 19 escenas). Vitest no aserta layout: jsdom no tiene cajas. El job de CI no instala Chrome."
+    cite: "AC-9. AC-18."
