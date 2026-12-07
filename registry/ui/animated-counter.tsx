@@ -5,11 +5,11 @@
 import * as React from "react"
 import {
   AnimatePresence,
+  MotionConfigContext,
   animate,
   motion,
   useInView,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type MotionValue,
   type Variants,
@@ -17,6 +17,7 @@ import {
 
 import { cn } from "@/lib/utils"
 import { motionPresets } from "@/registry/retana/lib/motion"
+import { useMotionPreference } from "@/registry/retana/ui/motion-preference"
 
 export type AnimatedCounterClassNames = {
   root?: string
@@ -174,7 +175,12 @@ export function AnimatedCounter({
 }: AnimatedCounterProps) {
   const ref = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
-  const reduceMotion = !!useReducedMotion()
+  // Explicit motion-preference wins over the system query. MotionConfig
+  // "always" also reduces, so a preview toggle stops the roll. The default
+  // config value is "never" and must not hide the system query.
+  const motionConfig = React.useContext(MotionConfigContext)
+  const preferenceReduced = useMotionPreference()
+  const reduceMotion = motionConfig.reducedMotion === "always" || preferenceReduced
   const [previous, setPrevious] = React.useState(value)
   const [direction, setDirection] = React.useState(1)
   if (value !== previous) {
@@ -188,6 +194,7 @@ export function AnimatedCounter({
     <span
       ref={ref}
       data-slot="animated-counter"
+      data-motion={reduceMotion ? "reduce" : "off"}
       className={cn(
         "relative inline-flex min-w-0 flex-col text-3xl leading-none font-medium text-foreground tabular-nums",
         className,

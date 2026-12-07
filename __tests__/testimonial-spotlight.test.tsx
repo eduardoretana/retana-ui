@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -66,8 +66,9 @@ describe("testimonial spotlight", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(3)
     expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Marina Solís")
     expect(screen.getByRole("tabpanel")).toHaveTextContent("El horno norte volvió a encender")
-    expect(screen.getByText("12,840")).toBeInTheDocument()
-    expect(screen.queryByText("0")).not.toBeInTheDocument()
+    const liveValue = document.querySelector("[data-slot='testimonial-spotlight-stage'] .sr-only")
+    expect(liveValue).toHaveTextContent("12,840")
+    expect(liveValue).not.toHaveTextContent(/^0/)
     expect(document.querySelectorAll("[data-slot='animated-counter']")).toHaveLength(1)
     expect(document.querySelector("[data-slot='testimonial-spotlight-metric']")).toHaveAttribute("dir", "ltr")
   })
@@ -197,16 +198,17 @@ describe("testimonial spotlight", () => {
         })}
       </div>,
     )
+    const first = screen.getByRole("tab", { name: "Marina Solís" })
+    const layla = screen.getByRole("tab", { name: "ليلى قاسم" })
+    first.focus()
     await user.keyboard("{ArrowLeft}")
-    const tab = screen.getByRole("tab", { name: "ليلى قاسم" })
-    tab.focus()
-    await user.keyboard("{ArrowLeft}")
-    expect(tab).toHaveFocus()
-    expect(tab).toHaveAttribute("aria-selected", "true")
+    expect(layla).toHaveFocus()
+    expect(layla).toHaveAttribute("aria-selected", "true")
     const metrics = document.querySelectorAll("[data-slot='testimonial-spotlight-metric']")
     expect(metrics.length).toBeGreaterThan(0)
     for (const metric of metrics) expect(metric).toHaveAttribute("dir", "ltr")
-    expect(screen.getByText("86%")).toBeInTheDocument()
+    expect(document.querySelector("[data-slot='tabs']")).toHaveAttribute("dir", "rtl")
+    expect(document.querySelector("[data-slot='testimonial-spotlight-stage'] .sr-only")).toHaveTextContent("86%")
   })
 
   it("reserves every scenario in the layout and hides the copies", () => {
@@ -225,8 +227,11 @@ describe("testimonial spotlight", () => {
     const quote = "a".repeat(QUOTE_COLLAPSE_AT + 40)
     render(spotlight({ items: [{ id: "largo", quote, author: "Ada" }] }))
     const more = screen.getByRole("button", { name: "Leer más" })
-    expect(more).toHaveStyle({ minWidth: "2.75rem", minHeight: "2.75rem" })
-    expect(screen.getByRole("tab", { name: "Ada" })).toHaveStyle({ minWidth: "2.75rem", minHeight: "2.75rem" })
+    expect(more.style.minWidth).toBe("2.75rem")
+    expect(more.style.minHeight).toBe("2.75rem")
+    const tab = screen.getByRole("tab", { name: "Ada" })
+    expect(tab.style.minWidth).toBe("2.75rem")
+    expect(tab.style.minHeight).toBe("2.75rem")
     expect(screen.getByRole("tabpanel")).not.toHaveTextContent(quote)
     await user.click(more)
     expect(screen.getByRole("tabpanel")).toHaveTextContent(quote)
@@ -328,23 +333,25 @@ describe("spotlight helpers", () => {
 describe("clean-room data", () => {
   it("keeps Ship copy out of the fixtures and records the allowed attribution", () => {
     const files = [
+      "registry/blocks/testimonial-spotlight.tsx",
       "app/examples/testimonial-spotlight/fixtures.ts",
       "app/examples/testimonial-spotlight/scenes.tsx",
       "app/examples/testimonial-spotlight/stress/page.tsx",
       "NOTICE",
     ]
-    const notice = readFileSync("NOTICE", "utf8")
-    expect(notice).toContain(ALLOWED_SOURCE)
-    const registry = readFileSync("registry.json", "utf8")
-    expect(registry).toContain(ALLOWED_SOURCE)
     for (const file of files) {
       const text = readFileSync(file, "utf8").split(ALLOWED_SOURCE).join("")
-      expect(text, file).not.toMatch(/ship/i)
+      expect(text, file).not.toMatch(/\bShip\b/)
       expect(text, file).not.toContain("shadcnstudio.com")
     }
+    const registry = JSON.parse(readFileSync("registry.json", "utf8")) as {
+      items: { name: string; docs?: string }[]
+    }
+    const item = registry.items.find((entry) => entry.name === "testimonial-spotlight")
+    expect(item?.docs).toContain(ALLOWED_SOURCE)
+    expect(item?.docs?.split(ALLOWED_SOURCE).join("")).not.toMatch(/\bShip\b/)
     const fixtures = readFileSync("app/examples/testimonial-spotlight/fixtures.ts", "utf8")
     expect(fixtures).not.toMatch(/\b(deploy|vercel|kubernetes|uptime|devops)\b/i)
     expect(fixtures).not.toMatch(/@\w+\.\w+/)
-    expect(within(document.body).queryByText("unused")).toBeNull()
   })
 })

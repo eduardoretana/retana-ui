@@ -5380,7 +5380,8 @@
       ],
       "registryDependencies": [
         "badge",
-        "card"
+        "card",
+        "@retana/motion-preference"
       ],
       "categories": [
         "dashboard"
@@ -5844,7 +5845,9 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@retana/motion-preference"
+      ],
       "categories": [
         "content"
       ],
@@ -5894,7 +5897,7 @@
           }
         ]
       },
-      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion.",
+      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. The roll stops for the system prefers-reduced-motion query, for an explicit motion-preference of reduce, and when MotionConfig asks for reduced motion. An explicit full preference keeps the roll. Answer no if the CLI asks to overwrite motion-preference.",
       "files": [
         {
           "path": "registry/ui/animated-counter.tsx",
@@ -7911,7 +7914,8 @@
         "breadcrumb",
         "button",
         "dropdown-menu",
-        "tabs"
+        "tabs",
+        "@retana/motion-preference"
       ],
       "categories": [
         "block"
@@ -14729,7 +14733,8 @@
         "button",
         "card",
         "scroll-area",
-        "separator"
+        "separator",
+        "@retana/motion-preference"
       ],
       "categories": [
         "admin",
@@ -15059,7 +15064,8 @@
         "sidebar",
         "table",
         "textarea",
-        "tooltip"
+        "tooltip",
+        "@retana/motion-preference"
       ],
       "categories": [
         "admin",
@@ -15836,7 +15842,8 @@
       "registryDependencies": [
         "badge",
         "button",
-        "card"
+        "card",
+        "@retana/motion-preference"
       ],
       "categories": [
         "dashboard",
@@ -16877,7 +16884,8 @@
         "slider",
         "tabs",
         "textarea",
-        "tooltip"
+        "tooltip",
+        "@retana/motion-preference"
       ],
       "categories": [
         "dashboard",
@@ -32221,6 +32229,115 @@
           "path": "registry/lib/motion.ts",
           "type": "registry:lib",
           "target": "@lib/motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "testimonial-spotlight",
+      "type": "registry:block",
+      "title": "Testimonial spotlight",
+      "description": "A master-detail quote: choosing a profile swaps the citation and rolls the metric from the previous value.",
+      "author": "Eduardo Retana",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "tabs",
+        "avatar",
+        "@retana/empty-state",
+        "@retana/animated-counter",
+        "@retana/motion-preference"
+      ],
+      "categories": [
+        "block",
+        "content"
+      ],
+      "meta": {
+        "titleEs": "Testimonios en foco",
+        "descriptionEs": "Una cita grande cambia con el perfil y la métrica rueda desde el valor anterior.",
+        "preview": "app/examples/testimonial-spotlight/preview.tsx",
+        "previewHref": "/examples/testimonial-spotlight",
+        "scenes": [
+          "filled",
+          "empty",
+          "loading",
+          "error",
+          { "id": "single", "label": "Uno", "labelEn": "One" },
+          { "id": "dozen", "label": "Doce", "labelEn": "Twelve" },
+          { "id": "stress", "label": "Estrés", "labelEn": "Stress" },
+          { "id": "long", "label": "Cita larga", "labelEn": "Long quote" },
+          { "id": "no-avatar", "label": "Sin avatar", "labelEn": "No avatar" },
+          { "id": "no-metric", "label": "Sin métrica", "labelEn": "No metric" },
+          { "id": "incomplete", "label": "Incompleto", "labelEn": "Incomplete" },
+          { "id": "rtl", "label": "RTL", "labelEn": "RTL" },
+          { "id": "es-mx", "label": "es-MX", "labelEn": "es-MX" },
+          { "id": "en", "label": "EN", "labelEn": "EN" },
+          { "id": "narrow", "label": "390 px", "labelEn": "390 px" },
+          { "id": "reduced", "label": "Menos movimiento", "labelEn": "Reduced motion" },
+          { "id": "layout-b", "label": "Variante B", "labelEn": "Layout B" }
+        ],
+        "examples": [
+          {
+            "title": "Testimonios en foco",
+            "href": "/examples/testimonial-spotlight",
+            "description": "La cita cambia con el perfil. Las flechas mueven el foco y la selección."
+          },
+          {
+            "title": "Estrés",
+            "href": "/examples/testimonial-spotlight/stress",
+            "description": "Vacío, uno, veinticuatro, cita larga, 390 px, RTL y menos movimiento."
+          }
+        ],
+        "usage": "<TestimonialSpotlight label=\"Voces del taller\" items={items} />",
+        "api": [
+          {
+            "name": "items",
+            "type": "TestimonialSpotlightItem[]",
+            "description": "quote, author, id, and optional role, org, avatar, and metric. metric.label is required when a metric is present."
+          },
+          {
+            "name": "value / defaultValue / onValueChange",
+            "type": "string / callback",
+            "description": "Selected profile id. Omit value for internal state."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name of the profile tabs. Required."
+          },
+          {
+            "name": "layout",
+            "type": "\"a\" | \"b\"",
+            "description": "A places the profile grid beside the stage. B places it below. At 390 px both stack in one column."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "description": "Number locale for the metric. Default es-MX. Digits stay latn and ltr."
+          },
+          {
+            "name": "loading / error / onRetry",
+            "type": "boolean / string / callback",
+            "description": "Loading, error copy, and the retry action. Error wins over loading."
+          },
+          {
+            "name": "labels",
+            "type": "Partial<TestimonialSpotlightLabels>",
+            "description": "es-MX copy by default. testimonialSpotlightLabelsEn is the English set."
+          },
+          {
+            "name": "className / classNames",
+            "type": "string / TestimonialSpotlightClassNames",
+            "description": "Root class and slot classes: stage, quote, author, metric, list, tab."
+          }
+        ]
+      },
+      "docs": "idea/interacción inspirada en Ship (shadcn/studio, licencia comercial), implementación propia. Es un bloque de maestro-detalle, no un carrusel: no rota solo y el contador no arranca desde cero. La cita entra con opacidad y desplazamiento solo con puntero; con teclado o con menos movimiento no se desplaza. La métrica reutiliza animated-counter y, en RTL, sus dígitos van en dir ltr. Si el CLI pregunta si debe sobrescribir tabs, avatar, empty-state, animated-counter o motion-preference, responde no. La pieza no trae tema, cssVars ni colores fijos.",
+      "files": [
+        {
+          "path": "registry/blocks/testimonial-spotlight.tsx",
+          "type": "registry:component",
+          "target": "@ui/testimonial-spotlight.tsx"
         }
       ]
     }
