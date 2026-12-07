@@ -37,6 +37,13 @@ describe("AnimatedCounter", () => {
     expect(screen.getByText("Lotes").closest("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "reduce")
   })
 
+  it("keeps a leading space in the suffix so 18 min does not collapse", () => {
+    const { container } = render(<AnimatedCounter value={18} suffix=" min" />)
+    const value = container.querySelector("[data-slot='animated-counter-value']")
+    expect(value?.lastElementChild?.textContent).toBe(" min")
+    expect(container.querySelector(".sr-only")).toHaveTextContent("18 min")
+  })
+
   it("AC-16 keeps the suffix after the digits when an ancestor is rtl", () => {
     const { container } = render(
       <div dir="rtl">

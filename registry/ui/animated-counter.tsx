@@ -233,7 +233,7 @@ export function AnimatedCounter({
       ) : null}
       <span className="sr-only">{text}</span>
       <span data-slot="animated-counter-value" className={cn("inline-flex min-w-max items-start overflow-visible whitespace-nowrap select-none", classNames?.value)} aria-hidden="true">
-        {prefix ? <span className="inline-block overflow-x-clip">{prefix}</span> : null}
+        {prefix ? <span className="inline-block overflow-x-clip whitespace-pre">{prefix}</span> : null}
         <AnimatePresence initial={false}>
           {parts.map((part) =>
             "digit" in part ? (
@@ -257,7 +257,7 @@ export function AnimatedCounter({
             ),
           )}
         </AnimatePresence>
-        {suffix ? <span className="inline-block overflow-x-clip">{suffix}</span> : null}
+        {suffix ? <span className="inline-block overflow-x-clip whitespace-pre">{suffix}</span> : null}
       </span>
     </span>
   )

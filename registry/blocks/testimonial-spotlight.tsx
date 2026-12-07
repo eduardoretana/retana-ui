@@ -216,24 +216,17 @@ function MetricBlock({
       style={{ minWidth: `${ch}ch`, unicodeBidi: "isolate" }}
     >
       <p className="mb-1 max-w-full wrap-anywhere text-xs text-muted-foreground">{labels.metricOf(item.organization)}</p>
-      {live ? (
-        <AnimatedCounter
-          value={item.metric.value}
-          prefix={item.metric.prefix}
-          suffix={item.metric.suffix}
-          decimals={item.metric.decimals ?? 0}
-          label={item.metric.label}
-          locale={locale}
-          reduceMotion={reduce}
-          className="min-w-max overflow-visible text-4xl"
-          classNames={{ value: "overflow-visible" }}
-        />
-      ) : (
-        <span className="inline-flex min-w-max flex-col text-4xl leading-none font-medium tabular-nums" aria-hidden="true">
-          <span className="mb-2 text-xs font-normal text-muted-foreground">{item.metric.label}</span>
-          <span>{text}</span>
-        </span>
-      )}
+      <AnimatedCounter
+        value={item.metric.value}
+        prefix={item.metric.prefix}
+        suffix={item.metric.suffix}
+        decimals={item.metric.decimals ?? 0}
+        label={item.metric.label}
+        locale={locale}
+        reduceMotion={live ? reduce : true}
+        className="min-w-max overflow-visible text-4xl"
+        classNames={{ value: "overflow-visible" }}
+      />
     </div>
   )
 }

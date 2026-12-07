@@ -152,11 +152,15 @@ describe("testimonial spotlight", () => {
 
   it("keeps one counter node and has no second formatter in the block", () => {
     const { rerender } = render(ui())
-    const node = document.querySelector("[data-slot='animated-counter']")
+    const liveCounter = () =>
+      [...document.querySelectorAll("[data-slot='animated-counter']")].find(
+        (node) => !node.closest("[data-slot='testimonial-spotlight-sizer']"),
+      )
+    const node = liveCounter()
     expect(node).toBeTruthy()
     expect(document.querySelector("[data-slot='testimonial-spotlight-stage'] .sr-only")).toHaveTextContent("62%")
     rerender(ui({ defaultValue: "ramiro" }))
-    expect(document.querySelector("[data-slot='animated-counter']")).toBe(node)
+    expect(liveCounter()).toBe(node)
     const source = readFileSync("registry/blocks/testimonial-spotlight.tsx", "utf8")
     expect(source).not.toMatch(/Intl\.NumberFormat|useMotionValue/)
     expect(source).toContain("@/registry/retana/ui/animated-counter")
@@ -166,7 +170,11 @@ describe("testimonial spotlight", () => {
   it("jumps the counter when the explicit preference is reduce", () => {
     setMotionPreference("reduce")
     render(ui())
-    expect(document.querySelector("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "reduce")
+    expect(
+      [...document.querySelectorAll("[data-slot='animated-counter']")].find(
+        (node) => !node.closest("[data-slot='testimonial-spotlight-sizer']"),
+      ),
+    ).toHaveAttribute("data-motion", "reduce")
   })
 
   it("reserves a sizer copy per profile and omits it for one item", () => {
@@ -333,6 +341,29 @@ describe("testimonial spotlight", () => {
     )
     const metric = document.querySelector("[data-slot='testimonial-spotlight-metric']")
     expect(metric).toHaveAttribute("dir", "ltr")
-    expect(metric?.querySelector(".sr-only")).toHaveTextContent("900 min")
+    expect(metric?.querySelector(".sr-only")?.textContent).toBe("900 min")
+  })
+
+  it("keeps the space in 18 min on the live counter", () => {
+    render(ui({ defaultValue: "ramiro" }))
+    const counter = [...document.querySelectorAll("[data-slot='animated-counter']")].find(
+      (node) => !node.closest("[data-slot='testimonial-spotlight-sizer']"),
+    )
+    expect(counter?.querySelector(".sr-only")?.textContent).toBe("18 min")
+    expect(counter?.querySelector("[data-slot='animated-counter-value']")?.lastElementChild?.textContent).toBe(" min")
+  })
+
+  it("AC-12 renders 24 profiles without dropping a tab", () => {
+    const crowd = Array.from({ length: 24 }, (_, index) => ({
+      id: `n-${index}`,
+      quote: "El lote salió parejo.",
+      author: `Persona ${index + 1}`,
+      role: "Archivo",
+      organization: "Logística Naranjo",
+      metric: { value: index + 1, suffix: "%", label: "trámites" },
+    }))
+    render(ui({ items: crowd }))
+    expect(screen.getAllByRole("tab")).toHaveLength(24)
+    expect(screen.getByRole("tab", { name: /Persona 24/ })).toBeInTheDocument()
   })
 })
