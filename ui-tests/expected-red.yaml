@@ -94,3 +94,23 @@
       signatures:
         - "MB-CARD-CONTRAST: every text on the hover card reaches 4.5:1 in light"
         - "MB-CARD-CONTRAST: every text on the active card reaches 4.5:1 in light"
+- schema: uis.expected-red/v1
+  spec_id: testimonial-spotlight
+  profile: STANDARD
+  green_forbidden: true
+  note: "Rojo del commit 2deb9e6, anterior al build f671d45. Las pruebas se escribieron contra una pieza que todavía no existía: el import no resolvía y las aserciones de tablist, contador y estados no encontraban nodos."
+  red_on: 2deb9e6a16ef0897b811bdf0510d0a016af6f5bd
+  commands:
+    - name: pieza
+      run: pnpm exec vitest run __tests__/testimonial-spotlight.test.tsx
+      exit: 1
+      log: ui-tests/logs/testimonial-spotlight.expected-red.log
+  signatures:
+    - TS-SELECT
+    - TS-CONTROLLED
+    - TS-AXE
+    - TS-KEYS-H
+    - TS-ANNOUNCE-ONCE
+    - TS-COUNTER-REUSE
+    - TS-CLAMP
+    - TS-SSR

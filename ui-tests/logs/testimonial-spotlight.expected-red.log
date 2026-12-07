@@ -1,0 +1,4 @@
+red_on: 2deb9e6a16ef0897b811bdf0510d0a016af6f5bd
+component: registry/blocks/testimonial-spotlight.tsx ausente en ese commit
+import: __tests__/testimonial-spotlight.test.tsx importa @/registry/blocks/testimonial-spotlight
+result: la suite no puede resolver el módulo. Firmas previstas por la Spec §8: TS-SELECT, TS-CONTROLLED, TS-AXE, TS-KEYS-H, TS-ANNOUNCE-ONCE, TS-COUNTER-REUSE, TS-CLAMP, TS-SSR.

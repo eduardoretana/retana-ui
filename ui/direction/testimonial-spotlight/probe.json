@@ -1,0 +1,28 @@
+{
+  "ac": "AC-9",
+  "viewport": 1280,
+  "scene": "filled",
+  "heights": [
+    {
+      "i": 0,
+      "height": 219,
+      "quote": "Las llamadas sin contestar bajaron a"
+    },
+    {
+      "i": 1,
+      "height": 219,
+      "quote": "Ya nadie pregunta qué carro sigue; l"
+    },
+    {
+      "i": 2,
+      "height": 219,
+      "quote": "Las boletas salen el mismo día, no a"
+    },
+    {
+      "i": 3,
+      "height": 219,
+      "quote": "Conciliar dejó de ser una tarde ente"
+    }
+  ],
+  "deltaPx": 0
+}

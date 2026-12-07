@@ -1,0 +1,50 @@
+{
+  "viewport": 1280,
+  "measure": "item.left >= rail.left - 1 && item.right <= rail.right + 1",
+  "cases": [
+    {
+      "label": "Veinticuatro ancho",
+      "tabs": 24,
+      "dir": "ltr",
+      "arrow": "ArrowRight",
+      "steps": 23,
+      "clipped": 0,
+      "back": { "key": "ArrowLeft", "steps": 8, "clipped": 0 },
+      "end": { "inside": true, "width": 288, "scroll": 6016 },
+      "home": { "inside": true, "width": 288, "scroll": 4 }
+    },
+    {
+      "label": "Veinticuatro ancho",
+      "tabs": 24,
+      "dir": "rtl",
+      "arrow": "ArrowLeft",
+      "steps": 23,
+      "clipped": 0,
+      "back": { "key": "ArrowRight", "steps": 8, "clipped": 0 },
+      "end": { "inside": true, "width": 288, "scroll": 6016 },
+      "home": { "inside": true, "width": 288, "scroll": 4 }
+    },
+    {
+      "label": "Ciento veinte",
+      "tabs": 120,
+      "dir": "ltr",
+      "arrow": "ArrowRight",
+      "steps": 119,
+      "clipped": 0,
+      "back": { "key": "ArrowLeft", "steps": 8, "clipped": 0 },
+      "end": { "inside": true, "width": 288, "scroll": 34432 },
+      "home": { "inside": true, "width": 288, "scroll": 4 }
+    },
+    {
+      "label": "Ciento veinte",
+      "tabs": 120,
+      "dir": "rtl",
+      "arrow": "ArrowLeft",
+      "steps": 119,
+      "clipped": 0,
+      "back": { "key": "ArrowRight", "steps": 8, "clipped": 0 },
+      "end": { "inside": true, "width": 288, "scroll": 34432 },
+      "home": { "inside": true, "width": 288, "scroll": 4 }
+    }
+  ]
+}

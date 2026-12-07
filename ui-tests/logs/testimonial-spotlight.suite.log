@@ -1,0 +1,7 @@
+cmd: pnpm test
+exit: 0
+files: 242
+passed: 740
+failed: 0
+code: b4ba34bc24791601a89d4b33017d055941b6cafe
+note: 740 pruebas. El teclado deja la pestaña activa completa a 1280 con 24 y 120 perfiles, en LTR y RTL. public/r incluye el pb-1 del sizer.

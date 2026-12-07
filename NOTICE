@@ -983,3 +983,11 @@ maplibre-gl also carries code from mapbox-gl-js v1.13 and earlier
 the npm package. No tile provider is bundled. Hosts that use CARTO basemaps
 bring their own API key and follow CARTO's terms (attribution visible,
 commercial cap of 1M tiles per month, no tile cache or proxy).
+
+---
+
+testimonial-spotlight
+
+Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea, el layout y la interacción; no se copió código, textos, nombres, cifras ni assets.
+
+The template was not purchased, downloaded, or ported. The piece inherits the host shadcn theme.

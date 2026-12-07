@@ -1,0 +1,123 @@
+# knowledge/rules.yaml — ui-system 3.4.1 (semilla F2; ARCHITECTURE.md §7)
+# Fuente de verdad de reglas citables como `rule:<id>`. La prosa de rules/*.md se generará desde aquí (F2).
+# Esta semilla solo trae las reglas que introduce 3.3.0 (S30) y los ids de los checks deterministas (S32)
+# y de proceso (S28, S29, S31, S34). Las reglas RUI-* de rules/*.md se migran en F2.
+# 3.4.0 añade S36–S39 (componentes, refactor con IA, sobreingeniería, contrato LSP). `status: deferred` = entra
+# como guía/juicio, sin check automático todavía (YAGNI aplicado a la propuesta; ARCHITECTURE §8.7.5).
+# Atribución: RUI-TOKEN/RADIUS/ELEV/TYPE/HEIGHT/DARK-001 adaptan reglas de
+# shadcn-ui/ui@2d3f1cd skills/shadcn/design-system.md, Step 4–5 (MIT, (c) shadcn).
+# Categoría del veredicto (verdict.schema.json $defs/category). (ui-auditor 1.2.2) Una regla sin `category` usa este mapeo:
+#   RUI-TOKEN/RADIUS/ELEV/TYPE/HEIGHT/DARK/COLOR → tokens · RUI-CONTRAST, WCAG-* → a11y · RUI-REUSE, UIS-COMP-OCP, UIS-CATALOG-GAP → reutilizacion
+#   RUI-ANIM-PERF-* → rendimiento (3.4.1)
+#   UIS-COMP-DIP, UIS-YAGNI-*, UIS-KISS-001 → arquitectura · UIS-REFACTOR-*, UIS-DESIGN/COVERAGE → proceso · DIR-CITE → direccion
+schema: uis.rules/v1
+ui_system_version: 3.4.1
+rules:
+  # ---- S30: reglas de tokens ----
+  - id: RUI-TOKEN-001
+    title: Conservar el espacio de color de la fuente
+    description: >-
+      El valor de color se copia en el espacio en que lo define tokens.json (hex, rgb, oklch). Prohibido
+      convertir hex↔OKLCH (u otro espacio) al mapear a variables del host o al generar DESIGN.md, salvo
+      registro explícito en token-map.md (columna `transform`) con razón.
+    severity: major
+    check: lint
+    check_tool: "design_render.mjs --check (DESIGN.md) + revisión de token-map.md"
+    origin: {source: "shadcn-ui/ui@2d3f1cd design-system.md Step 4", date: 2026-10-09, finding: "REPORT shadcn §5"}
+    status: active
+  - id: RUI-RADIUS-001
+    title: Radios fijados por paso
+    description: >-
+      Cada paso de radio (--radius-sm…) se fija con su valor en `@theme inline`, sin multiplicadores de
+      --radius, y token-map.md dice qué componente usa cada paso. En el código solo se usan clases
+      `rounded-<paso>` de la escala; prohibidos valores arbitrarios `rounded-[…]`. En CSS (módulos o globales) el
+      radio se escribe `var(--radius-<paso>)`; un círculo usa `var(--radius-full)`.
+    severity: major
+    severity_note: >-
+      (ui-auditor 1.2.2, aptitud P5–P7) `border-radius: 50%` en un elemento 1:1 (avatar, punto, badge circular) es
+      geométricamente igual a `full`: hallazgo **minor** con fingerprint `RUI-RADIUS-001:percent-circle` (consistencia;
+      sugerir `var(--radius-full)`), nunca major. `50%` en un elemento no cuadrado, cualquier otro literal (px, rem) o un
+      paso fuera de la escala sí es **major** (`RUI-RADIUS-001:radius-off-scale`). token_scale.mjs solo ve clases
+      `rounded-*`; el literal en CSS es juicio con cita.
+    check: lint
+    check_tool: auditor/tools/token_scale.mjs
+    origin: {source: "shadcn-ui/ui@2d3f1cd design-system.md Step 4", date: 2026-10-09}
+    status: active
+  - id: RUI-ELEV-001
+    title: Elevación verbatim
+    description: >-
+      Las sombras se declaran en `@theme` (no inline) copiadas tal cual del token (multicapa incluida);
+      si la marca es solo hairline, `--shadow-xs: 0 0 #0000`. En el código solo `shadow-<paso>` de la escala.
+    severity: major
+    check: lint
+    check_tool: auditor/tools/token_scale.mjs
+    origin: {source: "shadcn-ui/ui@2d3f1cd design-system.md Step 4", date: 2026-10-09}
+    status: active
+  - id: RUI-TYPE-001
+    title: Escala tipográfica como utilidades type-*
+    description: >-
+      La escala tipográfica de marca se expone como `@utility type-<rol>`. Prohibido definir `--text-<custom>`
+      propio: tailwind-merge (cn()) trata `text-<custom>` como color y descarta una de las clases al juntarlas.
+      Las `--text-xs…9xl` de Tailwind siguen permitidas.
+    severity: major
+    check: lint
+    check_tool: auditor/tools/token_scale.mjs
+    origin: {source: "shadcn-ui/ui@2d3f1cd design-system.md Step 4", date: 2026-10-09}
+    status: active
+  - id: RUI-HEIGHT-001
+    title: Alturas de control coherentes
+    description: >-
+      Las alturas de control (button, input, input-group, select, toggle…) se mueven juntas: un cambio de
+      altura en uno se aplica a todos los del mismo tamaño, y token-map.md lista los archivos/clases afectados.
+    severity: minor
+    check: manual
+    origin: {source: "shadcn-ui/ui@2d3f1cd design-system.md Step 5 ('control heights move together')", date: 2026-10-09}
+    status: active
+  - id: RUI-DARK-001
+    title: Modo oscuro derivado se declara
+    description: >-
+      Si la marca no define modo oscuro y el proyecto lo usa, tokens.json declara
+      `$extensions["retana.dark"].derived: true`, DESIGN.md lo lista en Known Gaps y el contraste del modo
+      se mide en navegador. Un token sin valor dark con `derived: false` es error.
+    severity: major
+    check: test
+    check_tool: "auditor/tools/contrast_pairs.mjs + tools/design_render.mjs"
+    origin: {source: "shadcn-ui/ui@2d3f1cd design-system.md Step 4", date: 2026-10-09}
+    status: active
+  # ---- S32: ids de checks deterministas (citables como rule:) ----
+  - {id: RUI-CONTRAST-001, title: "Contraste por par de roles ≥ mínimo (4.5 texto, 3 UI/texto grande) en cada modo", severity: major, severity_note: "blocker si texto < 3:1 (AUDITOR.md §7)", check: test, check_tool: auditor/tools/contrast_pairs.mjs, origin: {source: "color-pair.tsx shadcn@2d3f1cd (MIT)", date: 2026-10-09}, status: active}
+  - {id: UIS-COVERAGE-001, title: "Página de estrés muestra cada componente requerido con cada estado fijado (data-preview)", severity: major, check: test, check_tool: auditor/tools/component_coverage.mjs, origin: {source: "showcase-coverage.mjs shadcn@2d3f1cd (MIT)", date: 2026-10-09}, status: active}
+  - {id: UIS-LAYOUT-001, title: "Sin overflow horizontal a 375 y 1280 px", severity: major, check: test, check_tool: auditor/tools/layout_probe.mjs, origin: {source: "design-system.md Step 7 shadcn@2d3f1cd (MIT)", date: 2026-10-09}, status: active}
+  - {id: UIS-LAYOUT-002, title: "La página carga en scrollY === 0", severity: minor, check: test, check_tool: auditor/tools/layout_probe.mjs, origin: {source: "design-system.md Step 7 shadcn@2d3f1cd (MIT)", date: 2026-10-09}, status: active}
+  - {id: UIS-CONSOLE-001, title: "Sin errores de consola al cargar", severity: minor, check: test, check_tool: auditor/tools/layout_probe.mjs, origin: {source: "design-system.md Step 7 shadcn@2d3f1cd (MIT)", date: 2026-10-09}, status: active}
+  # ---- Proceso (S28, S29, S31, S34) ----
+  - {id: UIS-DESIGN-001, title: "DESIGN.md = render(tokens.json) con el tokens_sha256 vigente; nunca editado a mano; Known Gaps presente", severity: major, check: lint, check_tool: "tools/design_render.mjs --check", origin: {source: "S28", date: 2026-10-09}, status: active}
+  - {id: UIS-TOKENMAP-001, title: "token-map.md existe antes de BUILD y cada rol cita token: de tokens.json", severity: major, check: manual, origin: {source: "S29", date: 2026-10-09}, status: active}
+  - {id: UIS-DONT-001, title: "Cada Don't tiene rule_id + check y el Auditor lo responde uno por uno", severity: major, check: test, check_tool: auditor/tools/check_verdict.py (S15), origin: {source: "S31", date: 2026-10-09}, status: active}
+  - {id: UIS-PRESET-001, title: "Preset/style de shadcn solo en explore de proyecto nuevo; nunca pisa tokens existentes", severity: blocker, check: manual, origin: {source: "S34", date: 2026-10-09}, status: active}
+  # ---- S36: reglas de componentes (Builder; ARCHITECTURE §8.7.1) ----
+  - {id: UIS-COMP-ISP-001, title: "Componente con ≤10 props propias y ≤3 booleanas de layout, o rule-exception en build-log", severity: minor, severity_note: "guía en SKILL.md; umbral sin calibrar: se mide en 2 ciclos antes de volverlo check (component_lint --props DIFERIDO)", check: manual, origin: {source: "S36 / research/solid-ia GUIA.md ISP", date: 2026-10-09}, status: deferred}
+  - {id: UIS-COMP-OCP-001, title: "Ningún archivo de @retana/* copiado o modificado en el host; variación en wrapper local con mapa tipado de variantes (Record tipado o cva, a elección del proyecto) o candidato extension", severity: major, check: lint, check_tool: "auditor/tools/component_lint.mjs --fork <retana-manifest.json> (sha256 contra @retana@sha)", origin: {source: "S36 / GUIA.md OCP", date: 2026-10-09}, status: active}
+  - {id: UIS-COMP-DIP-001, title: "components/**, hooks/** y _components/** no importan @supabase/* ni lib/data/*.supabase", severity: major, check: lint, check_tool: "eslint no-restricted-imports en components/** si el host ya usa ESLint (preferido, KISS); si no, auditor/tools/component_lint.mjs --imports", origin: {source: "S36 / GUIA.md DIP", date: 2026-10-09}, status: active}
+  - {id: UIS-COMP-DIP-002, title: "Cada puerto de datos usado en UI tiene implementación en memoria usada por pruebas o página de estrés", severity: minor, check: manual, origin: {source: "S36", date: 2026-10-09}, status: deferred}
+  # ---- S37: refactor con IA en FIX (STATE.md G-FIX-REFACTOR, F47; ARCHITECTURE §8.7.2) ----
+  - {id: UIS-REFACTOR-001, title: "Refactor en FIX trae tests de caracterización que pasan en el head base (commit propio, solo tests)", severity: major, severity_note: "blocker si el refactor toca reglas de negocio sin caracterización", check: test, check_tool: "auditor/tools/fixlog_check.mjs --repo <clon> --cmd <suite> (reejecuta)", origin: {source: "S37 / GUIA.md §refactor con IA", date: 2026-10-09}, status: active}
+  - {id: UIS-REFACTOR-002, title: "Cada commit del refactor ≤300 líneas o justificado, con suite verde y log sha256; sin cambios de contrato no pedidos; prompt registrado", severity: minor, check: lint, check_tool: auditor/tools/fixlog_check.mjs, origin: {source: "S37", date: 2026-10-09}, status: active}
+  - {id: UIS-REFACTOR-003, title: "Reglas de negocio tocadas listadas con su test + prueba de mordida registrada (exit≠0 y revert)", severity: major, check: manual, check_tool: "auditor/tools/fixlog_check.mjs (estructura; la mordida solo por log)", origin: {source: "S37", date: 2026-10-09}, status: active}
+  # ---- S38: anti-sobreingeniería (Auditor; nunca blocker; ARCHITECTURE §8.7.3) ----
+  - {id: UIS-YAGNI-001, title: "Abstracción nueva con un solo uso y sin doble de prueba", severity: minor, check: manual, severity_note: "juicio con cita archivo:línea; probe DIFERIDO (grafo de llamadas)", origin: {source: "S38 / GUIA.md YAGNI", date: 2026-10-09}, status: active}
+  - {id: UIS-YAGNI-002, title: "Factory/Strategy nueva sin segundo caso real (código, prueba o AC de la Spec)", severity: minor, check: test, check_tool: auditor/tools/overeng_probe.mjs, origin: {source: "S38 / GUIA.md Strategy/Factory", date: 2026-10-09}, status: active}
+  - {id: UIS-YAGNI-003, title: "Candidato propuesto a retana-ui con <2 usos reales (contradice C13: 2.º proyecto)", severity: major, check: test, check_tool: "auditor/tools/overeng_probe.mjs --candidates", origin: {source: "S38 + C13", date: 2026-10-09}, status: active}
+  - {id: UIS-KISS-001, title: "Parámetro/prop opcional nuevo que ningún llamador usa; capas pass-through; generics o config innecesarios", severity: minor, check: manual, severity_note: "juicio con cita; probe DIFERIDO", origin: {source: "S38 / GUIA.md KISS", date: 2026-10-09}, status: active}
+  # ---- (ui-auditor 1.2.2) hueco de catálogo: id que el Auditor ya emitía en la aptitud (P6) sin estar registrado ----
+  - {id: UIS-CATALOG-GAP-001, title: "Necesidad de UI resuelta en local sin pieza en registry.json@<retana_ui.sha> ni candidato del Lead: registrar el hueco", severity: minor, check: manual, category: reutilizacion, citation: "catalog-gap:<item>", severity_note: "minor siempre; si existe la pieza en el catálogo no es hueco sino RUI-REUSE-001 (major). Fingerprint UIS-CATALOG-GAP-001:<item>", origin: {source: "AUDITOR §7 (catalog-gap) y §10; STATE F36", date: 2026-10-10}, status: active}
+  # ---- S39: contrato LSP por familia (retana-ui; ARCHITECTURE §10.1) ----
+  - {id: RUI-CONTRACT-001, title: "Pieza/variante que sustituye a otra de su familia pasa contracts/<familia>.contract.tsx", severity: blocker, severity_note: "blocker solo para promoción; en ciclo de host es major si el candidato declara familia. Piloto 3.4.0: solo Button (templates/contracts/)", check: test, check_tool: "retana-ui: pnpm test:contracts (fuera del hub; plantilla en templates/contracts/button.contract.tsx)", origin: {source: "S39 / GUIA.md LSP (research/solid-ia/ejemplo/paso-4-factory-lsp)", date: 2026-10-09}, status: active}
+  # ---- S40 (3.4.1): rendimiento de animación (Builder §7.14; Auditor paso 5.2.12). Excepción: rule-exception en la línea ----
+  - {id: RUI-ANIM-PERF-001, title: "Nunca transition: all (ni transition-all, ni transition sin propiedad): listar las propiedades exactas", severity: major, category: rendimiento, check: lint, check_tool: auditor/tools/anim_perf_lint.mjs, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}
+  - {id: RUI-ANIM-PERF-002, title: "No animar propiedades de layout (width/height/top/left/margin/padding/inset/gap/font-size…): scale()/translate()", severity: major, category: rendimiento, severity_note: "excepción citada para height:auto de acordeón u otro caso medido", check: lint, check_tool: auditor/tools/anim_perf_lint.mjs, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}
+  - {id: RUI-ANIM-PERF-003, title: "No animar box-shadow: filter: drop-shadow() u opacidad de una capa con la sombra", severity: minor, category: rendimiento, severity_note: "no ve la lista por defecto de la clase transition de Tailwind", check: lint, check_tool: auditor/tools/anim_perf_lint.mjs, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}
+  - {id: RUI-ANIM-PERF-004, title: "blur() animado < 20px (2–5px para suavizar un crossfade)", severity: minor, category: rendimiento, check: lint, check_tool: auditor/tools/anim_perf_lint.mjs, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}
+  - {id: RUI-ANIM-PERF-005, title: "En handlers por frame (rAF, pointer, scroll, drag) no escribir variables CSS heredadas: transform directo en el elemento", severity: minor, category: rendimiento, severity_note: "señal: el lint marca setProperty('--…')/style '--…' dinámico en un archivo con handler por frame; el Auditor confirma con cita", check: lint, check_tool: auditor/tools/anim_perf_lint.mjs, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}
+  - {id: RUI-ANIM-PERF-006, title: "will-change solo en el elemento que anima, con transform/opacity; nunca en *, html, body o :root", severity: minor, category: rendimiento, check: lint, check_tool: auditor/tools/anim_perf_lint.mjs, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}
+  - {id: RUI-ANIM-PERF-007, title: "Sin setState por frame; movimiento que corre durante navegación/carga va en CSS o WAAPI, no en rAF", severity: minor, category: rendimiento, severity_note: "juicio con cita archivo:línea; 'verificado desde código' vs 'requiere grabación en dispositivo' se declara en observations", check: manual, origin: {source: "emilkowalski/skills@2d22863 skills/animation-performance (MIT)", date: 2026-10-11}, status: active}

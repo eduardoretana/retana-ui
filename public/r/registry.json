@@ -5894,7 +5894,7 @@
           }
         ]
       },
-      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. Motion is skipped when the reader prefers reduced motion.",
+      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. reduceMotion, when set, overrides the system prefers-reduced-motion query (E-1). Omit it and the roll still follows the system query. The caller passes an explicit motion-preference or a preview MotionConfig.",
       "files": [
         {
           "path": "registry/ui/animated-counter.tsx",
@@ -32221,6 +32221,125 @@
           "path": "registry/lib/motion.ts",
           "type": "registry:lib",
           "target": "@lib/motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "testimonial-spotlight",
+      "type": "registry:block",
+      "title": "Testimonial spotlight",
+      "description": "A master-detail quote: choosing a profile swaps the citation and rolls the metric from the previous value.",
+      "author": "Eduardo Retana",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "tabs",
+        "avatar",
+        "skeleton",
+        "button",
+        "@retana/animated-counter",
+        "@retana/empty-state",
+        "@retana/motion-preference"
+      ],
+      "categories": [
+        "block",
+        "content"
+      ],
+      "meta": {
+        "titleEs": "Testimonio destacado",
+        "descriptionEs": "Cita y métrica grandes con un selector de perfiles; al elegir otro, cambian y la métrica vuelve a contar.",
+        "preview": "app/examples/testimonial-spotlight/preview.tsx",
+        "previewHref": "/examples/testimonial-spotlight",
+        "scenes": [
+          "filled",
+          { "id": "selected-last", "label": "Último elegido", "labelEn": "Last selected" },
+          "empty",
+          "loading",
+          "error",
+          { "id": "single", "label": "Un testimonio", "labelEn": "One" },
+          { "id": "many", "label": "Muchos", "labelEn": "Many" },
+          { "id": "long-quote", "label": "Cita larga", "labelEn": "Long quote" },
+          { "id": "no-avatar", "label": "Sin avatar", "labelEn": "No avatar" },
+          { "id": "no-metric", "label": "Sin métrica", "labelEn": "No metric" },
+          { "id": "partial", "label": "Campos incompletos", "labelEn": "Partial fields" },
+          { "id": "i18n-long", "label": "Textos largos", "labelEn": "Long text" },
+          { "id": "rtl", "label": "RTL", "labelEn": "RTL" },
+          { "id": "en", "label": "English", "labelEn": "English" },
+          { "id": "narrow", "label": "390 px", "labelEn": "390 px" },
+          { "id": "reduced", "label": "Movimiento reducido", "labelEn": "Reduced motion" },
+          { "id": "controlled", "label": "Controlado", "labelEn": "Controlled" },
+          { "id": "side", "label": "Variante B", "labelEn": "Side" },
+          { "id": "dark", "label": "Oscuro", "labelEn": "Dark" }
+        ],
+        "examples": [
+          {
+            "title": "Testimonios en foco",
+            "href": "/examples/testimonial-spotlight",
+            "description": "La cita cambia con el perfil. Las flechas mueven el foco y la selección."
+          },
+          {
+            "title": "Estrés",
+            "href": "/examples/testimonial-spotlight/stress",
+            "description": "Vacío, uno, veinticuatro, cita larga, 390 px, RTL y menos movimiento."
+          }
+        ],
+        "usage": "<TestimonialSpotlight label=\"Voces del taller\" items={items} />",
+        "api": [
+          {
+            "name": "items",
+            "type": "TestimonialSpotlightItem[]",
+            "description": "quote, author, id, and optional role, org, avatar, and metric. metric.label is required when a metric is present."
+          },
+          {
+            "name": "value / defaultValue / onValueChange",
+            "type": "string / callback",
+            "description": "Selected profile id. Omit value for internal state."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name of the profile tabs. Required."
+          },
+          {
+            "name": "layout",
+            "type": "\"a\" | \"b\"",
+            "description": "A places the profile grid beside the stage. B places it below. At 390 px both stack in one column."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "description": "Number locale for the metric. Default es-MX. Digits stay latn and ltr."
+          },
+          {
+            "name": "loading / error / onRetry",
+            "type": "boolean / string / callback",
+            "description": "Loading, error copy, and the retry action. Error wins over loading."
+          },
+          {
+            "name": "labels",
+            "type": "Partial<TestimonialSpotlightLabels>",
+            "description": "es-MX copy by default. testimonialSpotlightLabelsEn is the English set."
+          },
+          {
+            "name": "className / classNames",
+            "type": "string / TestimonialSpotlightClassNames",
+            "description": "Root class and slot classes: stage, quote, author, metric, list, tab."
+          }
+        ]
+      },
+      "docs": "Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea, el layout y la interacción; no se copió código, textos, nombres, cifras ni assets. Es maestro-detalle, no un carrusel. La extensión E-1 es la prop reduceMotion de animated-counter; esta pieza le pasa la preferencia explícita de motion-preference y MotionConfig always. Si el CLI pregunta si debe sobrescribir tabs, avatar, skeleton, button, empty-state, animated-counter o motion-preference, responde no. La pieza no trae tema, cssVars ni colores fijos.",
+      "files": [
+        {
+          "path": "registry/blocks/testimonial-spotlight.tsx",
+          "type": "registry:component",
+          "target": "@ui/testimonial-spotlight.tsx"
+        },
+        {
+          "path": "registry/lib/testimonial-spotlight.ts",
+          "type": "registry:lib",
+          "target": "@lib/testimonial-spotlight.ts"
         }
       ]
     }

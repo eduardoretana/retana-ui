@@ -334,7 +334,7 @@ Props, slots, and the URL hook are in [`registry/ui/layered-panel.tsx`](registry
 
 <!-- CATALOG:START -->
 
-`423` items are in `registry.json` on this branch: `333` components, `74` blocks, `6` hooks, and `10` libraries. A name links to its source file.
+`424` items are in `registry.json` on this branch: `333` components, `75` blocks, `6` hooks, and `10` libraries. A name links to its source file.
 Run `pnpm readme:catalog` to refresh this list.
 
 Install any registered item with `npx shadcn@latest add @retana/<name>`.
@@ -682,6 +682,7 @@ Install any registered item with `npx shadcn@latest add @retana/<name>`.
 - [`work-table-support`](registry/blocks/work-table-support.tsx) · block — Support queue with SLA cells and bulk move. Install: `npx shadcn@latest add @retana/work-table-support`.
 - [`time-off`](registry/blocks/time-off.tsx) · block — An agenda with holiday chips, a table of requests, and approve or decline. Duplicating or deleting an event announces it. Install: `npx shadcn@latest add @retana/time-off`.
 - [`map-browser`](registry/blocks/map-browser.tsx) · block — A filterable list and a map that stay in sync: hover, selection, native clusters and a detail panel. The list is the accessible source. Install: `npx shadcn@latest add @retana/map-browser`.
+- [`testimonial-spotlight`](registry/blocks/testimonial-spotlight.tsx) · block — A master-detail quote: choosing a profile swaps the citation and rolls the metric from the previous value. Install: `npx shadcn@latest add @retana/testimonial-spotlight`.
 
 ### Actions and overlays
 

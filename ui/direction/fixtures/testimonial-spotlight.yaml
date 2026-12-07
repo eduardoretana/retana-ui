@@ -1,0 +1,15 @@
+schema: retana.direction-fixture/v1
+spec_id: testimonial-spotlight
+spec_version: 1.0.0
+seed: testimonial-spotlight-2026-12-07
+locale_demo: es-MX
+note: "templates/fixture-names.yaml no está en este repo. Los nombres son inventados y no están en los cuadros de Ship."
+people:
+  - {id: valeria, author: "Valeria Cantú", role: "Coordinadora de citas", organization: "Clínica Mirador", metric: "62%"}
+  - {id: ramiro, author: "Ramiro Ibarra", role: "Jefe de taller", organization: "Taller Alameda", metric: "18 min"}
+  - {id: itzel, author: "Dra. Itzel Quiroz", role: "Directora académica", organization: "Escuela Lomas Verdes", metric: "1240"}
+  - {id: hugo, author: "Hugo Beltrán", role: "Contador", organization: "Cooperativa Tres Valles", metric: "2.5×"}
+english:
+  - {id: priya, author: "Priya Raman", role: "Dispatch lead", organization: "Harbourline Freight"}
+  - {id: jonah, author: "Jonah Hale", role: "Front desk", organization: "Northwind Clinic"}
+absent_from_ship: [Marina, Mira, Teo, Theo, Okonkwo, Kitecraft, Lindqvist, Pallet, "Sofia Marín", Bramble, Marchetti, Quillstack]

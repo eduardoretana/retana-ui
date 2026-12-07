@@ -34,8 +34,24 @@ export type AnimatedCounterProps = {
   animateOnView?: boolean
   /** Formatting locale. Fixed by default so server and client render the same digits. */
   locale?: string
+  /**
+   * E-1: when set, overrides the system prefers-reduced-motion query.
+   * Omit it to keep the previous behavior. The caller applies an explicit
+   * motion-preference or a preview MotionConfig.
+   */
+  reduceMotion?: boolean
   className?: string
   classNames?: AnimatedCounterClassNames
+}
+
+export function formatCounterText(
+  value: number,
+  options: { prefix?: string; suffix?: string; decimals?: number; locale?: string } = {},
+) {
+  if (!Number.isFinite(value)) return ""
+  const parts = partsFor(value, options.decimals ?? 0, options.locale ?? "en-US")
+  const body = parts.map((part) => ("text" in part ? part.text : String(part.digit))).join("")
+  return `${options.prefix ?? ""}${body}${options.suffix ?? ""}`
 }
 
 type Part = { key: string; digit: number; order: number } | { key: string; text: string }
@@ -111,7 +127,7 @@ function Glyph({ position, digit }: { position: MotionValue<number>; digit: numb
     Math.abs(current) < 0.02 || Math.abs(current) >= 1 ? "none" : `blur(${(Math.abs(current) * motionPresets.blur.subtle).toFixed(2)}px)`,
   )
   return (
-    <motion.span className="absolute inset-(--feather) text-center" style={{ y, opacity, filter, visibility }} aria-hidden="true">
+    <motion.span className="absolute inset-x-0 top-(--feather) bottom-(--feather) text-center" style={{ y, opacity, filter, visibility }} aria-hidden="true">
       {digit}
     </motion.span>
   )
@@ -169,12 +185,14 @@ export function AnimatedCounter({
   decimals = 0,
   animateOnView = false,
   locale = "en-US",
+  reduceMotion: reduceMotionProp,
   className,
   classNames,
 }: AnimatedCounterProps) {
   const ref = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
-  const reduceMotion = !!useReducedMotion()
+  const systemReduced = !!useReducedMotion()
+  const reduceMotion = reduceMotionProp ?? systemReduced
   const [previous, setPrevious] = React.useState(value)
   const [direction, setDirection] = React.useState(1)
   if (value !== previous) {
@@ -188,8 +206,9 @@ export function AnimatedCounter({
     <span
       ref={ref}
       data-slot="animated-counter"
+      data-motion={reduceMotion ? "reduce" : "off"}
       className={cn(
-        "relative inline-flex min-w-0 flex-col text-3xl leading-none font-medium text-foreground tabular-nums",
+        "relative inline-flex min-w-max flex-col text-3xl leading-none font-medium text-foreground tabular-nums",
         className,
         classNames?.root,
       )}
@@ -213,8 +232,8 @@ export function AnimatedCounter({
         </span>
       ) : null}
       <span className="sr-only">{text}</span>
-      <span data-slot="animated-counter-value" className={cn("inline-flex items-start whitespace-nowrap select-none", classNames?.value)} aria-hidden="true">
-        {prefix ? <span className="inline-block overflow-x-clip">{prefix}</span> : null}
+      <span data-slot="animated-counter-value" className={cn("inline-flex min-w-max items-start overflow-visible whitespace-nowrap select-none", classNames?.value)} aria-hidden="true">
+        {prefix ? <span className="inline-block overflow-x-clip whitespace-pre">{prefix}</span> : null}
         <AnimatePresence initial={false}>
           {parts.map((part) =>
             "digit" in part ? (
@@ -238,7 +257,7 @@ export function AnimatedCounter({
             ),
           )}
         </AnimatePresence>
-        {suffix ? <span className="inline-block overflow-x-clip">{suffix}</span> : null}
+        {suffix ? <span className="inline-block overflow-x-clip whitespace-pre">{suffix}</span> : null}
       </span>
     </span>
   )

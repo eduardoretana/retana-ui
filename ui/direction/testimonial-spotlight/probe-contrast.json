@@ -1,0 +1,31 @@
+{
+  "min": 4.5,
+  "rows": [
+    {
+      "theme": "light",
+      "initials": {
+        "color": "lab(2.75381 0 0)",
+        "background": "lab(96.52 -0.0000298023 0.0000119209)",
+        "ratio": 18.16
+      },
+      "focus": {
+        "outline": "lab(66.128 -0.0000298023 0.0000119209)",
+        "page": "lab(100 0 0)",
+        "ratio": 2.58
+      }
+    },
+    {
+      "theme": "dark",
+      "initials": {
+        "color": "lab(98.26 0 0)",
+        "background": "lab(15.204 0 -0.00000596046)",
+        "ratio": 14.5
+      },
+      "focus": {
+        "outline": "lab(48.496 0 0)",
+        "page": "lab(2.75381 0 0)",
+        "ratio": 4.18
+      }
+    }
+  ]
+}
