@@ -1,8 +1,10 @@
-import type { TestimonialSpotlightItem } from "@/registry/blocks/testimonial-spotlight"
+import type { SpotlightItem } from "@/registry/lib/testimonial-spotlight"
 
 export type SpotlightFixture = {
-  items: readonly TestimonialSpotlightItem[]
-  layout?: "a" | "b"
+  items: readonly SpotlightItem[]
+  selector?: "below" | "side"
+  value?: string
+  defaultValue?: string
   loading?: boolean
   error?: string
   locale?: string
@@ -10,154 +12,168 @@ export type SpotlightFixture = {
   dir?: "rtl"
   width?: number
   reduced?: boolean
+  dark?: boolean
+  controlled?: boolean
 }
 
-const marina: TestimonialSpotlightItem = {
-  id: "marina",
-  quote: "El horno norte volvió a encender y las tazas salieron sin grieta.",
-  author: "Marina Solís",
-  role: "Jefa de taller",
-  org: "Taller Bruma",
-  metric: { value: 12840, label: "Piezas al año" },
+const valeria: SpotlightItem = {
+  id: "valeria",
+  quote: "Las llamadas sin contestar bajaron a la mitad el primer mes.",
+  author: "Valeria Cantú",
+  role: "Coordinadora de citas",
+  organization: "Clínica Mirador",
+  metric: { value: 62, suffix: "%", label: "menos llamadas perdidas" },
 }
 
-const leo: TestimonialSpotlightItem = {
-  id: "leo",
-  quote: "El horno 2 volvió a encender.",
-  author: "Leo Ibarra",
-  role: "Horno",
-  org: "Costa Atelier",
-  metric: { value: 96, suffix: "%", label: "Lotes a tiempo" },
+const ramiro: SpotlightItem = {
+  id: "ramiro",
+  quote: "Ya nadie pregunta qué carro sigue; lo ve en la pantalla.",
+  author: "Ramiro Ibarra",
+  role: "Jefe de taller",
+  organization: "Taller Alameda",
+  metric: { value: 18, suffix: " min", label: "menos de espera por unidad" },
 }
 
-const nadia: TestimonialSpotlightItem = {
-  id: "nadia",
-  quote: "La espera bajó cuando separamos el horno de las consultas.",
-  author: "Nadia Cruz",
-  role: "Coordinación",
-  org: "Clínica del Barro",
-  metric: { value: 18, suffix: " min", label: "Espera media" },
+const itzel: SpotlightItem = {
+  id: "itzel",
+  quote: "Las boletas salen el mismo día, no al cierre de la semana.",
+  author: "Dra. Itzel Quiroz",
+  role: "Directora académica",
+  organization: "Escuela Lomas Verdes",
+  metric: { value: 1240, label: "boletas al mes, sin captura doble" },
 }
 
-const teo: TestimonialSpotlightItem = {
-  id: "teo",
-  quote: "El sábado la sala se llena y cada quien se lleva una pieza a casa.",
-  author: "Teo Álvarez",
-  role: "Sala de lectura",
-  org: "Biblioteca del Muelle",
-  metric: { value: 4.5, decimals: 1, suffix: " h", label: "Horas de taller" },
+const hugo: SpotlightItem = {
+  id: "hugo",
+  quote: "Conciliar dejó de ser una tarde entera.",
+  author: "Hugo Beltrán",
+  role: "Contador",
+  organization: "Cooperativa Tres Valles",
+  metric: { value: 2.5, decimals: 1, suffix: "×", label: "más cierres por semana" },
 }
 
-const voices: TestimonialSpotlightItem[] = [marina, leo, nadia, teo]
-
-const extraFirst = ["Ada", "Beto", "Cira", "Darío", "Ema", "Fede", "Gala", "Hugo", "Inés", "Joaquín", "Kira", "Luz", "Mael", "Nico", "Olga", "Paz", "Quique", "Rita", "Saúl", "Uma", "Vero", "Yael"]
-const extraOrg = ["Horno Norte", "Barro Quieto", "Panadería Sur", "Estudio Loma", "Taller Bruma", "Costa Atelier"]
-const extraRole = ["Torneado", "Esmalte", "Mostrador", "Horno", "Archivo", "Cocina"]
-
-function extra(index: number): TestimonialSpotlightItem {
-  const name = `${extraFirst[index % extraFirst.length]} ${extraOrg[index % extraOrg.length].split(" ")[0]}`
-  return {
-    id: `voz-${index + 1}`,
-    quote: "El lote de la semana salió parejo y avisamos antes de las seis.",
-    author: name,
-    role: extraRole[index % extraRole.length],
-    org: extraOrg[index % extraOrg.length],
-    metric: { value: 40 + index, suffix: "%", label: "Lotes a tiempo" },
-  }
+export const filled: SpotlightFixture = {
+  items: [valeria, ramiro, itzel, hugo],
+  lang: "es",
+  locale: "es-MX",
 }
 
-export function many(count: number): TestimonialSpotlightItem[] {
-  return Array.from({ length: count }, (_, index) => (index < voices.length ? { ...voices[index]!, id: `voz-${index + 1}` } : extra(index)))
-}
-
-const longQuote =
-  "Cuando el horno norte volvió a encender, el barrio se asomó al primer lote. Marina dejó la puerta entreabierta para que el barro secara parejo, y el jueves las tazas salieron sin grieta. Nadie prometió un milagro: solo una mesa larga, un cuaderno de temperaturas y la costumbre de avisar antes de las seis. La cooperativa abre los sábados, con café de olla y las piezas que cada quien se lleva a casa."
-
-export const filled: SpotlightFixture = { items: voices, layout: "a", lang: undefined }
+export const selectedLast: SpotlightFixture = { ...filled, defaultValue: "hugo" }
 
 export const empty: SpotlightFixture = { items: [] }
 
-export const loading: SpotlightFixture = { items: voices, loading: true }
+export const loading: SpotlightFixture = { items: filled.items, loading: true }
 
 export const error: SpotlightFixture = {
   items: [],
   error: "No se pudieron leer las voces. Intenta de nuevo en un momento.",
 }
 
-export const single: SpotlightFixture = { items: [marina] }
+export const single: SpotlightFixture = { items: [valeria] }
 
-export const dozen: SpotlightFixture = { items: many(12) }
+const pool = ["Nuria", "Omar", "Paz", "Quique", "Rita", "Saúl", "Uma", "Vero", "Wendy", "Ximena", "Yaz", "Zoe"]
+const orgs = ["Clínica Mirador", "Taller Alameda", "Escuela Lomas Verdes", "Cooperativa Tres Valles", "Logística Naranjo", "Contadores del Parque"]
 
-export const stress: SpotlightFixture = { items: many(24) }
+export const many: SpotlightFixture = {
+  items: Array.from({ length: 12 }, (_, index) => {
+    const base = [valeria, ramiro, itzel, hugo][index]
+    if (base && index < 4) return { ...base, id: `voz-${index + 1}` }
+    const name = pool[index % pool.length] ?? "Nuria"
+    return {
+      id: `voz-${index + 1}`,
+      quote: "El lote de la semana salió parejo y avisamos antes de las seis.",
+      author: `${name} ${orgs[index % orgs.length]?.split(" ")[0] ?? "Naranjo"}`,
+      role: index % 2 === 0 ? "Archivo" : "Mostrador",
+      organization: orgs[index % orgs.length],
+      metric: { value: 12 + index, suffix: "%", label: "trámites en el día" },
+    }
+  }),
+}
 
-export const long: SpotlightFixture = {
-  items: [{ ...marina, id: "largo", quote: longQuote }],
+const url = `https://ejemplo.invalid/${"boletas".repeat(8)}`
+const longQuote = `¿La boleta salió el mismo día? ¡Sí! ${"El archivo quedó en la mesa y nadie volvió a capturarlo dos veces. ".repeat(8)}${url}`
+
+export const longQuoteFixture: SpotlightFixture = {
+  items: [{ ...valeria, id: "largo", quote: longQuote }],
 }
 
 export const noAvatar: SpotlightFixture = {
-  items: voices.map((item) => ({ ...item, avatar: null })),
+  items: [
+    { ...itzel, avatarSrc: undefined },
+    { id: "emoji", quote: "El taller abrió el sábado.", author: "🔥 Jo Núñez III", role: "Horno", organization: "Taller Alameda" },
+    { id: "sufijo", quote: "Las cuentas cierran el viernes.", author: "Ana Beltrán III", role: "Contadora", organization: "Cooperativa Tres Valles" },
+  ],
 }
 
 export const noMetric: SpotlightFixture = {
-  items: voices.map((item) => ({ ...item, metric: undefined })),
+  items: [{ id: "sin", quote: "Seguimos abriendo los sábados.", author: "Luz Peña", role: "Sala", organization: "Escuela Lomas Verdes" }, valeria],
 }
 
-export const incomplete: SpotlightFixture = {
-  items: [{ id: "roto", quote: "", author: "", avatar: null }],
+export const partial: SpotlightFixture = {
+  items: [
+    { id: "sin-rol", quote: "Llegamos temprano.", author: "Luz Peña", organization: "Clínica Mirador" },
+    { id: "sin-org", quote: "El horno avisó.", author: "Omar Salas", role: "Horno" },
+    { id: "sin-ambos", quote: "Una frase corta.", author: "Paz León" },
+  ],
 }
 
-export const rtl: SpotlightFixture = {
-  dir: "rtl",
-  locale: "es-MX",
+export const i18nLong: SpotlightFixture = {
   items: [
     {
-      id: "layla",
-      quote: "عاد الفرن للعمل وصار التسليم أوضح للجميع. نترك الباب موارباً حتى يجف الطين بالتساوي.",
-      author: "ليلى قاسم",
-      role: "مسؤولة الورشة",
-      org: "مشغل النور",
-      metric: { value: 86, suffix: "%", label: "دفعات في وقتها" },
-    },
-    {
-      id: "samir",
-      quote: "صارت الطلبات تخرج في يومها منذ أن ثبتنا درجة حرارة الفرن.",
-      author: "سمير نبيل",
-      role: "الفرن",
-      org: "مشغل النور",
-      metric: { value: 240, label: "قطعة في الأسبوع" },
+      id: "largo-nombre",
+      quote: "El nombre cabe en el panel aunque la tarjeta lo parta.",
+      author: "N".repeat(60),
+      role: "R".repeat(80),
+      organization: "Clínica Mirador",
+      metric: { value: 4, label: "turnos" },
     },
   ],
 }
 
-export const esMX: SpotlightFixture = { items: voices, lang: "es", locale: "es-MX" }
+export const rtl: SpotlightFixture = {
+  dir: "rtl",
+  locale: "en-US",
+  items: [
+    {
+      id: "layla",
+      lang: "ar",
+      quote: "عاد الفرن للعمل وصار التسليم أوضح للجميع.",
+      author: "ليلى قاسم",
+      role: "مسؤولة الورشة",
+      organization: "مشغل النور",
+      metric: { value: 900, label: "قطعة" },
+    },
+    {
+      id: "noa",
+      lang: "he",
+      quote: "התור נעשה קצר יותר כשהמספר מופיע על המסך.",
+      author: "נועה לוי",
+      role: "קבלת קהל",
+      organization: "מרפאת הגבעה",
+      metric: { value: 18, suffix: " min", label: "המתנה" },
+    },
+  ],
+}
 
 export const en: SpotlightFixture = {
   lang: "en",
   locale: "en-US",
   items: [
     {
-      id: "marina",
-      quote: "The north kiln lit again and the cups came out without a crack.",
-      author: "Marina Solís",
-      role: "Workshop lead",
-      org: "Taller Bruma",
-      metric: { value: 12840, label: "Pieces a year" },
+      id: "priya",
+      quote: "The dock stopped calling three people for the same truck.",
+      author: "Priya Raman",
+      role: "Dispatch lead",
+      organization: "Harbourline Freight",
+      metric: { value: 18, suffix: " min", label: "less wait per truck" },
     },
     {
-      id: "leo",
-      quote: "Kiln 2 lit again.",
-      author: "Leo Ibarra",
-      role: "Kiln",
-      org: "Costa Atelier",
-      metric: { value: 96, suffix: "%", label: "Batches on time" },
-    },
-    {
-      id: "nadia",
-      quote: "The wait dropped once the kiln was kept apart from the visits.",
-      author: "Nadia Cruz",
-      role: "Coordination",
-      org: "Clínica del Barro",
-      metric: { value: 18, suffix: " min", label: "Average wait" },
+      id: "jonah",
+      quote: "The clinic answers the same morning now.",
+      author: "Jonah Hale",
+      role: "Front desk",
+      organization: "Northwind Clinic",
+      metric: { value: 62, suffix: "%", label: "fewer missed calls" },
     },
   ],
 }
@@ -166,4 +182,8 @@ export const narrow: SpotlightFixture = { ...filled, width: 390 }
 
 export const reduced: SpotlightFixture = { ...filled, reduced: true }
 
-export const layoutB: SpotlightFixture = { ...filled, layout: "b" }
+export const controlled: SpotlightFixture = { ...filled, controlled: true, value: "valeria" }
+
+export const side: SpotlightFixture = { ...filled, selector: "side" }
+
+export const dark: SpotlightFixture = { ...filled, dark: true }

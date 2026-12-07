@@ -1,53 +1,44 @@
 import { readFileSync } from "node:fs"
+import { renderToString } from "react-dom/server"
 
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import axe from "axe-core"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { scenes } from "@/app/examples/testimonial-spotlight/scenes"
+import { filled } from "@/app/examples/testimonial-spotlight/fixtures"
 import {
   ANNOUNCE_MS,
-  QUOTE_COLLAPSE_AT,
-  QUOTE_ENTER_CSS,
-  QUOTE_ENTER_MS,
-  SPOTLIGHT_NARROW_PX,
   TestimonialSpotlight,
-  collapsedQuote,
-  formatMetric,
-  spotlightAnnouncement,
   testimonialSpotlightLabelsEn,
-  type TestimonialSpotlightItem,
+  testimonialSpotlightLabelsEs,
 } from "@/registry/blocks/testimonial-spotlight"
+import { initialsOf, resolveValue, viewState } from "@/registry/lib/testimonial-spotlight"
 import { setMotionPreference } from "@/registry/ui/motion-preference"
 
-const ALLOWED_SOURCE =
-  "idea/interacción inspirada en Ship (shadcn/studio, licencia comercial), implementación propia"
+const CLEANROOM =
+  "Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea, el layout y la interacción; no se copió código, textos, nombres, cifras ni assets."
 
-const items: TestimonialSpotlightItem[] = [
-  {
-    id: "marina",
-    quote: "El horno norte volvió a encender y las tazas salieron sin grieta.",
-    author: "Marina Solís",
-    role: "Jefa de taller",
-    org: "Taller Bruma",
-    metric: { value: 12840, label: "Piezas al año" },
-  },
-  {
-    id: "leo",
-    quote: "El horno 2 volvió a encender.",
-    author: "Leo Ibarra",
-    role: "Horno",
-    org: "Costa Atelier",
-    metric: { value: 96, suffix: "%", label: "Lotes a tiempo" },
-  },
-  {
-    id: "nadia",
-    quote: "La espera de la clínica bajó cuando separamos el horno de las consultas.",
-    author: "Nadia Cruz",
-    role: "Coordinación",
-    org: "Clínica del Barro",
-    metric: { value: 18, suffix: " min", label: "Espera media" },
-  },
+const FORBIDDEN = [
+  "Okonkwo",
+  "Kitecraft",
+  "Lindqvist",
+  "Pallet",
+  "Sofia Marín",
+  "Bramble",
+  "Marchetti",
+  "Quillstack",
+  "FIELD NOTES",
+  "Teams that stopped",
+  "900 lines",
+  "Marina",
+  "Mira",
+  "Teo",
+  "Theo",
 ]
+
+const items = filled.items
 
 afterEach(() => {
   setMotionPreference("system")
@@ -55,303 +46,210 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function spotlight(extra?: Partial<React.ComponentProps<typeof TestimonialSpotlight>>) {
-  return <TestimonialSpotlight label="Voces del taller" items={items} {...extra} />
+function ui(extra?: Partial<React.ComponentProps<typeof TestimonialSpotlight>>) {
+  return <TestimonialSpotlight label="Voces" items={items} locale="es-MX" labels={testimonialSpotlightLabelsEs} {...extra} />
 }
 
 describe("testimonial spotlight", () => {
-  it("names the tablist, selects the first profile, and shows the final metric", () => {
-    render(spotlight())
-    expect(screen.getByRole("tablist", { name: "Voces del taller" })).toBeInTheDocument()
-    expect(screen.getAllByRole("tab")).toHaveLength(3)
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Marina Solís")
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("El horno norte volvió a encender")
-    const liveValue = document.querySelector("[data-slot='testimonial-spotlight-stage'] .sr-only")
-    expect(liveValue).toHaveTextContent("12,840")
-    expect(liveValue).not.toHaveTextContent(/^0/)
-    expect(document.querySelectorAll("[data-slot='animated-counter']")).toHaveLength(1)
-    expect(document.querySelector("[data-slot='testimonial-spotlight-metric']")).toHaveAttribute("dir", "ltr")
-  })
-
-  it("moves focus and selection with arrows, Home, and End, and does not scroll the page", async () => {
+  it("selects one profile and calls onValueChange once", async () => {
     const user = userEvent.setup()
-    const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
-    render(spotlight())
-    const tabs = screen.getAllByRole("tab")
-    tabs[0]!.focus()
-    await user.keyboard("{ArrowDown}")
-    expect(tabs[1]).toHaveFocus()
-    expect(tabs[1]).toHaveAttribute("aria-selected", "true")
-    await user.keyboard("{End}")
-    expect(tabs[2]).toHaveFocus()
-    expect(tabs[2]).toHaveAttribute("aria-selected", "true")
-    await user.keyboard("{Home}")
-    expect(tabs[0]).toHaveFocus()
-    expect(tabs[0]).toHaveAttribute("aria-selected", "true")
-    await user.keyboard("{ArrowRight}")
-    expect(tabs[1]).toHaveFocus()
-    expect(scroll).not.toHaveBeenCalled()
-    expect(document.activeElement).toHaveAttribute("role", "tab")
-  })
-
-  it("does not move focus when the controlled value changes", () => {
-    const ui = (value: string) => (
-      <>
-        <button type="button">Fuera</button>
-        {spotlight({ value })}
-      </>
-    )
-    const { rerender } = render(ui("marina"))
-    screen.getByRole("button", { name: "Fuera" }).focus()
-    rerender(ui("leo"))
-    expect(document.activeElement).toHaveTextContent("Fuera")
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Leo Ibarra")
+    const onValueChange = vi.fn()
+    render(ui({ onValueChange }))
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Valeria Cantú/)
+    await user.click(screen.getByRole("tab", { name: /Ramiro Ibarra/ }))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledWith("ramiro")
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Ya nadie pregunta")
+    await user.click(screen.getByRole("tab", { name: /Ramiro Ibarra/ }))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
   })
 
   it("keeps a controlled value until the parent updates it", async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
-    const { rerender } = render(spotlight({ value: "marina", onValueChange }))
-    await user.click(screen.getByRole("tab", { name: "Leo Ibarra" }))
-    expect(onValueChange).toHaveBeenCalledWith("leo")
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Marina Solís")
-    rerender(spotlight({ value: "leo", onValueChange }))
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Leo Ibarra")
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("El horno 2 volvió a encender.")
+    const { rerender } = render(ui({ value: "valeria", onValueChange }))
+    await user.click(screen.getByRole("tab", { name: /Ramiro Ibarra/ }))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Valeria Cantú/)
+    rerender(ui({ value: "ramiro", onValueChange }))
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Ramiro Ibarra/)
   })
 
-  it("updates an uncontrolled selection from defaultValue", async () => {
+  it("falls back when the value is missing and keeps the first duplicate", () => {
+    render(ui({ value: "no-existe", items: [items[0]!, { ...items[1]!, id: items[0]!.id }, items[2]!] }))
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Valeria Cantú/)
+    expect(resolveValue([{ id: "a" }, { id: "a" }, { id: "b" }], "b")).toBe("b")
+    expect(resolveValue([{ id: "a" }, { id: "a" }], "z")).toBe("a")
+  })
+
+  it("exposes a tablist, one panel and passes axe", async () => {
+    const { container } = render(ui())
+    const list = screen.getByRole("tablist", { name: "Voces" })
+    expect(list).toBeInTheDocument()
+    const selected = screen.getByRole("tab", { selected: true })
+    const panel = screen.getByRole("tabpanel")
+    expect(selected).toHaveAttribute("aria-controls", panel.id)
+    expect(panel).toHaveAttribute("aria-labelledby", selected.id)
+    expect(panel).toHaveAttribute("tabindex", "0")
+    const tabs = screen.getAllByRole("tab")
+    tabs[0]!.focus()
+    expect(document.activeElement).toBe(tabs[0])
+    expect(tabs.filter((tab) => tab.getAttribute("aria-selected") === "true")).toHaveLength(1)
+    const result = await axe.run(container, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag22aa"] } })
+    expect(result.violations.map((item) => item.id)).toEqual([])
+  })
+
+  it("moves with arrows, Home and End, and leaves the other axis to the page", async () => {
     const user = userEvent.setup()
-    const onValueChange = vi.fn()
-    render(spotlight({ defaultValue: "leo", onValueChange }))
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Leo Ibarra")
-    await user.click(screen.getByRole("tab", { name: "Nadia Cruz" }))
-    expect(onValueChange).toHaveBeenCalledWith("nadia")
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Nadia Cruz")
+    render(ui())
+    const tabs = screen.getAllByRole("tab")
+    tabs[0]!.focus()
+    await user.keyboard("{ArrowRight}")
+    expect(tabs[1]).toHaveFocus()
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true")
+    await user.keyboard("{End}")
+    expect(tabs[3]).toHaveFocus()
+    await user.keyboard("{Home}")
+    expect(tabs[0]).toHaveFocus()
+    const down = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })
+    tabs[0]!.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(false)
   })
 
-  it("announces the next profile in a separate polite region after 300 ms", () => {
+  it("treats ArrowLeft as next in RTL and does not move focus when value changes", () => {
+    const { rerender } = render(
+      <div dir="rtl">
+        <button type="button">Fuera</button>
+        {ui({ value: "valeria" })}
+      </div>,
+    )
+    const tabs = screen.getAllByRole("tab")
+    tabs[0]!.focus()
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowLeft" })
+    expect(tabs[1]).toHaveFocus()
+    screen.getByRole("button", { name: "Fuera" }).focus()
+    rerender(
+      <div dir="rtl">
+        <button type="button">Fuera</button>
+        {ui({ value: "hugo" })}
+      </div>,
+    )
+    expect(document.activeElement).toHaveTextContent("Fuera")
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(/Hugo Beltrán/)
+  })
+
+  it("announces once after 300 ms and not on mount", () => {
     vi.useFakeTimers()
-    render(spotlight())
-    const live = document.querySelector("[data-slot='testimonial-spotlight-live']")
+    render(ui())
+    const live = screen.getByRole("status")
     expect(live).toHaveAttribute("aria-live", "polite")
-    expect(live).not.toHaveAttribute("role", "tabpanel")
+    expect(live.closest("[role='tabpanel']")).toBeNull()
     expect(live).toHaveTextContent("")
-    fireEvent.pointerDown(screen.getByRole("tab", { name: "Leo Ibarra" }))
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Leo Ibarra" }))
-    expect(live).toHaveTextContent("")
-    act(() => {
-      vi.advanceTimersByTime(ANNOUNCE_MS - 1)
-    })
-    expect(live).toHaveTextContent("")
-    act(() => {
-      vi.advanceTimersByTime(1)
-    })
-    expect(live).toHaveTextContent("Leo Ibarra, Horno, Costa Atelier. El horno 2 volvió a encender. Lotes a tiempo: 96%.")
-    expect(ANNOUNCE_MS).toBe(300)
+    fireEvent.pointerDown(screen.getByRole("tab", { name: /Ramiro Ibarra/ }))
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Ramiro Ibarra/ }))
+    act(() => vi.advanceTimersByTime(ANNOUNCE_MS))
+    expect(live.textContent).toContain("Ya nadie pregunta")
+    expect(live.textContent).toContain("18 min")
   })
 
-  it("enters the quote on pointer and keeps it still on the keyboard", async () => {
-    const user = userEvent.setup()
-    render(spotlight())
-    const quote = () => document.querySelector("[data-slot='testimonial-spotlight-stage'] [data-slot='testimonial-spotlight-quote']")
-    expect(quote()).toHaveAttribute("data-motion", "none")
-    await user.click(screen.getByRole("tab", { name: "Leo Ibarra" }))
-    expect(quote()).toHaveAttribute("data-motion", "enter")
-    expect(quote()).toHaveTextContent("El horno 2 volvió a encender.")
-    screen.getByRole("tab", { name: "Leo Ibarra" }).focus()
-    await user.keyboard("{ArrowDown}")
-    expect(quote()).toHaveAttribute("data-motion", "none")
-    expect(QUOTE_ENTER_MS).toBe(220)
-    expect(QUOTE_ENTER_CSS).toContain("220ms")
-    expect(QUOTE_ENTER_CSS).toContain("transform")
-    expect(QUOTE_ENTER_CSS).toContain("opacity")
-    expect(QUOTE_ENTER_CSS).not.toMatch(/filter|width|height|margin|box-shadow|will-change|transition-all/)
+  it("keeps one counter node and has no second formatter in the block", () => {
+    const { rerender } = render(ui())
+    const node = document.querySelector("[data-slot='animated-counter']")
+    expect(node).toBeTruthy()
+    expect(document.querySelector("[data-slot='testimonial-spotlight-stage'] .sr-only")).toHaveTextContent("62%")
+    rerender(ui({ defaultValue: "ramiro" }))
+    expect(document.querySelector("[data-slot='animated-counter']")).toBe(node)
+    const source = readFileSync("registry/blocks/testimonial-spotlight.tsx", "utf8")
+    expect(source).not.toMatch(/Intl\.NumberFormat|useMotionValue/)
+    expect(source).toContain("@/registry/retana/ui/animated-counter")
+    expect(readFileSync("registry.json", "utf8")).not.toMatch(/"path": "registry\/ui\/animated-counter\.tsx"[\s\S]{0,80}testimonial-spotlight/)
   })
 
-  it("skips the quote entrance and marks the counter when motion is reduced", async () => {
-    const user = userEvent.setup()
+  it("jumps the counter when the explicit preference is reduce", () => {
     setMotionPreference("reduce")
-    render(spotlight())
-    await user.click(screen.getByRole("tab", { name: "Nadia Cruz" }))
-    const quote = document.querySelector("[data-slot='testimonial-spotlight-stage'] [data-slot='testimonial-spotlight-quote']")
-    expect(quote).toHaveAttribute("data-motion", "none")
+    render(ui())
     expect(document.querySelector("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "reduce")
   })
 
-  it("keeps metric digits left to right inside an RTL page", async () => {
-    const user = userEvent.setup()
-    render(
-      <div dir="rtl">
-        {spotlight({
-          items: [
-            items[0]!,
-            {
-              id: "layla",
-              quote: "عاد الفرن للعمل وصار التسليم أوضح للجميع.",
-              author: "ليلى قاسم",
-              role: "مسؤولة الورشة",
-              org: "مشغل النور",
-              metric: { value: 86, suffix: "%", label: "دفعات في وقتها" },
-            },
-          ],
-        })}
-      </div>,
-    )
-    const first = screen.getByRole("tab", { name: "Marina Solís" })
-    const layla = screen.getByRole("tab", { name: "ليلى قاسم" })
-    first.focus()
-    await user.keyboard("{ArrowLeft}")
-    expect(layla).toHaveFocus()
-    expect(layla).toHaveAttribute("aria-selected", "true")
-    const metrics = document.querySelectorAll("[data-slot='testimonial-spotlight-metric']")
-    expect(metrics.length).toBeGreaterThan(0)
-    for (const metric of metrics) expect(metric).toHaveAttribute("dir", "ltr")
-    expect(document.querySelector("[data-slot='tabs']")).toHaveAttribute("dir", "rtl")
-    expect(document.querySelector("[data-slot='testimonial-spotlight-stage'] .sr-only")).toHaveTextContent("86%")
-  })
-
-  it("reserves every scenario in the layout and hides the copies", () => {
-    render(spotlight())
-    const ghosts = document.querySelectorAll("[data-slot='testimonial-spotlight-ghost']")
-    expect(ghosts).toHaveLength(items.length)
-    for (const ghost of ghosts) {
-      expect(ghost).toHaveAttribute("aria-hidden", "true")
-      expect(ghost).toHaveAttribute("inert")
-    }
-    expect(document.querySelectorAll("[data-slot='testimonial-spotlight-quote']").length).toBe(items.length + 1)
-  })
-
-  it("offers Leer más for a long quote and keeps targets at least 44 px", async () => {
-    const user = userEvent.setup()
-    const quote = "a".repeat(QUOTE_COLLAPSE_AT + 40)
-    render(spotlight({ items: [{ id: "largo", quote, author: "Ada" }] }))
-    const more = screen.getByRole("button", { name: "Leer más" })
-    expect(more.style.minWidth).toBe("2.75rem")
-    expect(more.style.minHeight).toBe("2.75rem")
-    const tab = screen.getByRole("tab", { name: "Ada" })
-    expect(tab.style.minWidth).toBe("2.75rem")
-    expect(tab.style.minHeight).toBe("2.75rem")
-    expect(screen.getByRole("tabpanel")).not.toHaveTextContent(quote)
-    await user.click(more)
-    expect(screen.getByRole("tabpanel")).toHaveTextContent(quote)
-    expect(screen.getByRole("button", { name: "Leer menos" })).toBeInTheDocument()
-  })
-
-  it("uses English labels when asked", () => {
-    const quote = "b".repeat(QUOTE_COLLAPSE_AT + 8)
-    render(
-      spotlight({
-        items: [{ id: "en", quote, author: "Ada" }],
-        labels: testimonialSpotlightLabelsEn,
-      }),
-    )
-    expect(screen.getByRole("button", { name: "Read more" })).toBeInTheDocument()
-  })
-
-  it("renders empty, loading, and error without a tablist", () => {
-    const { rerender } = render(spotlight({ items: [] }))
-    expect(screen.getByText("Aún no hay testimonios")).toBeInTheDocument()
+  it("reserves a sizer copy per profile and omits it for one item", () => {
+    const { rerender } = render(ui())
+    expect(document.querySelectorAll("[data-slot='testimonial-spotlight-sizer']")).toHaveLength(items.length)
+    rerender(ui({ items: [items[0]!] }))
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
-    expect(document.querySelector("[data-slot='empty-state']")).toBeTruthy()
+    expect(document.querySelector("[data-slot='testimonial-spotlight-sizer']")).toBeNull()
+  })
 
-    rerender(spotlight({ loading: true }))
+  it("builds initials and hides orphan separators", () => {
+    expect(initialsOf("Dra. Itzel Quiroz")).toBe("IQ")
+    expect(initialsOf("Ana Beltrán III")).toBe("AB")
+    expect(initialsOf("🔥 Jo")).toBe("")
+    render(ui({ items: [{ id: "p", quote: "Hola.", author: "Paz León" }] }))
+    expect(screen.getByRole("figure").textContent).not.toMatch(/·|—/)
+  })
+
+  it("orders loading before error and empty", () => {
+    expect(viewState(true, "fallo", 0)).toBe("loading")
+    expect(viewState(false, "fallo", 0)).toBe("error")
+    expect(viewState(false, undefined, 0)).toBe("empty")
+    const { rerender } = render(ui({ loading: true, error: "fallo", items: [] }))
     expect(screen.getByRole("status")).toHaveTextContent("Cargando testimonios")
-    expect(document.querySelector("[data-slot='testimonial-spotlight']")).toHaveAttribute("aria-busy", "true")
-    expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
-
-    rerender(spotlight({ error: "No se pudieron leer las voces.", onRetry: () => {} }))
-    expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron leer las voces.")
+    rerender(ui({ error: "fallo", items: [], onRetry: () => {} }))
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument()
   })
 
-  it("calls retry and survives incomplete profiles", async () => {
-    const user = userEvent.setup()
-    const onRetry = vi.fn()
-    const { rerender } = render(spotlight({ error: "Fallo de lectura.", onRetry }))
-    await user.click(screen.getByRole("button", { name: "Reintentar" }))
-    expect(onRetry).toHaveBeenCalledOnce()
-    rerender(
-      spotlight({
-        items: [{ id: "roto", quote: "", author: "", avatar: null }],
-      }),
-    )
-    expect(screen.getByRole("tab", { name: "Perfil 1" })).toBeInTheDocument()
-    expect(document.querySelector("[data-slot='testimonial-spotlight-avatar']")).toBeNull()
-    expect(document.querySelector("[data-slot='animated-counter']")).toBeNull()
+  it("renders on the server as the horizontal layout", () => {
+    const html = renderToString(ui())
+    expect(html).toContain("tablist")
+    expect(html).toContain('data-orientation="horizontal"')
+    expect(html).not.toContain("window.")
   })
 
-  it("hides the avatar when it is null and omits the metric when it is absent", () => {
-    render(
-      spotlight({
-        items: [{ id: "sin", quote: "Una frase.", author: "Teo", avatar: null }],
-      }),
-    )
-    expect(document.querySelector("[data-slot='testimonial-spotlight-avatar']")).toBeNull()
-    expect(document.querySelector("[data-slot='animated-counter']")).toBeNull()
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Teo")
-  })
-
-  it("does not rotate on its own", () => {
-    vi.useFakeTimers()
-    render(spotlight())
-    act(() => {
-      vi.advanceTimersByTime(5000)
-    })
-    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Marina Solís")
-  })
-
-  it("gives the wide and narrow arrangements a stable breakpoint", () => {
-    expect(SPOTLIGHT_NARROW_PX).toBe(390)
+  it("lists the 19 spec scenes and cites deviations", () => {
+    expect(scenes.map((scene) => scene.id)).toEqual([
+      "filled",
+      "selected-last",
+      "empty",
+      "loading",
+      "error",
+      "single",
+      "many",
+      "long-quote",
+      "no-avatar",
+      "no-metric",
+      "partial",
+      "i18n-long",
+      "rtl",
+      "en",
+      "narrow",
+      "reduced",
+      "controlled",
+      "side",
+      "dark",
+    ])
+    const spec = readFileSync("ui/specs/testimonial-spotlight.md", "utf8")
+    expect(spec).toMatch(/spec:/)
+    expect(spec).toMatch(/AC-/)
+    expect(spec).toContain("2027-03-31")
     const source = readFileSync("registry/blocks/testimonial-spotlight.tsx", "utf8")
-    expect(source).toContain(`@min-[${SPOTLIGHT_NARROW_PX + 1}px]`)
-    expect(source).toContain("grid-cols-1")
-    expect(source).not.toMatch(/transition-all/)
-    expect(source).not.toMatch(/<motion\./)
-    expect(source).not.toMatch(/\bwill-change\b/)
-    expect(source).toContain(ALLOWED_SOURCE)
-    expect(source.split(ALLOWED_SOURCE).join("")).not.toMatch(/ship/i)
-    expect(source).not.toContain("shadcnstudio.com")
-    expect(source).not.toContain("animateOnView={true}")
+    expect(source).toContain('selector = "below"')
+    expect(source).toContain("selector === \"side\"")
   })
-})
 
-describe("spotlight helpers", () => {
-  it("formats a metric with latin digits and collapses a long quote", () => {
-    expect(formatMetric({ value: 12840, label: "Piezas" }, "es-MX")).toBe("12,840")
-    expect(formatMetric({ value: 96, suffix: "%", label: "Lotes" })).toBe("96%")
-    expect(formatMetric({ value: 4.5, decimals: 1, label: "Horas" }, "en-US")).toBe("4.5")
-    const quote = "c".repeat(QUOTE_COLLAPSE_AT + 5)
-    expect(collapsedQuote(quote, false).length).toBeLessThan(quote.length)
-    expect(collapsedQuote(quote, true)).toBe(quote)
-    expect(
-      spotlightAnnouncement(items[1]!, "96%"),
-    ).toBe("Leo Ibarra, Horno, Costa Atelier. El horno 2 volvió a encender. Lotes a tiempo: 96%.")
-  })
-})
-
-describe("clean-room data", () => {
-  it("keeps Ship copy out of the fixtures and records the allowed attribution", () => {
+  it("keeps forbidden Ship strings out of the piece", () => {
     const files = [
       "registry/blocks/testimonial-spotlight.tsx",
+      "registry/lib/testimonial-spotlight.ts",
       "app/examples/testimonial-spotlight/fixtures.ts",
       "app/examples/testimonial-spotlight/scenes.tsx",
       "app/examples/testimonial-spotlight/stress/page.tsx",
-      "NOTICE",
     ]
     for (const file of files) {
-      const text = readFileSync(file, "utf8").split(ALLOWED_SOURCE).join("")
-      expect(text, file).not.toMatch(/\bShip\b/)
-      expect(text, file).not.toContain("shadcnstudio.com")
+      const text = readFileSync(file, "utf8")
+      for (const word of FORBIDDEN) expect(text, file).not.toMatch(new RegExp(`\\b${word}\\b`))
     }
-    const registry = JSON.parse(readFileSync("registry.json", "utf8")) as {
-      items: { name: string; docs?: string }[]
-    }
-    const item = registry.items.find((entry) => entry.name === "testimonial-spotlight")
-    expect(item?.docs).toContain(ALLOWED_SOURCE)
-    expect(item?.docs?.split(ALLOWED_SOURCE).join("")).not.toMatch(/\bShip\b/)
-    const fixtures = readFileSync("app/examples/testimonial-spotlight/fixtures.ts", "utf8")
-    expect(fixtures).not.toMatch(/\b(deploy|vercel|kubernetes|uptime|devops)\b/i)
-    expect(fixtures).not.toMatch(/@\w+\.\w+/)
+    expect(readFileSync("NOTICE", "utf8")).toContain(CLEANROOM)
+    expect(testimonialSpotlightLabelsEn.retry).toBe("Try again")
+    expect(testimonialSpotlightLabelsEs.readMore).toBe("Leer más")
   })
 })

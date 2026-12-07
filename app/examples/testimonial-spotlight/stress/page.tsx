@@ -3,94 +3,76 @@
 import { MotionConfig } from "motion/react"
 
 import { StressCase } from "@/app/examples/stress-case"
-import { TestimonialSpotlight, type TestimonialSpotlightItem } from "@/registry/blocks/testimonial-spotlight"
+import { TestimonialSpotlight } from "@/registry/blocks/testimonial-spotlight"
 
-import { dozen, empty, error as broken, filled, incomplete, long, noAvatar, noMetric, rtl, stress } from "../fixtures"
+import { empty, error as broken, filled, longQuoteFixture, many, noAvatar, noMetric, partial, rtl } from "../fixtures"
 
 const token = "N".repeat(60)
 
-const hostile: TestimonialSpotlightItem = {
-  id: "token",
-  quote: `${token} 🔥 El lote salió parejo.`,
-  author: token,
-  role: token,
-  org: "Taller Bruma",
-  metric: { value: 12840, label: token },
-}
-
 export default function StressPage() {
+  const crowd = Array.from({ length: 120 }, (_, index) => ({
+    id: `c-${index}`,
+    quote: index === 0 ? `${token} 🔥` : "Una frase.",
+    author: index === 0 ? token : `Persona ${index}`,
+    role: index === 3 ? "" : "Sala",
+    organization: index === 3 ? "" : "Clínica Mirador",
+    metric: index === 2 ? undefined : { value: index, label: "turnos" },
+  }))
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Estrés · Testimonios en foco</h1>
+      <h1 className="text-2xl font-semibold">Estrés · Testimonio destacado</h1>
       <StressCase label="Vacío">
-        <TestimonialSpotlight label="Voces del taller" items={empty.items} />
-      </StressCase>
-      <StressCase label="Cargando">
-        <TestimonialSpotlight label="Voces del taller" items={filled.items} loading />
-      </StressCase>
-      <StressCase label="Error">
-        <TestimonialSpotlight label="Voces del taller" items={[]} error={broken.error} onRetry={() => {}} />
+        <TestimonialSpotlight label="Voces" items={empty.items} />
       </StressCase>
       <StressCase label="Uno">
-        <TestimonialSpotlight label="Voces del taller" items={filled.items.slice(0, 1)} />
+        <TestimonialSpotlight label="Voces" items={filled.items.slice(0, 1)} locale="es-MX" />
       </StressCase>
-      <StressCase label="Realista · variante A">
-        <TestimonialSpotlight label="Voces del taller" items={filled.items} layout="a" />
+      <StressCase label="Doce · debajo">
+        <TestimonialSpotlight label="Voces" items={many.items} selector="below" locale="es-MX" />
       </StressCase>
-      <StressCase label="Variante B">
-        <TestimonialSpotlight label="Voces del taller" items={filled.items} layout="b" />
+      <StressCase label="Ciento veinte">
+        <TestimonialSpotlight label="Voces" items={crowd} selector="below" />
       </StressCase>
-      <StressCase label="Doce">
-        <TestimonialSpotlight label="Voces del taller" items={dozen.items} layout="b" />
+      <StressCase label="Cargando">
+        <TestimonialSpotlight label="Voces" items={filled.items} loading />
       </StressCase>
-      <StressCase label="Veinticuatro">
-        <TestimonialSpotlight label="Voces del taller" items={stress.items} layout="b" />
+      <StressCase label="Error">
+        <TestimonialSpotlight label="Voces" items={[]} error={broken.error} onRetry={() => {}} />
       </StressCase>
-      <StressCase label="Cita larga">
-        <TestimonialSpotlight label="Voces del taller" items={long.items} />
+      <StressCase label="Cita larga" width={390}>
+        <TestimonialSpotlight label="Voces" items={longQuoteFixture.items} locale="es-MX" />
       </StressCase>
       <StressCase label="Sin avatar">
-        <TestimonialSpotlight label="Voces del taller" items={noAvatar.items} />
+        <TestimonialSpotlight label="Voces" items={noAvatar.items} locale="es-MX" />
       </StressCase>
       <StressCase label="Sin métrica">
-        <TestimonialSpotlight label="Voces del taller" items={noMetric.items} />
+        <TestimonialSpotlight label="Voces" items={noMetric.items} locale="es-MX" />
       </StressCase>
       <StressCase label="Incompleto">
-        <TestimonialSpotlight label="Voces del taller" items={incomplete.items} />
+        <TestimonialSpotlight label="Voces" items={partial.items} locale="es-MX" />
       </StressCase>
-      <StressCase label="60 caracteres sin espacio, emoji" width={390}>
-        <TestimonialSpotlight label="Voces del taller" items={[hostile]} layout="a" />
-      </StressCase>
-      <StressCase label="320 px" width={320}>
-        <TestimonialSpotlight label="Voces del taller" items={filled.items} layout="a" />
-      </StressCase>
-      <StressCase label="390 px · variante A" width={390}>
-        <TestimonialSpotlight label="Voces del taller" items={filled.items} layout="a" />
-      </StressCase>
-      <StressCase label="390 px · variante B" width={390}>
-        <TestimonialSpotlight label="Voces del taller" items={filled.items} layout="b" />
+      <StressCase label="60 caracteres" width={320}>
+        <TestimonialSpotlight label="Voces" items={[{ id: "t", quote: token, author: token, role: token, organization: "Clínica Mirador", metric: { value: 900, label: token } }]} />
       </StressCase>
       <StressCase label="Apretado por un hermano">
-        <div className="flex max-w-full items-start gap-3">
+        <div className="flex items-start gap-3">
           <div className="w-40 shrink-0 rounded-md border border-border p-3 text-sm">Hermano</div>
           <div className="min-w-0 flex-1">
-            <TestimonialSpotlight label="Voces del taller" items={[hostile, ...filled.items]} />
+            <TestimonialSpotlight label="Voces" items={filled.items} locale="es-MX" />
           </div>
-        </div>
-      </StressCase>
-      <StressCase label="Muy ancho">
-        <div className="w-[1200px] max-w-none">
-          <TestimonialSpotlight label="Voces del taller" items={filled.items} layout="a" />
         </div>
       </StressCase>
       <StressCase label="RTL" width={390}>
         <div dir="rtl">
-          <TestimonialSpotlight label="أصوات الورشة" items={rtl.items} locale="es-MX" />
+          <TestimonialSpotlight label="أصوات" items={rtl.items} />
         </div>
+      </StressCase>
+      <StressCase label="Variante B" width={390}>
+        <TestimonialSpotlight label="Voces" items={filled.items} selector="side" locale="es-MX" />
       </StressCase>
       <StressCase label="Menos movimiento">
         <MotionConfig reducedMotion="always">
-          <TestimonialSpotlight label="Voces del taller" items={filled.items} />
+          <TestimonialSpotlight label="Voces" items={filled.items} locale="es-MX" />
         </MotionConfig>
       </StressCase>
     </main>

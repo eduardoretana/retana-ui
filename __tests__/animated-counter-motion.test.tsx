@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { AnimatedCounter } from "@/registry/ui/animated-counter"
-import { setMotionPreference } from "@/registry/ui/motion-preference"
 
 window.matchMedia = (query: string) =>
   ({
@@ -16,20 +15,14 @@ window.matchMedia = (query: string) =>
     dispatchEvent: () => false,
   }) as MediaQueryList
 
-afterEach(() => {
-  setMotionPreference("system")
-})
-
-describe("AnimatedCounter motion preference over the system query", () => {
-  it("follows prefers-reduced-motion when the choice is system", () => {
-    setMotionPreference("system")
+describe("AnimatedCounter system reduced motion", () => {
+  it("follows prefers-reduced-motion when reduceMotion is omitted", () => {
     render(<AnimatedCounter value={8} label="Lotes" />)
     expect(screen.getByText("Lotes").closest("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "reduce")
   })
 
-  it("lets an explicit full preference keep the roll against the system query", () => {
-    setMotionPreference("full")
-    render(<AnimatedCounter value={8} label="Lotes" />)
+  it("lets reduceMotion false keep the roll against the system query", () => {
+    render(<AnimatedCounter value={8} label="Lotes" reduceMotion={false} />)
     expect(document.querySelector("[data-slot='animated-counter']")).toHaveAttribute("data-motion", "off")
   })
 })

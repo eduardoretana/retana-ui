@@ -5,11 +5,11 @@
 import * as React from "react"
 import {
   AnimatePresence,
-  MotionConfigContext,
   animate,
   motion,
   useInView,
   useMotionValue,
+  useReducedMotion,
   useTransform,
   type MotionValue,
   type Variants,
@@ -17,7 +17,6 @@ import {
 
 import { cn } from "@/lib/utils"
 import { motionPresets } from "@/registry/retana/lib/motion"
-import { useMotionPreference } from "@/registry/retana/ui/motion-preference"
 
 export type AnimatedCounterClassNames = {
   root?: string
@@ -35,8 +34,24 @@ export type AnimatedCounterProps = {
   animateOnView?: boolean
   /** Formatting locale. Fixed by default so server and client render the same digits. */
   locale?: string
+  /**
+   * E-1: when set, overrides the system prefers-reduced-motion query.
+   * Omit it to keep the previous behavior. The caller applies an explicit
+   * motion-preference or a preview MotionConfig.
+   */
+  reduceMotion?: boolean
   className?: string
   classNames?: AnimatedCounterClassNames
+}
+
+export function formatCounterText(
+  value: number,
+  options: { prefix?: string; suffix?: string; decimals?: number; locale?: string } = {},
+) {
+  if (!Number.isFinite(value)) return ""
+  const parts = partsFor(value, options.decimals ?? 0, options.locale ?? "en-US")
+  const body = parts.map((part) => ("text" in part ? part.text : String(part.digit))).join("")
+  return `${options.prefix ?? ""}${body}${options.suffix ?? ""}`
 }
 
 type Part = { key: string; digit: number; order: number } | { key: string; text: string }
@@ -147,7 +162,7 @@ function Column({
   }, [armed, delay, digit, direction, position, reduceMotion])
   return (
     <motion.span
-      className="relative inline-block overflow-hidden [--feather:0.16em] -my-(--feather) py-(--feather)"
+      className="relative inline-block min-w-[1ch] overflow-hidden px-[0.08em] [--feather:0.16em] -my-(--feather) py-(--feather)"
       style={wheelMask}
       {...presence}
       transition={reduceMotion ? { duration: 0 } : motionPresets.spring.morph}
@@ -170,17 +185,14 @@ export function AnimatedCounter({
   decimals = 0,
   animateOnView = false,
   locale = "en-US",
+  reduceMotion: reduceMotionProp,
   className,
   classNames,
 }: AnimatedCounterProps) {
   const ref = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
-  // Explicit motion-preference wins over the system query. MotionConfig
-  // "always" also reduces, so a preview toggle stops the roll. The default
-  // config value is "never" and must not hide the system query.
-  const motionConfig = React.useContext(MotionConfigContext)
-  const preferenceReduced = useMotionPreference()
-  const reduceMotion = motionConfig.reducedMotion === "always" || preferenceReduced
+  const systemReduced = !!useReducedMotion()
+  const reduceMotion = reduceMotionProp ?? systemReduced
   const [previous, setPrevious] = React.useState(value)
   const [direction, setDirection] = React.useState(1)
   if (value !== previous) {
@@ -196,7 +208,7 @@ export function AnimatedCounter({
       data-slot="animated-counter"
       data-motion={reduceMotion ? "reduce" : "off"}
       className={cn(
-        "relative inline-flex min-w-0 flex-col text-3xl leading-none font-medium text-foreground tabular-nums",
+        "relative inline-flex min-w-max flex-col text-3xl leading-none font-medium text-foreground tabular-nums",
         className,
         classNames?.root,
       )}
@@ -220,7 +232,7 @@ export function AnimatedCounter({
         </span>
       ) : null}
       <span className="sr-only">{text}</span>
-      <span data-slot="animated-counter-value" className={cn("inline-flex items-start whitespace-nowrap select-none", classNames?.value)} aria-hidden="true">
+      <span data-slot="animated-counter-value" className={cn("inline-flex min-w-max items-start overflow-visible whitespace-nowrap select-none", classNames?.value)} aria-hidden="true">
         {prefix ? <span className="inline-block overflow-x-clip">{prefix}</span> : null}
         <AnimatePresence initial={false}>
           {parts.map((part) =>

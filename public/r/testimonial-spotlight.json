@@ -5,50 +5,59 @@
   "author": "Eduardo Retana",
   "description": "A master-detail quote: choosing a profile swaps the citation and rolls the metric from the previous value.",
   "dependencies": [
-    "motion"
+    "motion",
+    "lucide-react"
   ],
   "registryDependencies": [
     "tabs",
     "avatar",
-    "@retana/empty-state",
+    "skeleton",
+    "button",
     "@retana/animated-counter",
+    "@retana/empty-state",
     "@retana/motion-preference"
   ],
   "files": [
     {
       "path": "registry/blocks/testimonial-spotlight.tsx",
-      "content": "\"use client\"\n\n/**\n * Testimonios en maestro-detalle: un perfil cambia la cita y la métrica\n * rueda desde el valor anterior.\n * idea/interacción inspirada en Ship (shadcn/studio, licencia comercial), implementación propia.\n * Clean-room: no se copió código, assets ni textos de la plantilla.\n * El teclado es el patrón de pestañas del APG (lineal, con vuelta), aunque\n * la cuadrícula se vea en dos ejes. El foco solo se mueve en el evento de tecla.\n */\n\nimport * as React from \"react\"\nimport { MotionConfigContext } from \"motion/react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\nimport { cn } from \"@/lib/utils\"\nimport { AnimatedCounter } from \"@/components/ui/animated-counter\"\nimport { EmptyState } from \"@/components/ui/empty-state\"\nimport { useMotionPreference } from \"@/components/ui/motion-preference\"\n\nexport const ANNOUNCE_MS = 300\nexport const QUOTE_COLLAPSE_AT = 280\nexport const QUOTE_ENTER_MS = 220\nexport const SPOTLIGHT_NARROW_PX = 390\n\nconst TARGET = { minWidth: \"2.75rem\", minHeight: \"2.75rem\" } as const\n\nexport const QUOTE_ENTER_CSS = `\n@keyframes retana-spotlight-quote {\n  from { opacity: 0; transform: translate3d(0, 0.5rem, 0); }\n  to { opacity: 1; transform: translate3d(0, 0, 0); }\n}\n[data-slot=\"testimonial-spotlight-quote\"][data-motion=\"enter\"] {\n  animation: retana-spotlight-quote ${QUOTE_ENTER_MS}ms cubic-bezier(0.16, 1, 0.3, 1) both;\n}\n`\n\nexport type TestimonialMetric = {\n  value: number\n  prefix?: string\n  suffix?: string\n  decimals?: number\n  label: string\n}\n\nexport type TestimonialSpotlightItem = {\n  id: string\n  quote: string\n  author: string\n  role?: string\n  org?: string\n  /** Image URL. Omit it for initials. null hides the avatar. */\n  avatar?: string | null\n  metric?: TestimonialMetric\n}\n\nexport type TestimonialSpotlightLabels = {\n  emptyTitle: string\n  emptyDescription: string\n  loading: string\n  errorTitle: string\n  retry: string\n  readMore: string\n  readLess: string\n  profile: (index: number) => string\n}\n\nexport type TestimonialSpotlightClassNames = {\n  root?: string\n  stage?: string\n  quote?: string\n  author?: string\n  metric?: string\n  list?: string\n  tab?: string\n}\n\nexport type TestimonialSpotlightProps = {\n  items: readonly TestimonialSpotlightItem[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  /** Accessible name of the profile tabs. Required. */\n  label: string\n  /** A: selector beside the stage. B: selector below. */\n  layout?: \"a\" | \"b\"\n  locale?: string\n  loading?: boolean\n  error?: string\n  onRetry?: () => void\n  labels?: Partial<TestimonialSpotlightLabels>\n  className?: string\n  classNames?: TestimonialSpotlightClassNames\n}\n\nexport const testimonialSpotlightLabels: TestimonialSpotlightLabels = {\n  emptyTitle: \"Aún no hay testimonios\",\n  emptyDescription: \"Cuando haya voces que mostrar, aparecen aquí.\",\n  loading: \"Cargando testimonios\",\n  errorTitle: \"No se pudieron cargar los testimonios\",\n  retry: \"Reintentar\",\n  readMore: \"Leer más\",\n  readLess: \"Leer menos\",\n  profile: (index) => `Perfil ${index}`,\n}\n\nexport const testimonialSpotlightLabelsEn: TestimonialSpotlightLabels = {\n  emptyTitle: \"No testimonials yet\",\n  emptyDescription: \"Voices show up here when there is something to read.\",\n  loading: \"Loading testimonials\",\n  errorTitle: \"The testimonials could not be loaded\",\n  retry: \"Try again\",\n  readMore: \"Read more\",\n  readLess: \"Read less\",\n  profile: (index) => `Profile ${index}`,\n}\n\nexport function formatMetric(metric: TestimonialMetric, locale = \"es-MX\") {\n  const digits = new Intl.NumberFormat(locale, {\n    minimumFractionDigits: metric.decimals ?? 0,\n    maximumFractionDigits: metric.decimals ?? 0,\n    numberingSystem: \"latn\",\n  }).format(metric.value)\n  return `${metric.prefix ?? \"\"}${digits}${metric.suffix ?? \"\"}`\n}\n\nexport function collapsedQuote(quote: string, expanded: boolean) {\n  if (expanded || quote.length <= QUOTE_COLLAPSE_AT) return quote\n  const slice = quote.slice(0, QUOTE_COLLAPSE_AT)\n  const space = slice.lastIndexOf(\" \")\n  const trimmed = (space > QUOTE_COLLAPSE_AT * 0.6 ? slice.slice(0, space) : slice).trimEnd()\n  return `${trimmed}…`\n}\n\nexport function spotlightAnnouncement(item: TestimonialSpotlightItem, metricText: string | null) {\n  const who = [item.author, item.role, item.org].map((part) => part?.trim() ?? \"\").filter(Boolean).join(\", \")\n  const parts = [who, item.quote.trim()]\n  if (metricText && item.metric?.label) parts.push(`${item.metric.label}: ${metricText}`)\n  const text = parts\n    .map((part) => part.replace(/[.。]+$/u, \"\").trim())\n    .filter(Boolean)\n    .join(\". \")\n  return text ? `${text}.` : \"\"\n}\n\nfunction initials(name: string) {\n  const parts = name.trim().split(/\\s+/).filter(Boolean).slice(0, 2)\n  return parts.map((part) => part[0] ?? \"\").join(\"\").toUpperCase()\n}\n\nfunction isRtl(node: HTMLElement) {\n  if (node.closest(\"[dir='rtl']\")) return true\n  return getComputedStyle(node).direction === \"rtl\"\n}\n\nfunction revealInList(tab: HTMLElement) {\n  const list = tab.closest(\"[data-slot='testimonial-spotlight-list']\")\n  if (!(list instanceof HTMLElement)) return\n  const tabBox = tab.getBoundingClientRect()\n  const listBox = list.getBoundingClientRect()\n  if (tabBox.top < listBox.top) list.scrollTop -= listBox.top - tabBox.top\n  else if (tabBox.bottom > listBox.bottom) list.scrollTop += tabBox.bottom - listBox.bottom\n}\n\nfunction MetricStatic({ metric, locale }: { metric: TestimonialMetric; locale: string }) {\n  return (\n    <span className=\"inline-flex min-w-0 flex-col text-4xl leading-none font-medium text-foreground tabular-nums\" aria-hidden=\"true\">\n      <span className=\"mb-2 block text-xs leading-normal font-normal text-muted-foreground\">{metric.label}</span>\n      <span className=\"whitespace-nowrap\">{formatMetric(metric, locale)}</span>\n    </span>\n  )\n}\n\nfunction Scenario({\n  item,\n  live,\n  motion,\n  expanded,\n  onToggle,\n  labels,\n  locale,\n  classNames,\n}: {\n  item: TestimonialSpotlightItem\n  live: boolean\n  motion: \"enter\" | \"none\"\n  expanded: boolean\n  onToggle: () => void\n  labels: TestimonialSpotlightLabels\n  locale: string\n  classNames?: TestimonialSpotlightClassNames\n}) {\n  const quote = collapsedQuote(item.quote, expanded)\n  const long = item.quote.length > QUOTE_COLLAPSE_AT\n  const byline = [item.role, item.org].map((part) => part?.trim() ?? \"\").filter(Boolean).join(\", \")\n  return (\n    <div className=\"flex min-w-0 flex-col gap-6 @min-[32rem]/stage:flex-row @min-[32rem]/stage:items-start @min-[32rem]/stage:justify-between\">\n      <div className=\"min-w-0 flex-1\">\n        <blockquote\n          key={live ? item.id : undefined}\n          data-slot=\"testimonial-spotlight-quote\"\n          data-motion={live ? motion : \"none\"}\n          className={cn(\n            \"m-0 text-2xl leading-snug text-balance wrap-anywhere text-foreground @min-[391px]:text-3xl\",\n            classNames?.quote,\n          )}\n        >\n          {quote}\n        </blockquote>\n        {long ? (\n          <button\n            type=\"button\"\n            className=\"mt-3 inline-flex items-center rounded-md px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"\n            style={TARGET}\n            onClick={onToggle}\n          >\n            {expanded ? labels.readLess : labels.readMore}\n          </button>\n        ) : null}\n        <div data-slot=\"testimonial-spotlight-author\" className={cn(\"mt-6 flex min-w-0 items-center gap-3\", classNames?.author)}>\n          {item.avatar !== null ? (\n            <Avatar data-slot=\"testimonial-spotlight-avatar\" size=\"lg\">\n              {item.avatar ? <AvatarImage src={item.avatar} alt=\"\" /> : null}\n              <AvatarFallback>{initials(item.author)}</AvatarFallback>\n            </Avatar>\n          ) : null}\n          <div className=\"min-w-0\">\n            {item.author.trim() ? <p className=\"font-medium wrap-anywhere text-foreground\">{item.author}</p> : null}\n            {byline ? <p className=\"text-sm wrap-anywhere text-muted-foreground\">{byline}</p> : null}\n          </div>\n        </div>\n      </div>\n      {item.metric ? (\n        <div dir=\"ltr\" data-slot=\"testimonial-spotlight-metric\" className={cn(\"shrink-0\", classNames?.metric)}>\n          {live ? (\n            <AnimatedCounter\n              value={item.metric.value}\n              prefix={item.metric.prefix}\n              suffix={item.metric.suffix}\n              decimals={item.metric.decimals ?? 0}\n              label={item.metric.label}\n              locale={locale}\n              className=\"text-4xl\"\n            />\n          ) : (\n            <MetricStatic metric={item.metric} locale={locale} />\n          )}\n        </div>\n      ) : null}\n    </div>\n  )\n}\n\nexport function TestimonialSpotlight({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  label,\n  layout = \"a\",\n  locale = \"es-MX\",\n  loading = false,\n  error,\n  onRetry,\n  labels: labelsProp,\n  className,\n  classNames,\n}: TestimonialSpotlightProps) {\n  const labels = { ...testimonialSpotlightLabels, ...labelsProp }\n  const controlled = value !== undefined\n  const [internal, setInternal] = React.useState(defaultValue ?? items[0]?.id ?? \"\")\n  const raw = controlled ? value : internal\n  const selectedId = items.some((item) => item.id === raw) ? raw : (items[0]?.id ?? \"\")\n  const selected = items.find((item) => item.id === selectedId) ?? null\n  const selectedRef = React.useRef(selectedId)\n  const motionConfig = React.useContext(MotionConfigContext)\n  const preferenceReduced = useMotionPreference()\n  const reduced = motionConfig.reducedMotion === \"always\" || preferenceReduced\n  const [inputKind, setInputKind] = React.useState<\"pointer\" | \"keyboard\" | \"idle\">(\"idle\")\n  const [trackedId, setTrackedId] = React.useState(selectedId)\n  const [quoteMotion, setQuoteMotion] = React.useState<\"enter\" | \"none\">(\"none\")\n  if (selectedId !== trackedId) {\n    const nextMotion = inputKind === \"pointer\" && !reduced ? \"enter\" : \"none\"\n    setTrackedId(selectedId)\n    setQuoteMotion(nextMotion)\n    if (inputKind !== \"idle\") setInputKind(\"idle\")\n  }\n  if (reduced && quoteMotion !== \"none\") setQuoteMotion(\"none\")\n  const shownMotion: \"enter\" | \"none\" = reduced ? \"none\" : quoteMotion\n  const [expandedId, setExpandedId] = React.useState<string | null>(null)\n  const [narrow, setNarrow] = React.useState(false)\n  const [textDir, setTextDir] = React.useState<\"ltr\" | \"rtl\">(\"ltr\")\n  const rootRef = React.useRef<HTMLDivElement>(null)\n  React.useLayoutEffect(() => {\n    const node = rootRef.current\n    if (!node) return\n    const read = () => {\n      const width = node.getBoundingClientRect().width\n      setNarrow(width > 0 && width <= SPOTLIGHT_NARROW_PX)\n      const parent = node.parentElement\n      const rtl = Boolean(parent?.closest(\"[dir='rtl']\")) || getComputedStyle(parent ?? node).direction === \"rtl\"\n      setTextDir(rtl ? \"rtl\" : \"ltr\")\n    }\n    read()\n    const observer = new ResizeObserver(read)\n    observer.observe(node)\n    return () => observer.disconnect()\n  }, [])\n  const metricText = selected?.metric ? formatMetric(selected.metric, locale) : null\n  const announcementText = selected ? spotlightAnnouncement(selected, metricText) : \"\"\n  const filled = !error && !loading && items.length > 0\n  const [announcement, setAnnouncement] = React.useState(\"\")\n  const skipAnnounce = React.useRef(true)\n  React.useEffect(() => {\n    if (skipAnnounce.current) {\n      skipAnnounce.current = false\n      return\n    }\n    if (!filled) return\n    const timeout = window.setTimeout(() => setAnnouncement(announcementText), ANNOUNCE_MS)\n    return () => window.clearTimeout(timeout)\n  }, [announcementText, filled])\n\n  function syncSelectionFromDom() {\n    const active = rootRef.current?.querySelector<HTMLElement>('[role=\"tab\"][data-state=\"active\"]')\n    if (active?.dataset.value) selectedRef.current = active.dataset.value\n  }\n\n  function select(next: string) {\n    if (next === selectedRef.current) return\n    selectedRef.current = next\n    if (!controlled) setInternal(next)\n    onValueChange?.(next)\n  }\n\n  function onKeyDownCapture(event: React.KeyboardEvent<HTMLDivElement>) {\n    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return\n    const key = event.key\n    if (![\"ArrowLeft\", \"ArrowRight\", \"ArrowUp\", \"ArrowDown\", \"Home\", \"End\"].includes(key)) return\n    const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role=\"tab\"]')]\n    const current = tabs.findIndex((tab) => tab === document.activeElement || tab.contains(document.activeElement))\n    if (current < 0) return\n    event.preventDefault()\n    event.stopPropagation()\n    syncSelectionFromDom()\n    setInputKind(\"keyboard\")\n    const rtl = isRtl(event.currentTarget)\n    const forward = rtl ? \"ArrowLeft\" : \"ArrowRight\"\n    const back = rtl ? \"ArrowRight\" : \"ArrowLeft\"\n    let next = current\n    if (key === \"Home\") next = 0\n    else if (key === \"End\") next = tabs.length - 1\n    else if (key === \"ArrowDown\" || key === forward) next = (current + 1) % tabs.length\n    else if (key === \"ArrowUp\" || key === back) next = (current - 1 + tabs.length) % tabs.length\n    const target = tabs[next]\n    if (!target || target === document.activeElement) return\n    target.focus({ preventScroll: true })\n    revealInList(target)\n  }\n\n  const shell = (state: string, busy: boolean, body: React.ReactNode) => (\n    <div\n      ref={rootRef}\n      data-slot=\"testimonial-spotlight\"\n      data-layout={layout}\n      data-state={state}\n      data-narrow={narrow ? \"true\" : \"false\"}\n      aria-busy={busy || undefined}\n      className={cn(\"@container flex w-full min-w-0 max-w-full flex-col gap-6\", className, classNames?.root)}\n    >\n      <style>{QUOTE_ENTER_CSS}</style>\n      {body}\n    </div>\n  )\n\n  if (error) {\n    return shell(\n      \"error\",\n      false,\n      <div role=\"alert\">\n        <EmptyState\n          title={labels.errorTitle}\n          description={error}\n          label={labels.errorTitle}\n          action={\n            onRetry ? (\n              <button\n                type=\"button\"\n                className=\"inline-flex items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"\n                style={TARGET}\n                onClick={onRetry}\n              >\n                {labels.retry}\n              </button>\n            ) : null\n          }\n        />\n      </div>,\n    )\n  }\n\n  if (loading) {\n    return shell(\n      \"loading\",\n      true,\n      <div className=\"flex flex-col gap-4\">\n        <p role=\"status\" className=\"text-sm text-muted-foreground\">\n          {labels.loading}\n        </p>\n        <div className=\"flex flex-col gap-3\" aria-hidden=\"true\">\n          <div className=\"h-16 rounded-lg bg-muted motion-reduce:animate-none animate-pulse\" />\n          <div className=\"h-8 w-2/3 rounded-lg bg-muted motion-reduce:animate-none animate-pulse\" />\n          <div className=\"h-11 w-40 rounded-lg bg-muted motion-reduce:animate-none animate-pulse\" />\n        </div>\n      </div>,\n    )\n  }\n\n  if (!items.length || !selected) {\n    return shell(\n      \"empty\",\n      false,\n      <EmptyState title={labels.emptyTitle} description={labels.emptyDescription} label={labels.emptyTitle} />,\n    )\n  }\n\n  return shell(\n    \"filled\",\n    false,\n    <Tabs\n      value={selectedId}\n      onValueChange={select}\n      dir={textDir}\n      orientation={narrow ? \"vertical\" : \"horizontal\"}\n      activationMode=\"automatic\"\n      className=\"w-full min-w-0 gap-0\"\n    >\n      <div className={cn(\"flex min-w-0 flex-col gap-6\", layout === \"a\" && \"@min-[391px]:flex-row @min-[391px]:items-start\")}>\n        <TabsContent value={selectedId} className={cn(\"min-w-0 flex-1 outline-none\", classNames?.stage)}>\n          <div className=\"@container/stage grid min-w-0\">\n            {items.map((item) => (\n              <div\n                key={item.id}\n                data-slot=\"testimonial-spotlight-ghost\"\n                className=\"invisible col-start-1 row-start-1 min-w-0 pointer-events-none\"\n                aria-hidden=\"true\"\n                inert\n              >\n                <Scenario\n                  item={item}\n                  live={false}\n                  motion=\"none\"\n                  expanded={expandedId === item.id}\n                  onToggle={() => {}}\n                  labels={labels}\n                  locale={locale}\n                />\n              </div>\n            ))}\n            <div data-slot=\"testimonial-spotlight-stage\" className=\"col-start-1 row-start-1 min-w-0\">\n              <Scenario\n                item={selected}\n                live\n                motion={shownMotion}\n                expanded={expandedId === selected.id}\n                onToggle={() => setExpandedId((current) => (current === selected.id ? null : selected.id))}\n                labels={labels}\n                locale={locale}\n                classNames={classNames}\n              />\n            </div>\n          </div>\n        </TabsContent>\n        <TabsList\n          aria-label={label}\n          data-slot=\"testimonial-spotlight-list\"\n          onPointerDownCapture={() => {\n            syncSelectionFromDom()\n            setInputKind(\"pointer\")\n          }}\n          onKeyDownCapture={onKeyDownCapture}\n          style={{ height: \"auto\" }}\n          className={cn(\n            \"grid h-auto max-h-[32rem] w-full grid-cols-1 items-stretch gap-2 overflow-y-auto bg-transparent p-0\",\n            layout === \"a\" && \"@min-[391px]:w-80 @min-[391px]:shrink-0 @min-[391px]:grid-cols-2\",\n            layout === \"b\" && \"@min-[391px]:grid-cols-2 @min-[720px]:grid-cols-4\",\n            classNames?.list,\n          )}\n        >\n          {items.map((item, index) => {\n            const name = item.author.trim() || labels.profile(index + 1)\n            return (\n              <TabsTrigger\n                key={item.id}\n                value={item.id}\n                data-value={item.id}\n                aria-label={name}\n                style={{ ...TARGET, transitionProperty: \"none\" }}\n                className={cn(\n                  \"h-auto min-h-11 min-w-11 justify-start gap-2 px-2 py-1.5 text-start whitespace-normal transition-none data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:ring-1 data-[state=active]:ring-foreground\",\n                  classNames?.tab,\n                )}\n              >\n                {item.avatar !== null ? (\n                  <Avatar size=\"sm\" aria-hidden=\"true\">\n                    {item.avatar ? <AvatarImage src={item.avatar} alt=\"\" /> : null}\n                    <AvatarFallback>{initials(item.author) || \"·\"}</AvatarFallback>\n                  </Avatar>\n                ) : null}\n                <span className=\"min-w-0 flex-1 truncate\">{name}</span>\n              </TabsTrigger>\n            )\n          })}\n        </TabsList>\n      </div>\n      <div className=\"sr-only\" aria-live=\"polite\" aria-atomic=\"true\" data-slot=\"testimonial-spotlight-live\">\n        {announcement}\n      </div>\n    </Tabs>,\n  )\n}\n",
+      "content": "\"use client\"\n\n/**\n * Testimonio destacado: maestro-detalle, no carrusel.\n * Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea,\n * el layout y la interacción; no se copió código, textos, nombres, cifras ni assets.\n * El teclado es el patrón Tabs del APG. El foco no se mueve al cambiar `value`.\n */\n\nimport * as React from \"react\"\nimport { MotionConfigContext } from \"motion/react\"\nimport { User } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { Skeleton } from \"@/components/ui/skeleton\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\nimport { cn } from \"@/lib/utils\"\nimport { AnimatedCounter } from \"@/components/ui/animated-counter\"\nimport { EmptyState } from \"@/components/ui/empty-state\"\nimport { useMotionPreference } from \"@/components/ui/motion-preference\"\nimport {\n  byline,\n  initialsOf,\n  metricText,\n  resolveValue,\n  SPOTLIGHT_SIDE_MIN_PX,\n  viewState,\n  type SpotlightItem,\n  type SpotlightMetric,\n} from \"@/lib/testimonial-spotlight\"\n\nexport type { SpotlightItem, SpotlightMetric }\nexport {\n  byline,\n  initialsOf,\n  metricText,\n  resolveValue,\n  viewState,\n} from \"@/lib/testimonial-spotlight\"\n\nexport const QUOTE_ENTER_MS = 220\nexport const QUOTE_EXIT_MS = 120\nexport const ANNOUNCE_MS = 300\n\nexport type TestimonialSpotlightLabels = {\n  announce: (item: SpotlightItem, metricText: string | null) => string\n  readMore: string\n  readLess: string\n  empty: string\n  loading: string\n  error: string\n  retry: string\n  metricOf: (organization: string | undefined) => string\n  avatarFallback: string\n}\n\nexport const testimonialSpotlightLabelsEs: TestimonialSpotlightLabels = {\n  announce: (item, text) => (text ? `${item.quote} — ${text}` : item.quote),\n  readMore: \"Leer más\",\n  readLess: \"Leer menos\",\n  empty: \"Aún no hay testimonios.\",\n  loading: \"Cargando testimonios\",\n  error: \"No se pudieron cargar los testimonios.\",\n  retry: \"Reintentar\",\n  metricOf: (organization) => (organization ? `Resultado · ${organization}` : \"Resultado\"),\n  avatarFallback: \"\",\n}\n\nexport const testimonialSpotlightLabelsEn: TestimonialSpotlightLabels = {\n  announce: (item, text) => (text ? `${item.quote} — ${text}` : item.quote),\n  readMore: \"Read more\",\n  readLess: \"Read less\",\n  empty: \"No testimonials yet.\",\n  loading: \"Loading testimonials\",\n  error: \"The testimonials could not be loaded.\",\n  retry: \"Try again\",\n  metricOf: (organization) => (organization ? `Result · ${organization}` : \"Result\"),\n  avatarFallback: \"\",\n}\n\nexport type TestimonialSpotlightClassNames = {\n  root?: string\n  stage?: string\n  quote?: string\n  author?: string\n  metric?: string\n  selector?: string\n  item?: string\n}\n\nexport type TestimonialSpotlightProps = {\n  items: readonly SpotlightItem[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (id: string) => void\n  label: string\n  selector?: \"below\" | \"side\"\n  locale?: string\n  labels?: Partial<TestimonialSpotlightLabels>\n  loading?: boolean\n  error?: string\n  onRetry?: () => void\n  className?: string\n  classNames?: TestimonialSpotlightClassNames\n}\n\nconst TARGET = { minWidth: \"2.75rem\", minHeight: \"2.75rem\" } as const\n\nfunction isRtl(node: HTMLElement) {\n  return getComputedStyle(node).direction === \"rtl\" || Boolean(node.closest(\"[dir='rtl']\"))\n}\n\nfunction QuoteBody({\n  item,\n  labels,\n  motion,\n  className,\n}: {\n  item: SpotlightItem\n  labels: TestimonialSpotlightLabels\n  motion: \"enter\" | \"reduced\" | \"none\"\n  className?: string\n}) {\n  const quoteRef = React.useRef<HTMLQuoteElement>(null)\n  const [open, setOpen] = React.useState(false)\n  const [overflows, setOverflows] = React.useState(false)\n  React.useLayoutEffect(() => {\n    const node = quoteRef.current\n    if (!node) return\n    const measure = () => setOverflows(node.scrollHeight > node.clientHeight + 1)\n    measure()\n    const observer = new ResizeObserver(measure)\n    observer.observe(node)\n    return () => observer.disconnect()\n  }, [item.quote, open])\n  const shown = open ? \"idle\" : motion\n  return (\n    <div>\n      <blockquote\n        ref={quoteRef}\n        lang={item.lang}\n        dir=\"auto\"\n        data-slot=\"testimonial-spotlight-quote\"\n        data-motion={shown}\n        className={cn(\n          \"m-0 text-2xl leading-snug text-balance wrap-anywhere text-foreground @min-[48rem]/stage:text-3xl\",\n          !open && \"line-clamp-8 @min-[48rem]/stage:line-clamp-6\",\n          shown === \"enter\" && \"transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] starting:translate-y-2 starting:opacity-0\",\n          shown === \"reduced\" && \"transition-opacity duration-100 starting:opacity-0\",\n          className,\n        )}\n      >\n        {item.quote}\n      </blockquote>\n      {overflows ? (\n        <Button\n          type=\"button\"\n          variant=\"ghost\"\n          aria-expanded={open}\n          className=\"mt-2 h-auto min-h-11 px-3\"\n          style={TARGET}\n          onClick={() => setOpen((current) => !current)}\n        >\n          {open ? labels.readLess : labels.readMore}\n        </Button>\n      ) : null}\n    </div>\n  )\n}\n\nfunction Person({ item }: { item: SpotlightItem }) {\n  const initials = initialsOf(item.author)\n  const line = byline(item.role, item.organization)\n  return (\n    <figcaption data-slot=\"testimonial-spotlight-author\" className=\"flex min-w-0 items-center gap-3\">\n      <Avatar size=\"lg\">\n        {item.avatarSrc ? <AvatarImage src={item.avatarSrc} alt=\"\" /> : null}\n        <AvatarFallback>\n          {initials || <User aria-hidden=\"true\" className=\"size-4\" />}\n        </AvatarFallback>\n      </Avatar>\n      <div className=\"min-w-0\">\n        <p className=\"font-medium wrap-anywhere text-foreground\">{item.author}</p>\n        {line ? (\n          <p data-slot=\"testimonial-spotlight-role\" className=\"text-sm wrap-anywhere text-muted-foreground\">\n            {line}\n          </p>\n        ) : null}\n      </div>\n    </figcaption>\n  )\n}\n\nfunction MetricBlock({\n  item,\n  labels,\n  locale,\n  live,\n  reduce,\n}: {\n  item: SpotlightItem\n  labels: TestimonialSpotlightLabels\n  locale: string\n  live: boolean\n  reduce: boolean\n}) {\n  const text = metricText(item.metric, locale)\n  if (!item.metric || text == null) return null\n  const ch = Math.max(text.length + 1, 4)\n  return (\n    <div\n      dir=\"ltr\"\n      data-slot=\"testimonial-spotlight-metric\"\n      className=\"shrink-0 overflow-visible tabular-nums\"\n      style={{ minWidth: `${ch}ch`, unicodeBidi: \"isolate\" }}\n    >\n      <p className=\"mb-1 max-w-full wrap-anywhere text-xs text-muted-foreground\">{labels.metricOf(item.organization)}</p>\n      {live ? (\n        <AnimatedCounter\n          value={item.metric.value}\n          prefix={item.metric.prefix}\n          suffix={item.metric.suffix}\n          decimals={item.metric.decimals ?? 0}\n          label={item.metric.label}\n          locale={locale}\n          reduceMotion={reduce}\n          className=\"min-w-max overflow-visible text-4xl\"\n          classNames={{ value: \"overflow-visible px-[0.12em]\" }}\n        />\n      ) : (\n        <span className=\"inline-flex min-w-max flex-col text-4xl leading-none font-medium tabular-nums\" aria-hidden=\"true\">\n          <span className=\"mb-2 text-xs font-normal text-muted-foreground\">{item.metric.label}</span>\n          <span>{text}</span>\n        </span>\n      )}\n    </div>\n  )\n}\n\nexport function TestimonialSpotlight({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  label,\n  selector = \"below\",\n  locale = \"en-US\",\n  labels: labelsProp,\n  loading = false,\n  error,\n  onRetry,\n  className,\n  classNames,\n}: TestimonialSpotlightProps) {\n  const labels = { ...testimonialSpotlightLabelsEs, ...labelsProp }\n  const seen = new Set<string>()\n  const unique = items.filter((item) => {\n    if (seen.has(item.id)) return false\n    seen.add(item.id)\n    return true\n  })\n  const controlled = value !== undefined\n  const [internal, setInternal] = React.useState(() => resolveValue(unique, defaultValue))\n  const selectedId = resolveValue(unique, controlled ? value : internal)\n  const selected = unique.find((item) => item.id === selectedId) ?? null\n  const state = viewState(loading, error, unique.length)\n  const motionConfig = React.useContext(MotionConfigContext)\n  const preferenceReduced = useMotionPreference()\n  const reduce = motionConfig.reducedMotion === \"always\" || preferenceReduced\n  const [inputKind, setInputKind] = React.useState<\"pointer\" | \"keyboard\" | \"idle\">(\"idle\")\n  const [trackedId, setTrackedId] = React.useState(selectedId)\n  const [quoteMotion, setQuoteMotion] = React.useState<\"enter\" | \"reduced\" | \"none\">(\"none\")\n  if (selectedId !== trackedId) {\n    const next = inputKind === \"pointer\" ? (reduce ? \"reduced\" : \"enter\") : \"none\"\n    setTrackedId(selectedId)\n    setQuoteMotion(next)\n    if (inputKind !== \"idle\") setInputKind(\"idle\")\n  }\n  const shownMotion = inputKind === \"idle\" ? quoteMotion : \"none\"\n  const [wide, setWide] = React.useState(false)\n  const [textDir, setTextDir] = React.useState<\"ltr\" | \"rtl\">(\"ltr\")\n  const rootRef = React.useRef<HTMLDivElement>(null)\n  const selectedRef = React.useRef(selectedId)\n  React.useLayoutEffect(() => {\n    const node = rootRef.current\n    if (!node) return\n    const read = () => {\n      setWide(node.getBoundingClientRect().width >= SPOTLIGHT_SIDE_MIN_PX)\n      const parent = node.parentElement\n      setTextDir(parent && isRtl(parent) ? \"rtl\" : \"ltr\")\n    }\n    read()\n    const observer = new ResizeObserver(read)\n    observer.observe(node)\n    return () => observer.disconnect()\n  }, [])\n  const vertical = selector === \"side\" && wide\n  const text = selected ? metricText(selected.metric, locale) : null\n  const announcementText = selected ? labels.announce(selected, text) : \"\"\n  const [announcement, setAnnouncement] = React.useState(\"\")\n  const skipAnnounce = React.useRef(true)\n  React.useEffect(() => {\n    if (skipAnnounce.current) {\n      skipAnnounce.current = false\n      return\n    }\n    if (state !== \"filled\") return\n    const timeout = window.setTimeout(() => setAnnouncement(announcementText), ANNOUNCE_MS)\n    return () => window.clearTimeout(timeout)\n  }, [announcementText, state])\n\n  function select(next: string) {\n    if (next === selectedRef.current) return\n    selectedRef.current = next\n    if (!controlled) setInternal(next)\n    onValueChange?.(next)\n  }\n\n  function onKeyDownCapture(event: React.KeyboardEvent<HTMLDivElement>) {\n    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return\n    const horizontal = vertical ? [\"ArrowUp\", \"ArrowDown\"] : [\"ArrowLeft\", \"ArrowRight\"]\n    const allowed = [...horizontal, \"Home\", \"End\"]\n    if (!allowed.includes(event.key)) return\n    const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role=\"tab\"]')]\n    const current = tabs.findIndex((tab) => tab === document.activeElement || tab.contains(document.activeElement))\n    if (current < 0) return\n    const rtl = isRtl(event.currentTarget)\n    const forward = vertical ? \"ArrowDown\" : rtl ? \"ArrowLeft\" : \"ArrowRight\"\n    const back = vertical ? \"ArrowUp\" : rtl ? \"ArrowRight\" : \"ArrowLeft\"\n    let next = current\n    if (event.key === \"Home\") next = 0\n    else if (event.key === \"End\") next = tabs.length - 1\n    else if (event.key === forward) next = (current + 1) % tabs.length\n    else if (event.key === back) next = (current - 1 + tabs.length) % tabs.length\n    else return\n    event.preventDefault()\n    event.stopPropagation()\n    const active = event.currentTarget.querySelector<HTMLElement>('[role=\"tab\"][data-state=\"active\"]')\n    if (active?.dataset.value) selectedRef.current = active.dataset.value\n    setInputKind(\"keyboard\")\n    const target = tabs[next]\n    if (!target || target === document.activeElement) return\n    target.focus({ preventScroll: true })\n  }\n\n  const shell = (body: React.ReactNode) => (\n    <div\n      ref={rootRef}\n      data-slot=\"testimonial-spotlight\"\n      data-selector={selector}\n      data-state={state}\n      data-orientation={vertical ? \"vertical\" : \"horizontal\"}\n      aria-busy={state === \"loading\" || undefined}\n      className={cn(\"@container flex w-full min-w-0 max-w-full flex-col gap-6\", className, classNames?.root)}\n    >\n      {body}\n    </div>\n  )\n\n  if (state === \"loading\") {\n    return shell(\n      <div className=\"flex flex-col gap-4\">\n        <p role=\"status\" className=\"text-sm text-muted-foreground\">{labels.loading}</p>\n        <div className=\"grid gap-4 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto]\" aria-hidden=\"true\">\n          <Skeleton className=\"h-24 w-full\" />\n          <Skeleton className=\"h-16 w-40\" />\n        </div>\n      </div>,\n    )\n  }\n\n  if (state === \"error\") {\n    return shell(\n      <div role=\"alert\">\n        <EmptyState\n          title={labels.error}\n          description={error ?? labels.error}\n          label={labels.error}\n          action={\n            onRetry ? (\n              <Button type=\"button\" className=\"h-auto min-h-11 px-3\" style={TARGET} onClick={onRetry}>\n                {labels.retry}\n              </Button>\n            ) : null\n          }\n        />\n      </div>,\n    )\n  }\n\n  if (state === \"empty\" || !selected) {\n    return shell(<EmptyState title={labels.empty} description={labels.empty} label={labels.empty} />)\n  }\n\n  const stage = (item: SpotlightItem, live: boolean) => (\n    <figure className=\"grid min-w-0 grid-cols-1 gap-6 @min-[48rem]/stage:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]/stage:items-start\">\n      <QuoteBody item={item} labels={labels} motion={live ? shownMotion : \"none\"} className={classNames?.quote} />\n      <div className={cn(\"@min-[48rem]/stage:col-start-1\", classNames?.author)}>\n        <Person item={item} />\n      </div>\n      <div className=\"@min-[48rem]/stage:col-start-2 @min-[48rem]/stage:row-span-2 @min-[48rem]/stage:row-start-1\">\n        <MetricBlock item={item} labels={labels} locale={locale} live={live} reduce={reduce} />\n      </div>\n    </figure>\n  )\n\n  const showTabs = unique.length > 1\n\n  if (!showTabs) {\n    return shell(\n      <div data-slot=\"testimonial-spotlight-stage\" className={cn(\"@container/stage min-w-0\", classNames?.stage)}>\n        {stage(selected, true)}\n      </div>,\n    )\n  }\n\n  return shell(\n    <Tabs value={selectedId} onValueChange={select} orientation={vertical ? \"vertical\" : \"horizontal\"} activationMode=\"automatic\" dir={textDir} className=\"w-full min-w-0 gap-6\">\n      <div data-slot=\"testimonial-spotlight-stage\" className={cn(\"@container/stage min-w-0 flex-1\", classNames?.stage)}>\n          <TabsContent value={selectedId} tabIndex={0} className=\"outline-none\">\n            <div className=\"grid min-w-0\">\n              {unique.map((item) => (\n                <div key={item.id} data-slot=\"testimonial-spotlight-sizer\" className=\"invisible col-start-1 row-start-1 min-w-0\" aria-hidden=\"true\" inert>\n                  {stage(item, false)}\n                </div>\n              ))}\n              <div key={selected.id} className=\"col-start-1 row-start-1 min-w-0\">{stage(selected, true)}</div>\n            </div>\n          </TabsContent>\n      </div>\n          <TabsList\n            aria-label={label}\n            data-slot=\"testimonial-spotlight-selector\"\n            onPointerDownCapture={() => {\n              const active = rootRef.current?.querySelector<HTMLElement>('[role=\"tab\"][data-state=\"active\"]')\n              if (active?.dataset.value) selectedRef.current = active.dataset.value\n              setInputKind(\"pointer\")\n            }}\n            onKeyDownCapture={onKeyDownCapture}\n            style={{ height: \"auto\", justifyContent: \"flex-start\" }}\n            className={cn(\n              \"flex h-auto w-full min-w-0 snap-x items-stretch justify-start gap-2 overflow-x-auto bg-transparent p-1\",\n              selector === \"side\" && \"@min-[48rem]:w-80 @min-[48rem]:shrink-0 @min-[48rem]:snap-none @min-[48rem]:flex-col @min-[48rem]:overflow-x-hidden @min-[48rem]:overflow-y-auto\",\n              classNames?.selector,\n            )}\n          >\n            {unique.map((item) => {\n              const line = byline(item.role, item.organization)\n              const name = [item.author, line].filter(Boolean).join(\", \")\n              const preview = metricText(item.metric, locale)\n              const initials = initialsOf(item.author)\n              return (\n                <TabsTrigger\n                  key={item.id}\n                  value={item.id}\n                  data-value={item.id}\n                  aria-label={name}\n                  style={{ ...TARGET, transitionProperty: \"none\" }}\n                  className={cn(\n                    \"group h-auto min-h-11 w-72 max-w-full flex-none shrink-0 snap-start justify-start gap-2 overflow-visible px-2 py-1.5 text-start whitespace-normal transition-none data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:ring-1 data-[state=active]:ring-foreground\",\n                    selector === \"side\" && \"@min-[48rem]:w-full\",\n                    classNames?.item,\n                  )}\n                >\n                  <Avatar size=\"sm\" aria-hidden=\"true\">\n                    {item.avatarSrc ? <AvatarImage src={item.avatarSrc} alt=\"\" /> : null}\n                    <AvatarFallback>{initials || <User className=\"size-3\" />}</AvatarFallback>\n                  </Avatar>\n                  <span className=\"min-w-0 flex-1 text-start\">\n                    <span className=\"block wrap-anywhere\">{item.author}</span>\n                    {line ? <span className=\"block text-xs wrap-anywhere text-muted-foreground group-data-[state=active]:text-foreground\">{line}</span> : null}\n                  </span>\n                  {preview ? <span className=\"shrink-0 text-xs tabular-nums\" aria-hidden=\"true\">{preview}</span> : null}\n                </TabsTrigger>\n              )\n            })}\n          </TabsList>\n      <div className=\"sr-only\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" data-slot=\"testimonial-spotlight-live\">\n        {announcement}\n      </div>\n    </Tabs>,\n  )\n}\n",
       "type": "registry:component",
       "target": "@ui/testimonial-spotlight.tsx"
+    },
+    {
+      "path": "registry/lib/testimonial-spotlight.ts",
+      "content": "import { formatCounterText } from \"@/components/ui/animated-counter\"\n\nexport type SpotlightMetric = {\n  value: number\n  label: string\n  prefix?: string\n  suffix?: string\n  decimals?: number\n}\n\nexport type SpotlightItem = {\n  id: string\n  quote: string\n  author: string\n  role?: string\n  organization?: string\n  avatarSrc?: string\n  metric?: SpotlightMetric\n  lang?: string\n}\n\nconst HONORIFIC = /^(dr|dra|sr|sra|srta|ing|lic|prof|mr|mrs|ms)\\.?$/i\nconst SUFFIX = /^(jr|sr|ii|iii|iv)\\.?$/i\n\nexport function resolveValue(items: readonly Pick<SpotlightItem, \"id\">[], value: string | undefined) {\n  const seen = new Set<string>()\n  const unique = items.filter((item) => {\n    if (seen.has(item.id)) return false\n    seen.add(item.id)\n    return true\n  })\n  const first = unique[0]\n  if (!first) return \"\"\n  if (value !== undefined && unique.some((item) => item.id === value)) return value\n  return first.id\n}\n\nexport function initialsOf(author: string) {\n  if (/^\\p{Extended_Pictographic}/u.test(author.trim())) return \"\"\n  const segmenter = new Intl.Segmenter(undefined, { granularity: \"word\" })\n  const words = [...segmenter.segment(author)]\n    .filter((part) => part.isWordLike)\n    .map((part) => part.segment)\n    .filter((word) => !HONORIFIC.test(word) && !SUFFIX.test(word))\n  const first = words[0]\n  if (!first) return \"\"\n  const last = words.length > 1 ? words[words.length - 1] : \"\"\n  const start = [...new Intl.Segmenter(undefined, { granularity: \"grapheme\" }).segment(first)][0]?.segment ?? \"\"\n  const end = last ? ([...new Intl.Segmenter(undefined, { granularity: \"grapheme\" }).segment(last)][0]?.segment ?? \"\") : \"\"\n  if (/\\p{Extended_Pictographic}/u.test(start)) return \"\"\n  return `${start}${end}`.toLocaleUpperCase(\"en-US\")\n}\n\nexport function metricText(metric: SpotlightMetric | undefined, locale: string) {\n  if (!metric || !Number.isFinite(metric.value)) return null\n  return formatCounterText(metric.value, {\n    prefix: metric.prefix,\n    suffix: metric.suffix,\n    decimals: metric.decimals,\n    locale,\n  })\n}\n\nexport function viewState(loading: boolean | undefined, error: string | undefined, count: number) {\n  if (loading) return \"loading\" as const\n  if (error) return \"error\" as const\n  if (count === 0) return \"empty\" as const\n  return \"filled\" as const\n}\n\nexport function byline(role: string | undefined, organization: string | undefined) {\n  return [role?.trim(), organization?.trim()].filter(Boolean).join(\" · \")\n}\n\nexport const SPOTLIGHT_SIDE_MIN_PX = 768\n",
+      "type": "registry:lib",
+      "target": "@lib/testimonial-spotlight.ts"
     }
   ],
   "meta": {
-    "titleEs": "Testimonios en foco",
-    "descriptionEs": "Una cita grande cambia con el perfil y la métrica rueda desde el valor anterior.",
+    "titleEs": "Testimonio destacado",
+    "descriptionEs": "Cita y métrica grandes con un selector de perfiles; al elegir otro, cambian y la métrica vuelve a contar.",
     "preview": "app/examples/testimonial-spotlight/preview.tsx",
     "previewHref": "/examples/testimonial-spotlight",
     "scenes": [
       "filled",
+      {
+        "id": "selected-last",
+        "label": "Último elegido",
+        "labelEn": "Last selected"
+      },
       "empty",
       "loading",
       "error",
       {
         "id": "single",
-        "label": "Uno",
+        "label": "Un testimonio",
         "labelEn": "One"
       },
       {
-        "id": "dozen",
-        "label": "Doce",
-        "labelEn": "Twelve"
+        "id": "many",
+        "label": "Muchos",
+        "labelEn": "Many"
       },
       {
-        "id": "stress",
-        "label": "Estrés",
-        "labelEn": "Stress"
-      },
-      {
-        "id": "long",
+        "id": "long-quote",
         "label": "Cita larga",
         "labelEn": "Long quote"
       },
@@ -63,9 +72,14 @@
         "labelEn": "No metric"
       },
       {
-        "id": "incomplete",
-        "label": "Incompleto",
-        "labelEn": "Incomplete"
+        "id": "partial",
+        "label": "Campos incompletos",
+        "labelEn": "Partial fields"
+      },
+      {
+        "id": "i18n-long",
+        "label": "Textos largos",
+        "labelEn": "Long text"
       },
       {
         "id": "rtl",
@@ -73,14 +87,9 @@
         "labelEn": "RTL"
       },
       {
-        "id": "es-mx",
-        "label": "es-MX",
-        "labelEn": "es-MX"
-      },
-      {
         "id": "en",
-        "label": "EN",
-        "labelEn": "EN"
+        "label": "English",
+        "labelEn": "English"
       },
       {
         "id": "narrow",
@@ -89,13 +98,23 @@
       },
       {
         "id": "reduced",
-        "label": "Menos movimiento",
+        "label": "Movimiento reducido",
         "labelEn": "Reduced motion"
       },
       {
-        "id": "layout-b",
+        "id": "controlled",
+        "label": "Controlado",
+        "labelEn": "Controlled"
+      },
+      {
+        "id": "side",
         "label": "Variante B",
-        "labelEn": "Layout B"
+        "labelEn": "Side"
+      },
+      {
+        "id": "dark",
+        "label": "Oscuro",
+        "labelEn": "Dark"
       }
     ],
     "examples": [
@@ -115,6 +134,11 @@
         "description": "Filled"
       },
       {
+        "title": "Último elegido",
+        "href": "/examples/testimonial-spotlight?scene=selected-last",
+        "description": "Last selected"
+      },
+      {
         "title": "Vacío",
         "href": "/examples/testimonial-spotlight?scene=empty",
         "description": "Empty"
@@ -130,23 +154,18 @@
         "description": "Error"
       },
       {
-        "title": "Uno",
+        "title": "Un testimonio",
         "href": "/examples/testimonial-spotlight?scene=single",
         "description": "One"
       },
       {
-        "title": "Doce",
-        "href": "/examples/testimonial-spotlight?scene=dozen",
-        "description": "Twelve"
-      },
-      {
-        "title": "Estrés",
-        "href": "/examples/testimonial-spotlight?scene=stress",
-        "description": "Stress"
+        "title": "Muchos",
+        "href": "/examples/testimonial-spotlight?scene=many",
+        "description": "Many"
       },
       {
         "title": "Cita larga",
-        "href": "/examples/testimonial-spotlight?scene=long",
+        "href": "/examples/testimonial-spotlight?scene=long-quote",
         "description": "Long quote"
       },
       {
@@ -160,9 +179,14 @@
         "description": "No metric"
       },
       {
-        "title": "Incompleto",
-        "href": "/examples/testimonial-spotlight?scene=incomplete",
-        "description": "Incomplete"
+        "title": "Campos incompletos",
+        "href": "/examples/testimonial-spotlight?scene=partial",
+        "description": "Partial fields"
+      },
+      {
+        "title": "Textos largos",
+        "href": "/examples/testimonial-spotlight?scene=i18n-long",
+        "description": "Long text"
       },
       {
         "title": "RTL",
@@ -170,14 +194,9 @@
         "description": "RTL"
       },
       {
-        "title": "es-MX",
-        "href": "/examples/testimonial-spotlight?scene=es-mx",
-        "description": "es-MX"
-      },
-      {
-        "title": "EN",
+        "title": "English",
         "href": "/examples/testimonial-spotlight?scene=en",
-        "description": "EN"
+        "description": "English"
       },
       {
         "title": "390 px",
@@ -185,14 +204,24 @@
         "description": "390 px"
       },
       {
-        "title": "Menos movimiento",
+        "title": "Movimiento reducido",
         "href": "/examples/testimonial-spotlight?scene=reduced",
         "description": "Reduced motion"
       },
       {
+        "title": "Controlado",
+        "href": "/examples/testimonial-spotlight?scene=controlled",
+        "description": "Controlled"
+      },
+      {
         "title": "Variante B",
-        "href": "/examples/testimonial-spotlight?scene=layout-b",
-        "description": "Layout B"
+        "href": "/examples/testimonial-spotlight?scene=side",
+        "description": "Side"
+      },
+      {
+        "title": "Oscuro",
+        "href": "/examples/testimonial-spotlight?scene=dark",
+        "description": "Dark"
       }
     ],
     "usage": "<TestimonialSpotlight label=\"Voces del taller\" items={items} />",
@@ -239,7 +268,7 @@
       }
     ]
   },
-  "docs": "idea/interacción inspirada en Ship (shadcn/studio, licencia comercial), implementación propia. Es un bloque de maestro-detalle, no un carrusel: no rota solo y el contador no arranca desde cero. La cita entra con opacidad y desplazamiento solo con puntero; con teclado o con menos movimiento no se desplaza. La métrica reutiliza animated-counter y, en RTL, sus dígitos van en dir ltr. Si el CLI pregunta si debe sobrescribir tabs, avatar, empty-state, animated-counter o motion-preference, responde no. La pieza no trae tema, cssVars ni colores fijos.",
+  "docs": "Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea, el layout y la interacción; no se copió código, textos, nombres, cifras ni assets. Es maestro-detalle, no un carrusel. La extensión E-1 es la prop reduceMotion de animated-counter; esta pieza le pasa la preferencia explícita de motion-preference y MotionConfig always. Si el CLI pregunta si debe sobrescribir tabs, avatar, skeleton, button, empty-state, animated-counter o motion-preference, responde no. La pieza no trae tema, cssVars ni colores fijos.",
   "categories": [
     "block",
     "content"

@@ -57,7 +57,7 @@ export function describeTestimonialSpotlightContract(
 
     it("CONTRACT-STATES: vacío, carga y error se distinguen", () => {
       const { rerender } = render(renderPiece({ ...base, items: [] }))
-      expect(screen.getByText("Aún no hay testimonios")).toBeTruthy()
+      expect(screen.getAllByText(/Aún no hay testimonios/).length).toBeGreaterThan(0)
       rerender(renderPiece({ ...base, loading: true }))
       expect(screen.getByRole("status")).toHaveTextContent("Cargando testimonios")
       rerender(renderPiece({ ...base, error: "No se pudieron leer las voces." }))

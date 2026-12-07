@@ -988,9 +988,6 @@ commercial cap of 1M tiles per month, no tile cache or proxy).
 
 testimonial-spotlight
 
-idea/interacción inspirada en Ship (shadcn/studio, licencia comercial), implementación propia.
+Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea, el layout y la interacción; no se copió código, textos, nombres, cifras ni assets.
 
-The arrangement is a clean-room reading of that paid commercial template
-(Pro Blocks). It was not purchased, downloaded, or ported. No source, sample
-data, icons, assets, or marketing copy from the template is included. The
-piece is original and inherits the host shadcn theme.
+The template was not purchased, downloaded, or ported. The piece inherits the host shadcn theme.

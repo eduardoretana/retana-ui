@@ -5380,8 +5380,7 @@
       ],
       "registryDependencies": [
         "badge",
-        "card",
-        "@retana/motion-preference"
+        "card"
       ],
       "categories": [
         "dashboard"
@@ -5845,9 +5844,7 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "@retana/motion-preference"
-      ],
+      "registryDependencies": [],
       "categories": [
         "content"
       ],
@@ -5897,7 +5894,7 @@
           }
         ]
       },
-      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. The roll stops for the system prefers-reduced-motion query, for an explicit motion-preference of reduce, and when MotionConfig asks for reduced motion. An explicit full preference keeps the roll. Answer no if the CLI asks to overwrite motion-preference.",
+      "docs": "Adapted from Arc UI (MIT). Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors. reduceMotion, when set, overrides the system prefers-reduced-motion query (E-1). Omit it and the roll still follows the system query. The caller passes an explicit motion-preference or a preview MotionConfig.",
       "files": [
         {
           "path": "registry/ui/animated-counter.tsx",
@@ -7914,8 +7911,7 @@
         "breadcrumb",
         "button",
         "dropdown-menu",
-        "tabs",
-        "@retana/motion-preference"
+        "tabs"
       ],
       "categories": [
         "block"
@@ -14733,8 +14729,7 @@
         "button",
         "card",
         "scroll-area",
-        "separator",
-        "@retana/motion-preference"
+        "separator"
       ],
       "categories": [
         "admin",
@@ -15064,8 +15059,7 @@
         "sidebar",
         "table",
         "textarea",
-        "tooltip",
-        "@retana/motion-preference"
+        "tooltip"
       ],
       "categories": [
         "admin",
@@ -15842,8 +15836,7 @@
       "registryDependencies": [
         "badge",
         "button",
-        "card",
-        "@retana/motion-preference"
+        "card"
       ],
       "categories": [
         "dashboard",
@@ -16884,8 +16877,7 @@
         "slider",
         "tabs",
         "textarea",
-        "tooltip",
-        "@retana/motion-preference"
+        "tooltip"
       ],
       "categories": [
         "dashboard",
@@ -32239,13 +32231,16 @@
       "description": "A master-detail quote: choosing a profile swaps the citation and rolls the metric from the previous value.",
       "author": "Eduardo Retana",
       "dependencies": [
-        "motion"
+        "motion",
+        "lucide-react"
       ],
       "registryDependencies": [
         "tabs",
         "avatar",
-        "@retana/empty-state",
+        "skeleton",
+        "button",
         "@retana/animated-counter",
+        "@retana/empty-state",
         "@retana/motion-preference"
       ],
       "categories": [
@@ -32253,28 +32248,30 @@
         "content"
       ],
       "meta": {
-        "titleEs": "Testimonios en foco",
-        "descriptionEs": "Una cita grande cambia con el perfil y la métrica rueda desde el valor anterior.",
+        "titleEs": "Testimonio destacado",
+        "descriptionEs": "Cita y métrica grandes con un selector de perfiles; al elegir otro, cambian y la métrica vuelve a contar.",
         "preview": "app/examples/testimonial-spotlight/preview.tsx",
         "previewHref": "/examples/testimonial-spotlight",
         "scenes": [
           "filled",
+          { "id": "selected-last", "label": "Último elegido", "labelEn": "Last selected" },
           "empty",
           "loading",
           "error",
-          { "id": "single", "label": "Uno", "labelEn": "One" },
-          { "id": "dozen", "label": "Doce", "labelEn": "Twelve" },
-          { "id": "stress", "label": "Estrés", "labelEn": "Stress" },
-          { "id": "long", "label": "Cita larga", "labelEn": "Long quote" },
+          { "id": "single", "label": "Un testimonio", "labelEn": "One" },
+          { "id": "many", "label": "Muchos", "labelEn": "Many" },
+          { "id": "long-quote", "label": "Cita larga", "labelEn": "Long quote" },
           { "id": "no-avatar", "label": "Sin avatar", "labelEn": "No avatar" },
           { "id": "no-metric", "label": "Sin métrica", "labelEn": "No metric" },
-          { "id": "incomplete", "label": "Incompleto", "labelEn": "Incomplete" },
+          { "id": "partial", "label": "Campos incompletos", "labelEn": "Partial fields" },
+          { "id": "i18n-long", "label": "Textos largos", "labelEn": "Long text" },
           { "id": "rtl", "label": "RTL", "labelEn": "RTL" },
-          { "id": "es-mx", "label": "es-MX", "labelEn": "es-MX" },
-          { "id": "en", "label": "EN", "labelEn": "EN" },
+          { "id": "en", "label": "English", "labelEn": "English" },
           { "id": "narrow", "label": "390 px", "labelEn": "390 px" },
-          { "id": "reduced", "label": "Menos movimiento", "labelEn": "Reduced motion" },
-          { "id": "layout-b", "label": "Variante B", "labelEn": "Layout B" }
+          { "id": "reduced", "label": "Movimiento reducido", "labelEn": "Reduced motion" },
+          { "id": "controlled", "label": "Controlado", "labelEn": "Controlled" },
+          { "id": "side", "label": "Variante B", "labelEn": "Side" },
+          { "id": "dark", "label": "Oscuro", "labelEn": "Dark" }
         ],
         "examples": [
           {
@@ -32332,12 +32329,17 @@
           }
         ]
       },
-      "docs": "idea/interacción inspirada en Ship (shadcn/studio, licencia comercial), implementación propia. Es un bloque de maestro-detalle, no un carrusel: no rota solo y el contador no arranca desde cero. La cita entra con opacidad y desplazamiento solo con puntero; con teclado o con menos movimiento no se desplaza. La métrica reutiliza animated-counter y, en RTL, sus dígitos van en dir ltr. Si el CLI pregunta si debe sobrescribir tabs, avatar, empty-state, animated-counter o motion-preference, responde no. La pieza no trae tema, cssVars ni colores fijos.",
+      "docs": "Clean-room de una plantilla de pago (shadcn/studio Ship): solo se tomó la idea, el layout y la interacción; no se copió código, textos, nombres, cifras ni assets. Es maestro-detalle, no un carrusel. La extensión E-1 es la prop reduceMotion de animated-counter; esta pieza le pasa la preferencia explícita de motion-preference y MotionConfig always. Si el CLI pregunta si debe sobrescribir tabs, avatar, skeleton, button, empty-state, animated-counter o motion-preference, responde no. La pieza no trae tema, cssVars ni colores fijos.",
       "files": [
         {
           "path": "registry/blocks/testimonial-spotlight.tsx",
           "type": "registry:component",
           "target": "@ui/testimonial-spotlight.tsx"
+        },
+        {
+          "path": "registry/lib/testimonial-spotlight.ts",
+          "type": "registry:lib",
+          "target": "@lib/testimonial-spotlight.ts"
         }
       ]
     }
