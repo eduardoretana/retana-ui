@@ -4,9 +4,10 @@ declaration: "UI_SYSTEM: APPLIES"
 cycle_state: AUDITORIA
 spec_id: testimonial-spotlight
 profile: STANDARD
-head: 5e8f2832d9f0a9d6e0bea42911221d915bd827ca
-head_note: "Sizers estáticos, rail con scrollIntoView e iniciales en text-foreground."
+head: b4ba34bc24791601a89d4b33017d055941b6cafe
+head_note: "El teclado mueve el overflow del rail y public/r incluye el pb-1 del sizer."
 previous_heads:
+  - {sha: 5e8f2832d9f0a9d6e0bea42911221d915bd827ca, reason: "sizer estático, contraste y scrollIntoView"}
   - {sha: 29ec632b3f067b060c0e841968390e279206c266, reason: "sondas de altura y medidas de la Spec"}
   - {sha: 474f76a6145602448467f367e26bbaee95a7f43b, reason: "sizer con la caja del contador"}
   - {sha: c029847b00fcb17036e5fcd8969446ae2f7aeea2, reason: "Spec de cuatro columnas y gate ok"}

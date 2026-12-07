@@ -3,5 +3,5 @@ exit: 0
 files: 242
 passed: 740
 failed: 0
-code: 474f76a6145602448467f367e26bbaee95a7f43b
-note: 740 pruebas. Esta ronda quita los dígitos fantasma del sizer, desplaza el rail con el teclado y sube el contraste de las iniciales.
+code: b4ba34bc24791601a89d4b33017d055941b6cafe
+note: 740 pruebas. El teclado deja la pestaña activa completa a 1280 con 24 y 120 perfiles, en LTR y RTL. public/r incluye el pb-1 del sizer.
