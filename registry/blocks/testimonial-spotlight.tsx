@@ -111,6 +111,19 @@ function isRtl(node: HTMLElement) {
   return getComputedStyle(node).direction === "rtl" || Boolean(node.closest("[dir='rtl']"))
 }
 
+function revealTab(list: HTMLElement, tab: HTMLElement, behavior: ScrollBehavior) {
+  const listRect = list.getBoundingClientRect()
+  const tabRect = tab.getBoundingClientRect()
+  const inside = tabRect.width > 0 && tabRect.left >= listRect.left - 1 && tabRect.right <= listRect.right + 1
+  if (inside) return
+  // snap-x pulls a partial scroll back onto the previous card, so keyboard
+  // movement turns snap off until the next pointer gesture.
+  list.style.scrollSnapType = "none"
+  const delta = tabRect.left < listRect.left ? tabRect.left - listRect.left : tabRect.right - listRect.right
+  if (typeof list.scrollBy === "function") list.scrollBy({ left: delta, behavior })
+  else list.scrollLeft += delta
+}
+
 function QuoteBody({
   item,
   labels,
@@ -342,7 +355,7 @@ export function TestimonialSpotlight({
     const target = tabs[next]
     if (!target || target === document.activeElement) return
     target.focus({ preventScroll: true })
-    target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" })
+    revealTab(event.currentTarget, target, reduce ? "auto" : "smooth")
   }
 
   const shell = (body: React.ReactNode) => (
@@ -433,7 +446,8 @@ export function TestimonialSpotlight({
           <TabsList
             aria-label={label}
             data-slot="testimonial-spotlight-selector"
-            onPointerDownCapture={() => {
+            onPointerDownCapture={(event) => {
+              event.currentTarget.style.scrollSnapType = ""
               const active = rootRef.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
               if (active?.dataset.value) selectedRef.current = active.dataset.value
               setInputKind("pointer")

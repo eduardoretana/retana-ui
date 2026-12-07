@@ -30,6 +30,20 @@ export default function StressPage() {
       <StressCase label="Doce · debajo">
         <TestimonialSpotlight label="Voces" items={many.items} selector="below" locale="es-MX" />
       </StressCase>
+      <StressCase label="Veinticuatro ancho">
+        <TestimonialSpotlight
+          label="Voces anchas"
+          locale="es-MX"
+          items={Array.from({ length: 24 }, (_, index) => ({
+            id: `wide-${index}`,
+            quote: "El lote salió parejo.",
+            author: `Ancho ${index + 1}`,
+            role: "Archivo",
+            organization: "Logística Naranjo",
+            metric: { value: index + 1, suffix: "%", label: "trámites" },
+          }))}
+        />
+      </StressCase>
       <StressCase label="Veinticuatro" width={390}>
         <TestimonialSpotlight
           label="Voces"

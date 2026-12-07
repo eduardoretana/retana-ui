@@ -27,3 +27,5 @@ El relleno `px-[0.08em]` por dígito, agregado para el recorte, separaba «62%»
 Los renders salen de esa ruta, con movimiento normal. Solo la escena `reduced` usa `prefers-reduced-motion: reduce`. El manifiesto de renders no se incluye a sí mismo.
 
 AC-9 se mide en `ui/direction/testimonial-spotlight/probe.json`: altura del root al elegir cada perfil, delta en píxeles.
+
+El rail a 1280 con 24 y con 120 perfiles se mide en `probe-rail-1280.json`. Cada paso de flecha, End y Home, en LTR y RTL, deja la pestaña activa completa dentro del rail. El teclado desplaza el overflow exacto y apaga `snap-x` durante el gesto: el snap devolvía la tarjeta al punto anterior y recortaba unos 88 px. `public/r/testimonial-spotlight.json` se regeneró con el `pb-1` del sizer.
