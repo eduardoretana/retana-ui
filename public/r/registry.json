@@ -32223,6 +32223,78 @@
           "target": "@lib/motion.ts"
         }
       ]
+    },
+    {
+      "name": "image-cropper",
+      "type": "registry:ui",
+      "title": "Image cropper",
+      "description": "Frame a photo with free or fixed aspects, a rectangular or circular mask, pan, zoom, rotate, flip, and canvas export to PNG, JPEG, or WebP.",
+      "author": "Eduardo Retana",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "slider"
+      ],
+      "categories": [
+        "media",
+        "input"
+      ],
+      "meta": {
+        "titleEs": "Recorte de imagen",
+        "descriptionEs": "Encuadra una foto con proporción libre o fija, máscara rectangular o circular, paneo, zoom, giro, volteo y exportación a PNG, JPEG o WebP.",
+        "preview": "app/examples/image-cropper/preview.tsx",
+        "previewHref": "/examples/image-cropper",
+        "scenes": [
+          { "id": "filled", "label": "Lleno", "labelEn": "Filled" },
+          { "id": "empty", "label": "Vacío", "labelEn": "Empty" },
+          { "id": "loading", "label": "Cargando", "labelEn": "Loading" },
+          { "id": "error", "label": "Error", "labelEn": "Error" },
+          { "id": "avatar", "label": "Avatar circular", "labelEn": "Circular avatar" },
+          { "id": "panorama", "label": "Panorámica extrema", "labelEn": "Extreme panorama" }
+        ],
+        "examples": [
+          {
+            "title": "Recorte de imagen",
+            "href": "/examples/image-cropper",
+            "description": "Patio ficticio de Taller Ladrillo, avatar circular y panorámica extrema."
+          },
+          {
+            "title": "Estrés",
+            "href": "/examples/image-cropper/stress",
+            "description": "320px, 390px, RTL, carga y error."
+          }
+        ],
+        "usage": "<ImageCropper src={file} aspect=\"square\" mask=\"circle\" onCrop={save} />",
+        "api": [
+          { "name": "src", "type": "string | File | null", "description": "Image URL or file. Empty when omitted." },
+          { "name": "aspect", "type": "\"free\" | \"square\" | \"portrait\" | \"wide\"", "description": "Crop ratio. Portrait is 4:5 or 3:4." },
+          { "name": "mask", "type": "\"rect\" | \"circle\"", "description": "Rectangular or circular mask. Circle forces a square frame." },
+          { "name": "format", "type": "\"image/png\" | \"image/jpeg\" | \"image/webp\"", "description": "Export MIME type." },
+          { "name": "locale", "type": "\"es\" | \"en\"", "description": "Chrome language. Default es-MX." },
+          { "name": "labels", "type": "Partial<ImageCropperLabels>", "description": "Override any chrome string." },
+          { "name": "status", "type": "\"ready\" | \"loading\" | \"error\" | \"empty\"", "description": "Host-driven empty, loading, or error." },
+          { "name": "onCrop", "type": "(result: CropResult) => void", "description": "Fires with blob and data URL when the crop is applied." },
+          { "name": "onExport", "type": "(result: CropResult) => void", "description": "Fires with blob and data URL on export." },
+          { "name": "download", "type": "boolean", "description": "Also download the exported file." },
+          { "name": "onRetry", "type": "() => void", "description": "Retry after a load error." },
+          { "name": "className / classNames", "type": "string", "description": "Root class and slot classes." }
+        ]
+      },
+      "docs": "Clean-room image cropper with its own canvas. react-easy-crop (MIT) was a behavior reference only and is not a dependency. shadcn/studio (MIT + Commons Clause) was a functional reference only; no source, sample data, icons, or assets were copied. See NOTICE and docs/image-cropper.md. Answer no if the CLI asks to overwrite button or slider. The item ships no theme, cssVars, or fixed colors.",
+      "files": [
+        {
+          "path": "registry/ui/image-cropper.tsx",
+          "type": "registry:component",
+          "target": "@ui/image-cropper.tsx"
+        },
+        {
+          "path": "registry/lib/image-cropper.ts",
+          "type": "registry:lib",
+          "target": "@lib/image-cropper.ts"
+        }
+      ]
     }
   ]
 }

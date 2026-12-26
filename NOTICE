@@ -983,3 +983,19 @@ maplibre-gl also carries code from mapbox-gl-js v1.13 and earlier
 the npm package. No tile provider is bundled. Hosts that use CARTO basemaps
 bring their own API key and follow CARTO's terms (attribution visible,
 commercial cap of 1M tiles per month, no tile cache or proxy).
+
+---
+
+Image cropper
+
+image-cropper is a clean-room implementation with its own canvas export and
+no crop dependency. react-easy-crop 6.3.0 (MIT, Copyright (c) 2022 Valentin
+Hervieu, https://github.com/ValentinH/react-easy-crop) was a behavior
+reference only: drag, zoom, aspect, and a round crop. It is not a dependency
+and no source was copied. The public image-cropper notes and license of
+shadcn/studio (https://shadcnstudio.com/docs/components/image-cropper,
+https://shadcnstudio.com/license, MIT + Commons Clause, updated 13 Jan 2026)
+were a functional reference only. No shadcn/studio source, sample data,
+icons, or assets were copied. Print, Desktop/Mobile, and social-link presets
+are out of scope. Reset is included; a full undo history is not. Colors come
+from the host shadcn tokens. See docs/image-cropper.md.
