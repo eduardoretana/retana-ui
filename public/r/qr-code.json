@@ -1,0 +1,183 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "qr-code",
+  "title": "QR code",
+  "author": "Eduardo Retana",
+  "description": "SVG QR code that redraws when the value changes. Error correction L/M/Q/H, module and eye shapes, SVG and PNG export. Host tokens only.",
+  "dependencies": [
+    "uqr@0.1.3",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "button",
+    "skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/qr-code.tsx",
+      "content": "\"use client\"\n\n/**\n * QR code. Clean-room implementation of a styled, exportable code.\n *\n * Functional idea only (payload, error correction, module and eye shapes,\n * SVG and PNG export). No shadcn/studio source, sample data, icons, or\n * assets were copied. shadcn/studio is MIT + Commons Clause.\n *\n * Matrix: uqr (MIT). Copyright (c) Project Nayuki. Copyright (c) 2023 Anthony Fu.\n * https://github.com/unjs/uqr\n *\n * Colors come from host tokens: --foreground, --background, --primary.\n * two-factor-card is unchanged; this piece does not plug into it.\n */\n\nimport * as React from \"react\"\nimport { Download } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Skeleton } from \"@/components/ui/skeleton\"\nimport { cn } from \"@/lib/utils\"\nimport {\n  buildQrSvg,\n  downloadQrPng,\n  downloadQrSvg,\n  encodeQrMatrix,\n  qrTokenPaint,\n  readQrPaint,\n  resolveQrCodeLabels,\n  slugQrFilename,\n  type QrCodeLabels,\n  type QrErrorCorrection,\n  type QrEyeStyle,\n  type QrExportFormat,\n  type QrMatrix,\n  type QrModuleStyle,\n  type QrStatus,\n} from \"@/lib/qr-code\"\n\nexport type {\n  QrCodeLabels,\n  QrErrorCorrection,\n  QrEyeStyle,\n  QrExportFormat,\n  QrModuleStyle,\n  QrStatus,\n}\nexport { qrCodeLabels, qrCodeLabelsEn } from \"@/lib/qr-code\"\n\nexport type QrCodeClassNames = {\n  root?: string\n  frame?: string\n  svg?: string\n  status?: string\n  actions?: string\n  caption?: string\n}\n\nexport type QrCodeExportDetail = {\n  format: QrExportFormat\n  blob: Blob\n  filename: string\n  svg: string\n}\n\nexport type QrCodeProps = {\n  value?: string\n  errorCorrection?: QrErrorCorrection\n  moduleStyle?: QrModuleStyle\n  eyeStyle?: QrEyeStyle\n  size?: number\n  status?: QrStatus\n  showDownload?: boolean\n  filename?: string\n  caption?: string\n  labels?: Partial<QrCodeLabels>\n  onRetry?: () => void\n  onExport?: (detail: QrCodeExportDetail) => void\n  className?: string\n  classNames?: QrCodeClassNames\n}\n\nexport function QrCode({\n  value = \"\",\n  errorCorrection = \"M\",\n  moduleStyle = \"square\",\n  eyeStyle = \"sharp\",\n  size = 192,\n  status = \"ready\",\n  showDownload = true,\n  filename,\n  caption,\n  labels,\n  onRetry,\n  onExport,\n  className,\n  classNames,\n}: QrCodeProps) {\n  const copy = resolveQrCodeLabels(labels)\n  const rootRef = React.useRef<HTMLDivElement>(null)\n  const [exportError, setExportError] = React.useState<string | null>(null)\n  const trimmed = value.trim()\n\n  const encoded = React.useMemo(() => {\n    if (!trimmed || status !== \"ready\") return { matrix: null as QrMatrix | null, failed: false }\n    try {\n      return { matrix: encodeQrMatrix(trimmed, errorCorrection), failed: false }\n    } catch {\n      return { matrix: null as QrMatrix | null, failed: true }\n    }\n  }, [trimmed, errorCorrection, status])\n\n  const view =\n    status === \"loading\" ? \"loading\" : status === \"error\" || encoded.failed ? \"error\" : !trimmed ? \"empty\" : \"filled\"\n\n  const title = trimmed ? copy.image(trimmed) : copy.empty\n  const svg = encoded.matrix\n    ? buildQrSvg(encoded.matrix, {\n        moduleStyle,\n        eyeStyle,\n        paint: qrTokenPaint,\n        pixelSize: size,\n        title,\n      })\n    : \"\"\n\n  async function exportAs(format: QrExportFormat) {\n    if (!encoded.matrix || !svg) return\n    setExportError(null)\n    const paint = readQrPaint(rootRef.current)\n    const exportSvg = buildQrSvg(encoded.matrix, {\n      moduleStyle,\n      eyeStyle,\n      paint,\n      pixelSize: Math.max(size, 256),\n      title,\n    })\n    const name = filename ?? slugQrFilename(trimmed, format)\n    try {\n      const blob =\n        format === \"svg\"\n          ? downloadQrSvg(exportSvg, name.endsWith(\".svg\") ? name : `${name}.svg`)\n          : await downloadQrPng(encoded.matrix, {\n              moduleStyle,\n              eyeStyle,\n              paint,\n              canvasSize: 512,\n              filename: name.endsWith(\".png\") ? name : `${name}.png`,\n            })\n      onExport?.({\n        format,\n        blob,\n        filename: format === \"svg\" ? (name.endsWith(\".svg\") ? name : `${name}.svg`) : name.endsWith(\".png\") ? name : `${name}.png`,\n        svg: exportSvg,\n      })\n    } catch {\n      setExportError(copy.downloadFailed)\n    }\n  }\n\n  return (\n    <div\n      ref={rootRef}\n      data-slot=\"qr-code\"\n      data-state={view}\n      data-ecc={errorCorrection}\n      data-module-style={moduleStyle}\n      data-eye-style={eyeStyle}\n      data-value={trimmed}\n      className={cn(\"flex w-full max-w-full min-w-0 flex-col items-stretch gap-3 text-foreground\", className, classNames?.root)}\n    >\n      <style>{`\n        [data-slot=\"qr-code\"] .qr-mod { fill: var(--foreground); }\n        [data-slot=\"qr-code\"] .qr-plate { fill: var(--background); }\n        [data-slot=\"qr-code\"] .qr-eye { fill: var(--primary); }\n        .dark [data-slot=\"qr-code\"] .qr-mod { fill: var(--background); }\n        .dark [data-slot=\"qr-code\"] .qr-plate { fill: var(--foreground); }\n        .dark [data-slot=\"qr-code\"] .qr-eye { fill: var(--primary-foreground); }\n      `}</style>\n      <div\n        className={cn(\n          \"relative mx-auto flex aspect-square w-full max-w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-background dark:bg-foreground\",\n          classNames?.frame,\n        )}\n        style={{ width: size, maxWidth: \"100%\" }}\n      >\n        {view === \"loading\" ? (\n          <div className={cn(\"flex size-full flex-col items-center justify-center gap-2 p-4\", classNames?.status)} role=\"status\">\n            <Skeleton className=\"size-3/4 rounded-md motion-reduce:animate-none\" />\n            <span className=\"sr-only\">{copy.loading}</span>\n          </div>\n        ) : null}\n\n        {view === \"empty\" ? (\n          <p className={cn(\"px-4 text-center text-sm text-muted-foreground\", classNames?.status)}>{copy.empty}</p>\n        ) : null}\n\n        {view === \"error\" ? (\n          <div className={cn(\"flex flex-col items-center gap-2 px-4 text-center\", classNames?.status)} role=\"alert\">\n            <p className=\"text-sm text-destructive\">{copy.error}</p>\n            {onRetry ? (\n              <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={onRetry}>\n                {copy.retry}\n              </Button>\n            ) : null}\n          </div>\n        ) : null}\n\n        {view === \"filled\" && svg ? (\n          <div\n            className={cn(\"size-full [&>svg]:size-full\", classNames?.svg)}\n            // SVG is built from the encoded matrix and token paints; values are escaped.\n            dangerouslySetInnerHTML={{ __html: svg }}\n          />\n        ) : null}\n      </div>\n\n      {caption ? <p className={cn(\"text-center text-sm text-muted-foreground\", classNames?.caption)}>{caption}</p> : null}\n\n      {showDownload && view === \"filled\" ? (\n        <div className={cn(\"flex flex-wrap items-center justify-center gap-2\", classNames?.actions)}>\n          <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={() => void exportAs(\"svg\")}>\n            <Download data-icon=\"inline-start\" />\n            {copy.downloadSvg}\n          </Button>\n          <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={() => void exportAs(\"png\")}>\n            <Download data-icon=\"inline-start\" />\n            {copy.downloadPng}\n          </Button>\n        </div>\n      ) : null}\n\n      {exportError ? (\n        <p className=\"text-center text-sm text-destructive\" role=\"alert\">\n          {exportError}\n        </p>\n      ) : null}\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@ui/qr-code.tsx"
+    },
+    {
+      "path": "registry/lib/qr-code.ts",
+      "content": "/**\n * QR matrix helpers and SVG/PNG drawing.\n *\n * The matrix comes from uqr (MIT). Copyright (c) Project Nayuki.\n * Copyright (c) 2023 Anthony Fu. https://github.com/unjs/uqr\n *\n * Module shapes, finder eyes, token colors, and export are original.\n * uqr's own SVG renderer is not used: it paints named black and white.\n */\n\nimport { encode, QrCodeDataType, type QrCodeGenerateResult } from \"uqr\"\n\nexport type QrErrorCorrection = \"L\" | \"M\" | \"Q\" | \"H\"\nexport type QrModuleStyle = \"square\" | \"dots\" | \"fluid\" | \"diamond\"\nexport type QrEyeStyle = \"sharp\" | \"soft\" | \"round\"\nexport type QrStatus = \"ready\" | \"loading\" | \"error\"\nexport type QrExportFormat = \"svg\" | \"png\"\n\nexport type QrMatrix = {\n  size: number\n  version: number\n  data: boolean[][]\n  types: number[][]\n}\n\nexport type QrPaint = {\n  foreground: string\n  background: string\n  eye: string\n}\n\nexport type QrDrawOptions = {\n  moduleStyle?: QrModuleStyle\n  eyeStyle?: QrEyeStyle\n  /** Quiet zone in modules. Spec minimum is 4. */\n  quietZone?: number\n  paint: QrPaint\n  pixelSize?: number\n  title?: string\n}\n\nexport type QrCodeLabels = {\n  image: (value: string) => string\n  empty: string\n  loading: string\n  error: string\n  retry: string\n  downloadSvg: string\n  downloadPng: string\n  downloadFailed: string\n}\n\nexport const qrCodeLabels: QrCodeLabels = {\n  image: (value) => `Código QR: ${value}`,\n  empty: \"Sin contenido para el código\",\n  loading: \"Generando el código QR\",\n  error: \"No se pudo generar el código QR\",\n  retry: \"Reintentar\",\n  downloadSvg: \"Descargar SVG\",\n  downloadPng: \"Descargar PNG\",\n  downloadFailed: \"No se pudo exportar el código\",\n}\n\nexport const qrCodeLabelsEn: QrCodeLabels = {\n  image: (value) => `QR code: ${value}`,\n  empty: \"Nothing to encode\",\n  loading: \"Generating the QR code\",\n  error: \"The QR code could not be generated\",\n  retry: \"Retry\",\n  downloadSvg: \"Download SVG\",\n  downloadPng: \"Download PNG\",\n  downloadFailed: \"The code could not be exported\",\n}\n\nexport function resolveQrCodeLabels(labels?: Partial<QrCodeLabels>): QrCodeLabels {\n  return { ...qrCodeLabels, ...labels }\n}\n\nconst FINDER = 7\nconst TOKEN_FOREGROUND = \"var(--foreground)\"\nconst TOKEN_BACKGROUND = \"var(--background)\"\nconst TOKEN_EYE = \"var(--primary)\"\n\nexport const qrTokenPaint: QrPaint = {\n  foreground: TOKEN_FOREGROUND,\n  background: TOKEN_BACKGROUND,\n  eye: TOKEN_EYE,\n}\n\nexport function encodeQrMatrix(value: string, ecc: QrErrorCorrection = \"M\"): QrMatrix {\n  const result: QrCodeGenerateResult = encode(value, { ecc, border: 0, boostEcc: false })\n  return {\n    size: result.size,\n    version: result.version,\n    data: result.data,\n    types: result.types,\n  }\n}\n\nexport function matrixSignature(matrix: QrMatrix): string {\n  let bits = `${matrix.version}:${matrix.size}:`\n  for (const row of matrix.data) {\n    for (const cell of row) bits += cell ? \"1\" : \"0\"\n  }\n  return bits\n}\n\nfunction isFinderCell(types: number[][], row: number, col: number) {\n  return types[row]?.[col] === QrCodeDataType.Position\n}\n\nfunction finderOrigins(size: number): Array<{ row: number; col: number }> {\n  return [\n    { row: 0, col: 0 },\n    { row: 0, col: size - FINDER },\n    { row: size - FINDER, col: 0 },\n  ]\n}\n\nfunction darkAt(matrix: QrMatrix, row: number, col: number) {\n  if (row < 0 || col < 0 || row >= matrix.size || col >= matrix.size) return false\n  if (isFinderCell(matrix.types, row, col)) return false\n  return Boolean(matrix.data[row]?.[col])\n}\n\nfunction escapeXml(value: string) {\n  return value\n    .replaceAll(\"&\", \"&amp;\")\n    .replaceAll(\"<\", \"&lt;\")\n    .replaceAll(\">\", \"&gt;\")\n    .replaceAll('\"', \"&quot;\")\n}\n\nfunction round(value: number) {\n  return Math.round(value * 1000) / 1000\n}\n\nfunction moduleSquare(x: number, y: number, paint: string) {\n  return `<rect class=\"qr-mod\" x=\"${round(x)}\" y=\"${round(y)}\" width=\"1\" height=\"1\" fill=\"${paint}\"/>`\n}\n\nfunction moduleDot(x: number, y: number, paint: string) {\n  return `<circle class=\"qr-mod\" cx=\"${round(x + 0.5)}\" cy=\"${round(y + 0.5)}\" r=\"0.42\" fill=\"${paint}\"/>`\n}\n\nfunction moduleDiamond(x: number, y: number, paint: string) {\n  const cx = x + 0.5\n  const cy = y + 0.5\n  return `<polygon class=\"qr-mod\" points=\"${round(cx)},${round(y + 0.06)} ${round(x + 0.94)},${round(cy)} ${round(cx)},${round(y + 0.94)} ${round(x + 0.06)},${round(cy)}\" fill=\"${paint}\"/>`\n}\n\nfunction moduleFluid(\n  x: number,\n  y: number,\n  paint: string,\n  neighbors: { n: boolean; e: boolean; s: boolean; w: boolean },\n) {\n  const r = 0.46\n  const tl = !neighbors.n && !neighbors.w ? r : 0\n  const tr = !neighbors.n && !neighbors.e ? r : 0\n  const br = !neighbors.s && !neighbors.e ? r : 0\n  const bl = !neighbors.s && !neighbors.w ? r : 0\n  const x1 = x + 1\n  const y1 = y + 1\n  const d = [\n    `M${round(x + tl)} ${round(y)}`,\n    `H${round(x1 - tr)}`,\n    tr ? `Q${round(x1)} ${round(y)} ${round(x1)} ${round(y + tr)}` : `L${round(x1)} ${round(y)}`,\n    `V${round(y1 - br)}`,\n    br ? `Q${round(x1)} ${round(y1)} ${round(x1 - br)} ${round(y1)}` : `L${round(x1)} ${round(y1)}`,\n    `H${round(x + bl)}`,\n    bl ? `Q${round(x)} ${round(y1)} ${round(x)} ${round(y1 - bl)}` : `L${round(x)} ${round(y1)}`,\n    `V${round(y + tl)}`,\n    tl ? `Q${round(x)} ${round(y)} ${round(x + tl)} ${round(y)}` : `L${round(x)} ${round(y)}`,\n    \"Z\",\n  ].join(\"\")\n  return `<path class=\"qr-mod\" d=\"${d}\" fill=\"${paint}\"/>`\n}\n\nfunction eyeSharp(x: number, y: number, eye: string, background: string) {\n  return [\n    `<rect class=\"qr-eye\" x=\"${round(x)}\" y=\"${round(y)}\" width=\"7\" height=\"7\" fill=\"${eye}\"/>`,\n    `<rect class=\"qr-plate\" x=\"${round(x + 1)}\" y=\"${round(y + 1)}\" width=\"5\" height=\"5\" fill=\"${background}\"/>`,\n    `<rect class=\"qr-eye\" x=\"${round(x + 2)}\" y=\"${round(y + 2)}\" width=\"3\" height=\"3\" fill=\"${eye}\"/>`,\n  ].join(\"\")\n}\n\nfunction eyeSoft(x: number, y: number, eye: string, background: string) {\n  return [\n    `<rect class=\"qr-eye\" x=\"${round(x)}\" y=\"${round(y)}\" width=\"7\" height=\"7\" rx=\"1.6\" fill=\"${eye}\"/>`,\n    `<rect class=\"qr-plate\" x=\"${round(x + 1)}\" y=\"${round(y + 1)}\" width=\"5\" height=\"5\" rx=\"1.1\" fill=\"${background}\"/>`,\n    `<rect class=\"qr-eye\" x=\"${round(x + 2)}\" y=\"${round(y + 2)}\" width=\"3\" height=\"3\" rx=\"0.7\" fill=\"${eye}\"/>`,\n  ].join(\"\")\n}\n\nfunction eyeRound(x: number, y: number, eye: string, background: string) {\n  const cx = x + 3.5\n  const cy = y + 3.5\n  return [\n    `<circle class=\"qr-eye\" cx=\"${round(cx)}\" cy=\"${round(cy)}\" r=\"3.5\" fill=\"${eye}\"/>`,\n    `<circle class=\"qr-plate\" cx=\"${round(cx)}\" cy=\"${round(cy)}\" r=\"2.5\" fill=\"${background}\"/>`,\n    `<circle class=\"qr-eye\" cx=\"${round(cx)}\" cy=\"${round(cy)}\" r=\"1.5\" fill=\"${eye}\"/>`,\n  ].join(\"\")\n}\n\nfunction drawEye(style: QrEyeStyle, x: number, y: number, paint: QrPaint) {\n  if (style === \"soft\") return eyeSoft(x, y, paint.eye, paint.background)\n  if (style === \"round\") return eyeRound(x, y, paint.eye, paint.background)\n  return eyeSharp(x, y, paint.eye, paint.background)\n}\n\nfunction drawModule(\n  style: QrModuleStyle,\n  x: number,\n  y: number,\n  paint: string,\n  neighbors: { n: boolean; e: boolean; s: boolean; w: boolean },\n) {\n  if (style === \"dots\") return moduleDot(x, y, paint)\n  if (style === \"diamond\") return moduleDiamond(x, y, paint)\n  if (style === \"fluid\") return moduleFluid(x, y, paint, neighbors)\n  return moduleSquare(x, y, paint)\n}\n\nexport function buildQrSvg(matrix: QrMatrix, options: QrDrawOptions): string {\n  const moduleStyle = options.moduleStyle ?? \"square\"\n  const eyeStyle = options.eyeStyle ?? \"sharp\"\n  const quiet = options.quietZone ?? 4\n  const paint = options.paint\n  const dim = matrix.size + quiet * 2\n  const pixel = options.pixelSize ?? dim\n  const parts: string[] = [\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${dim} ${dim}\" width=\"${pixel}\" height=\"${pixel}\" shape-rendering=\"geometricPrecision\" role=\"img\"${options.title ? ` aria-label=\"${escapeXml(options.title)}\"` : \"\"}>`,\n  ]\n  if (options.title) parts.push(`<title>${escapeXml(options.title)}</title>`)\n  parts.push(`<rect class=\"qr-plate\" width=\"${dim}\" height=\"${dim}\" fill=\"${paint.background}\"/>`)\n\n  for (let row = 0; row < matrix.size; row++) {\n    for (let col = 0; col < matrix.size; col++) {\n      if (isFinderCell(matrix.types, row, col)) continue\n      if (!matrix.data[row]?.[col]) continue\n      const x = col + quiet\n      const y = row + quiet\n      parts.push(\n        drawModule(moduleStyle, x, y, paint.foreground, {\n          n: darkAt(matrix, row - 1, col),\n          e: darkAt(matrix, row, col + 1),\n          s: darkAt(matrix, row + 1, col),\n          w: darkAt(matrix, row, col - 1),\n        }),\n      )\n    }\n  }\n\n  for (const origin of finderOrigins(matrix.size)) {\n    parts.push(drawEye(eyeStyle, origin.col + quiet, origin.row + quiet, paint))\n  }\n\n  parts.push(\"</svg>\")\n  return parts.join(\"\")\n}\n\nfunction tokenOn(node: Element | null, token: string, fallback: string) {\n  if (!node || typeof getComputedStyle !== \"function\") return fallback\n  const host = node instanceof HTMLElement ? node : node.parentElement\n  if (!host) return fallback\n  const fromVar = getComputedStyle(host).getPropertyValue(token).trim()\n  return fromVar || fallback\n}\n\nfunction documentIsDark() {\n  if (typeof document === \"undefined\") return false\n  return document.documentElement.classList.contains(\"dark\")\n}\n\n/** Keep dark modules on a light plate so the code stays scannable in dark theme. */\nexport function readQrPaint(node: Element | null): QrPaint {\n  const foreground = tokenOn(node, \"--foreground\", TOKEN_FOREGROUND)\n  const background = tokenOn(node, \"--background\", TOKEN_BACKGROUND)\n  const eye = tokenOn(node, \"--primary\", TOKEN_EYE)\n  const eyeOnLight = tokenOn(node, \"--primary-foreground\", TOKEN_FOREGROUND)\n  if (documentIsDark()) {\n    return { foreground: background, background: foreground, eye: eyeOnLight }\n  }\n  return { foreground, background, eye }\n}\n\nfunction triggerDownload(blob: Blob, filename: string) {\n  const href = URL.createObjectURL(blob)\n  const anchor = document.createElement(\"a\")\n  anchor.href = href\n  anchor.download = filename\n  anchor.rel = \"noopener\"\n  document.body.append(anchor)\n  anchor.click()\n  anchor.remove()\n  URL.revokeObjectURL(href)\n}\n\nexport function downloadQrSvg(svg: string, filename: string) {\n  const blob = new Blob([svg], { type: \"image/svg+xml;charset=utf-8\" })\n  triggerDownload(blob, filename)\n  return blob\n}\n\nfunction fillRoundRect(\n  ctx: CanvasRenderingContext2D,\n  x: number,\n  y: number,\n  w: number,\n  h: number,\n  radii: { tl: number; tr: number; br: number; bl: number },\n) {\n  const tl = Math.min(radii.tl, w / 2, h / 2)\n  const tr = Math.min(radii.tr, w / 2, h / 2)\n  const br = Math.min(radii.br, w / 2, h / 2)\n  const bl = Math.min(radii.bl, w / 2, h / 2)\n  ctx.beginPath()\n  ctx.moveTo(x + tl, y)\n  ctx.lineTo(x + w - tr, y)\n  ctx.quadraticCurveTo(x + w, y, x + w, y + tr)\n  ctx.lineTo(x + w, y + h - br)\n  ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h)\n  ctx.lineTo(x + bl, y + h)\n  ctx.quadraticCurveTo(x, y + h, x, y + h - bl)\n  ctx.lineTo(x, y + tl)\n  ctx.quadraticCurveTo(x, y, x + tl, y)\n  ctx.closePath()\n  ctx.fill()\n}\n\nexport function paintQrCanvas(\n  ctx: CanvasRenderingContext2D,\n  matrix: QrMatrix,\n  options: QrDrawOptions & { canvasSize: number },\n) {\n  const moduleStyle = options.moduleStyle ?? \"square\"\n  const eyeStyle = options.eyeStyle ?? \"sharp\"\n  const quiet = options.quietZone ?? 4\n  const paint = options.paint\n  const dim = matrix.size + quiet * 2\n  const scale = options.canvasSize / dim\n\n  ctx.setTransform(scale, 0, 0, scale, 0, 0)\n  ctx.fillStyle = paint.background\n  ctx.fillRect(0, 0, dim, dim)\n  ctx.fillStyle = paint.foreground\n\n  for (let row = 0; row < matrix.size; row++) {\n    for (let col = 0; col < matrix.size; col++) {\n      if (isFinderCell(matrix.types, row, col)) continue\n      if (!matrix.data[row]?.[col]) continue\n      const x = col + quiet\n      const y = row + quiet\n      if (moduleStyle === \"dots\") {\n        ctx.beginPath()\n        ctx.arc(x + 0.5, y + 0.5, 0.42, 0, Math.PI * 2)\n        ctx.fill()\n      } else if (moduleStyle === \"diamond\") {\n        ctx.beginPath()\n        ctx.moveTo(x + 0.5, y + 0.06)\n        ctx.lineTo(x + 0.94, y + 0.5)\n        ctx.lineTo(x + 0.5, y + 0.94)\n        ctx.lineTo(x + 0.06, y + 0.5)\n        ctx.closePath()\n        ctx.fill()\n      } else if (moduleStyle === \"fluid\") {\n        const n = darkAt(matrix, row - 1, col)\n        const e = darkAt(matrix, row, col + 1)\n        const s = darkAt(matrix, row + 1, col)\n        const w = darkAt(matrix, row, col - 1)\n        const r = 0.46\n        fillRoundRect(ctx, x, y, 1, 1, {\n          tl: !n && !w ? r : 0,\n          tr: !n && !e ? r : 0,\n          br: !s && !e ? r : 0,\n          bl: !s && !w ? r : 0,\n        })\n      } else {\n        ctx.fillRect(x, y, 1, 1)\n      }\n    }\n  }\n\n  for (const origin of finderOrigins(matrix.size)) {\n    const x = origin.col + quiet\n    const y = origin.row + quiet\n    if (eyeStyle === \"round\") {\n      ctx.fillStyle = paint.eye\n      ctx.beginPath()\n      ctx.arc(x + 3.5, y + 3.5, 3.5, 0, Math.PI * 2)\n      ctx.fill()\n      ctx.fillStyle = paint.background\n      ctx.beginPath()\n      ctx.arc(x + 3.5, y + 3.5, 2.5, 0, Math.PI * 2)\n      ctx.fill()\n      ctx.fillStyle = paint.eye\n      ctx.beginPath()\n      ctx.arc(x + 3.5, y + 3.5, 1.5, 0, Math.PI * 2)\n      ctx.fill()\n    } else {\n      const outer = eyeStyle === \"soft\" ? 1.6 : 0\n      const mid = eyeStyle === \"soft\" ? 1.1 : 0\n      const inner = eyeStyle === \"soft\" ? 0.7 : 0\n      ctx.fillStyle = paint.eye\n      fillRoundRect(ctx, x, y, 7, 7, { tl: outer, tr: outer, br: outer, bl: outer })\n      ctx.fillStyle = paint.background\n      fillRoundRect(ctx, x + 1, y + 1, 5, 5, { tl: mid, tr: mid, br: mid, bl: mid })\n      ctx.fillStyle = paint.eye\n      fillRoundRect(ctx, x + 2, y + 2, 3, 3, { tl: inner, tr: inner, br: inner, bl: inner })\n    }\n  }\n\n  ctx.setTransform(1, 0, 0, 1, 0, 0)\n}\n\nexport async function renderQrPngBlob(\n  matrix: QrMatrix,\n  options: QrDrawOptions & { canvasSize?: number },\n): Promise<Blob> {\n  const canvasSize = options.canvasSize ?? 512\n  const canvas = document.createElement(\"canvas\")\n  canvas.width = canvasSize\n  canvas.height = canvasSize\n  const ctx = canvas.getContext(\"2d\")\n  if (!ctx) throw new Error(\"canvas\")\n  paintQrCanvas(ctx, matrix, { ...options, canvasSize })\n  const blob = await new Promise<Blob | null>((resolve) => {\n    if (typeof canvas.toBlob === \"function\") {\n      canvas.toBlob((next) => resolve(next), \"image/png\")\n      return\n    }\n    resolve(null)\n  })\n  if (!blob) throw new Error(\"png\")\n  return blob\n}\n\nexport async function downloadQrPng(\n  matrix: QrMatrix,\n  options: QrDrawOptions & { canvasSize?: number; filename: string },\n) {\n  const blob = await renderQrPngBlob(matrix, options)\n  triggerDownload(blob, options.filename)\n  return blob\n}\n\nexport function slugQrFilename(value: string, format: QrExportFormat) {\n  const base = value\n    .trim()\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-+|-+$/g, \"\")\n    .slice(0, 40)\n  return `${base || \"qr-code\"}.${format}`\n}\n",
+      "type": "registry:lib",
+      "target": "@lib/qr-code.ts"
+    }
+  ],
+  "meta": {
+    "titleEs": "Código QR",
+    "descriptionEs": "Código QR en SVG que se regenera al cambiar el valor. Corrección L/M/Q/H, formas de módulo y de ojo, descarga SVG y PNG. Solo tokens del tema.",
+    "preview": "app/examples/qr-code/preview.tsx",
+    "previewHref": "/examples/qr-code",
+    "scenes": [
+      {
+        "id": "filled",
+        "label": "Lleno",
+        "labelEn": "Filled"
+      },
+      {
+        "id": "empty",
+        "label": "Vacío",
+        "labelEn": "Empty"
+      },
+      {
+        "id": "loading",
+        "label": "Cargando",
+        "labelEn": "Loading"
+      },
+      {
+        "id": "error",
+        "label": "Error",
+        "labelEn": "Error"
+      },
+      {
+        "id": "dense",
+        "label": "URL densa",
+        "labelEn": "Dense URL"
+      },
+      {
+        "id": "high",
+        "label": "Corrección H",
+        "labelEn": "Correction H"
+      }
+    ],
+    "examples": [
+      {
+        "title": "Código QR",
+        "href": "/examples/qr-code",
+        "description": "Check-in ficticio de Taller Ladrillo. Cambia el enlace y descarga SVG o PNG."
+      },
+      {
+        "title": "Estrés",
+        "href": "/examples/qr-code/stress",
+        "description": "320px, 390px, URL densa, RTL y estados."
+      },
+      {
+        "title": "Lleno",
+        "href": "/examples/qr-code?scene=filled",
+        "description": "Filled"
+      },
+      {
+        "title": "Vacío",
+        "href": "/examples/qr-code?scene=empty",
+        "description": "Empty"
+      },
+      {
+        "title": "Cargando",
+        "href": "/examples/qr-code?scene=loading",
+        "description": "Loading"
+      },
+      {
+        "title": "Error",
+        "href": "/examples/qr-code?scene=error",
+        "description": "Error"
+      },
+      {
+        "title": "URL densa",
+        "href": "/examples/qr-code?scene=dense",
+        "description": "Dense URL"
+      },
+      {
+        "title": "Corrección H",
+        "href": "/examples/qr-code?scene=high",
+        "description": "Correction H"
+      }
+    ],
+    "usage": "<QrCode value={url} errorCorrection=\"M\" moduleStyle=\"square\" eyeStyle=\"sharp\" />",
+    "api": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "Payload. Empty shows the empty state. Changing it redraws the SVG."
+      },
+      {
+        "name": "errorCorrection",
+        "type": "\"L\" | \"M\" | \"Q\" | \"H\"",
+        "description": "QR error correction. Default M. Boost is off so the level stays the one requested."
+      },
+      {
+        "name": "moduleStyle",
+        "type": "\"square\" | \"dots\" | \"fluid\" | \"diamond\"",
+        "description": "Shape of data modules. Default square."
+      },
+      {
+        "name": "eyeStyle",
+        "type": "\"sharp\" | \"soft\" | \"round\"",
+        "description": "Finder pattern shape. Default sharp."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "description": "Rendered edge in CSS pixels. Default 192. The frame shrinks with max-width 100%."
+      },
+      {
+        "name": "status",
+        "type": "\"ready\" | \"loading\" | \"error\"",
+        "description": "Host-driven loading and error. Default ready."
+      },
+      {
+        "name": "showDownload",
+        "type": "boolean",
+        "description": "SVG and PNG buttons. Default true."
+      },
+      {
+        "name": "filename",
+        "type": "string",
+        "description": "Download basename. Defaults to a slug of the value."
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "description": "Optional line under the code."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<QrCodeLabels>",
+        "description": "Chrome copy. es-MX is the default; qrCodeLabelsEn is exported."
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "description": "Shown on the error state."
+      },
+      {
+        "name": "onExport",
+        "type": "(detail: QrCodeExportDetail) => void",
+        "description": "Fires after a successful SVG or PNG download."
+      },
+      {
+        "name": "className / classNames",
+        "type": "string / QrCodeClassNames",
+        "description": "Root class and slot classes: frame, svg, status, actions, caption."
+      }
+    ]
+  },
+  "docs": "Clean-room QR renderer. shadcn/studio (MIT + Commons Clause) was a functional reference only; no source, sample data, icons, or assets were copied. The matrix comes from uqr 0.1.3 (MIT, Copyright Project Nayuki and Anthony Fu); see NOTICE and docs/qr-code.md. Colors are host tokens (--foreground, --background, --primary). two-factor-card is unchanged. Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme, cssVars, or fixed colors.",
+  "categories": [
+    "content",
+    "media"
+  ],
+  "type": "registry:ui"
+}

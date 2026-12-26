@@ -334,7 +334,7 @@ Props, slots, and the URL hook are in [`registry/ui/layered-panel.tsx`](registry
 
 <!-- CATALOG:START -->
 
-`423` items are in `registry.json` on this branch: `333` components, `74` blocks, `6` hooks, and `10` libraries. A name links to its source file.
+`424` items are in `registry.json` on this branch: `334` components, `74` blocks, `6` hooks, and `10` libraries. A name links to its source file.
 Run `pnpm readme:catalog` to refresh this list.
 
 Install any registered item with `npx shadcn@latest add @retana/<name>`.
@@ -520,6 +520,7 @@ Install any registered item with `npx shadcn@latest add @retana/<name>`.
 - [`haptics`](registry/ui/haptics.tsx) · ui — navigator.vibrate with a persisted mute. A no-op where the Vibration API is missing. Install: `npx shadcn@latest add @retana/haptics`.
 - [`motion-preference`](registry/ui/motion-preference.tsx) · ui — A persisted choice of system, reduced, or full motion. Explicit choice wins over prefers-reduced-motion. Install: `npx shadcn@latest add @retana/motion-preference`.
 - [`use-feedback`](registry/hooks/use-feedback.ts) · hook — One intent plays a cue, an optional haptic, and a motion hint. Sound and haptics stay independently mutable. Install: `npx shadcn@latest add @retana/use-feedback`.
+- [`qr-code`](registry/ui/qr-code.tsx) · ui — SVG QR code that redraws when the value changes. Error correction L/M/Q/H, module and eye shapes, SVG and PNG export. Host tokens only. Install: `npx shadcn@latest add @retana/qr-code`.
 
 ### Tables and views
 
