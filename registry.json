@@ -32223,6 +32223,123 @@
           "target": "@lib/motion.ts"
         }
       ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "Searchable emoji picker with categories, recents, skin tones, an APG grid, a popover panel, and a compact reaction bar.",
+      "author": "Eduardo Retana",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "popover"
+      ],
+      "categories": [
+        "form",
+        "input",
+        "overlay"
+      ],
+      "docs": "Clean-room emoji picker. Inspired only by the public behavior of a searchable emoji panel; no shadcn/studio source, sample data, icons, or assets were copied (MIT + Commons Clause, https://shadcnstudio.com/license). Catalog labels come from local emojibase-data 18.0.0 (MIT, Copyright (c) 2017-2019 Miles Johnson) in registry/lib/emoji-data.ts. Runtime does not fetch emoji data. onSelect(emoji) is the host hook; reply-composer, comment-thread, and chat-message are unchanged. Spanish (es-MX) is the default chrome. Answer no if the CLI asks to overwrite a primitive the host already has. The item ships no theme.",
+      "files": [
+        {
+          "path": "registry/ui/emoji-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/emoji-picker.tsx"
+        },
+        {
+          "path": "registry/lib/emoji-picker.ts",
+          "type": "registry:lib",
+          "target": "@lib/emoji-picker.ts"
+        },
+        {
+          "path": "registry/lib/emoji-data.ts",
+          "type": "registry:lib",
+          "target": "@lib/emoji-data.ts"
+        },
+        {
+          "path": "registry/lib/emoji-data.json",
+          "type": "registry:file",
+          "target": "@lib/emoji-data.json"
+        }
+      ],
+      "meta": {
+        "titleEs": "Selector de emojis",
+        "descriptionEs": "Busca emojis en es-MX y EN, recorre categorías y recientes, elige tono de piel y usa una barra compacta de reacciones.",
+        "preview": "app/examples/emoji-picker/preview.tsx",
+        "previewHref": "/examples/emoji-picker",
+        "scenes": [
+          { "id": "filled", "label": "Lleno", "labelEn": "Filled" },
+          { "id": "empty", "label": "Vacío", "labelEn": "Empty" },
+          { "id": "loading", "label": "Cargando", "labelEn": "Loading" },
+          { "id": "error", "label": "Error", "labelEn": "Error" },
+          { "id": "search-miss", "label": "Sin resultados", "labelEn": "No results" },
+          { "id": "recents-empty", "label": "Recientes vacíos", "labelEn": "Empty recents" }
+        ],
+        "examples": [
+          {
+            "title": "Selector de emojis",
+            "href": "/examples/emoji-picker",
+            "description": "Panel, popover y barra de reacciones. onSelect recibe el emoji."
+          },
+          {
+            "title": "Marco de estrés",
+            "href": "/examples/emoji-picker/stress",
+            "description": "320px, 390px, vacío, carga, error y recientes vacíos."
+          }
+        ],
+        "usage": "<EmojiPicker locale=\"es-MX\" onSelect={(emoji) => insert(emoji)} />\n<EmojiPickerPopover onSelect={(emoji) => insert(emoji)} />\n<EmojiReactionBar onSelect={(emoji) => react(emoji)} />",
+        "api": [
+          {
+            "name": "onSelect",
+            "type": "(emoji, detail?) => void",
+            "description": "Fires with the chosen emoji string. Detail carries hexcode, label, and skin tone."
+          },
+          {
+            "name": "locale",
+            "type": "\"es-MX\" | \"en\"",
+            "description": "Search labels and chrome. Default es-MX. emojiPickerLabelsEn is exported."
+          },
+          {
+            "name": "status",
+            "type": "\"ready\" | \"loading\" | \"error\" | \"empty\"",
+            "description": "Catalog state. error shows retry when onRetry is set."
+          },
+          {
+            "name": "recents / defaultRecents / onRecentsChange",
+            "type": "string[]",
+            "description": "Recent emoji strings. Empty recents show the empty state."
+          },
+          {
+            "name": "skinTone / defaultSkinTone / onSkinToneChange",
+            "type": "0 | 1 | 2 | 3 | 4 | 5",
+            "description": "0 is the default yellow. 1–5 are Fitzpatrick tones applied to compatible emoji."
+          },
+          {
+            "name": "query / category",
+            "type": "string / EmojiCategoryId",
+            "description": "Controlled search and category. Search ignores the current category."
+          },
+          {
+            "name": "persistKey",
+            "type": "string",
+            "description": "Optional localStorage key for recents and skin tone. No network."
+          },
+          {
+            "name": "EmojiPickerPopover",
+            "type": "trigger + picker",
+            "description": "Full panel in a popover. Closes on select by default."
+          },
+          {
+            "name": "EmojiReactionBar",
+            "type": "emojis + onSelect",
+            "description": "Compact quick reactions and a + button that opens the full picker."
+          }
+        ]
+      }
     }
   ]
 }
