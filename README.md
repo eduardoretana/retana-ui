@@ -334,7 +334,7 @@ Props, slots, and the URL hook are in [`registry/ui/layered-panel.tsx`](registry
 
 <!-- CATALOG:START -->
 
-`423` items are in `registry.json` on this branch: `333` components, `74` blocks, `6` hooks, and `10` libraries. A name links to its source file.
+`424` items are in `registry.json` on this branch: `334` components, `74` blocks, `6` hooks, and `10` libraries. A name links to its source file.
 Run `pnpm readme:catalog` to refresh this list.
 
 Install any registered item with `npx shadcn@latest add @retana/<name>`.
@@ -490,6 +490,7 @@ Install any registered item with `npx shadcn@latest add @retana/<name>`.
 - [`proposal-document`](registry/ui/proposal-document.tsx) · ui — A grip list you can drag or reorder with the keyboard, a paper preview with variables and a phase grid, a pre-flight checklist, a contact card, and a timeline. Install: `npx shadcn@latest add @retana/proposal-document`.
 - [`proposal-sow`](registry/ui/proposal-sow.tsx) · ui — Parties, numbered clauses, and an acknowledgement for a statement of work. Install: `npx shadcn@latest add @retana/proposal-sow`.
 - [`proposal-send`](registry/ui/proposal-send.tsx) · ui — Recipient, a project price and weeks summary, a read-only link with copy, and a send action. Install: `npx shadcn@latest add @retana/proposal-send`.
+- [`emoji-picker`](registry/ui/emoji-picker.tsx) · ui — Searchable emoji picker with categories, recents, skin tones, an APG grid, a popover panel, and a compact reaction bar. Install: `npx shadcn@latest add @retana/emoji-picker`.
 
 ### Media and content
 

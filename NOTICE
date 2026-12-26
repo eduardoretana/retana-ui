@@ -216,6 +216,26 @@ on the host shadcn sidebar and the host's semantic classes.
 
 Clean-room pieces
 
+emoji-picker is a clean-room selector: search in es-MX and EN, categories,
+recents, Fitzpatrick skin tones, an APG grid, a popover panel, and a compact
+reaction bar that emits onSelect(emoji). The idea was observed on the public
+shadcn/studio emoji picker page
+(https://shadcnstudio.com/docs/components/emoji-picker). That product is
+licensed MIT plus Commons Clause
+(https://shadcnstudio.com/license, updated 13 Jan 2026). The Commons Clause
+forbids selling, sublicensing, or redistributing those components. No
+shadcn/studio source, sample data, icons, or assets were copied. Product
+shortcodes, inbox preview chrome, and remote emoji fetches are not included.
+
+The local catalog is derived from emojibase-data 18.0.0 (MIT):
+
+  https://www.npmjs.com/package/emojibase-data
+  Copyright (c) 2017-2019 Miles Johnson
+
+The derived records live in registry/lib/emoji-data.ts. Runtime code reads
+that module and does not fetch emoji data. The MIT notice for Miles Johnson
+travels with the data file.
+
 Affect UI — interfaces
 
 app-shell, assistant-home, agent-chat, agent-run, settings-billing,
