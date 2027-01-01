@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export type CursorParagraph = {
   id: string
@@ -68,6 +69,8 @@ export type AgentCursorsProps<TMeta = unknown> = {
   cursors?: readonly CursorMark<TMeta>[]
   suggestions?: readonly CursorSuggestion<TMeta>[]
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onFocus?: (id: string) => void
@@ -108,6 +111,7 @@ export function AgentCursors<TMeta = unknown>({
   cursors = [],
   suggestions = [],
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onFocus,
@@ -137,92 +141,98 @@ export function AgentCursors<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && paragraphs.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-40 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-40 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && paragraphs.length === 0 && cursors.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && paragraphs.length === 0 && cursors.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div className={cn("relative min-h-48 rounded-lg border border-border p-3", classNames?.note)}>
-            {paragraphs.length === 0 ? (
-              <p className="text-muted-foreground">{labels.emptyNote}</p>
-            ) : (
-              paragraphs.map((paragraph) => (
-                <p key={paragraph.id} id={paragraph.id} className="mb-2 last:mb-0">
-                  {paragraph.text}
+          ) : (
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
                 </p>
-              ))
-            )}
-            {cursors.map((cursor, index) => (
-              <button
-                key={cursor.id}
-                type="button"
-                className={cn(
-                  "absolute z-10 flex max-w-40 items-start gap-1 rounded-md bg-card/90 px-1 py-0.5 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  cursor.away && "opacity-60",
-                  RINGS[index % RINGS.length],
-                  classNames?.pointer,
+              ) : null}
+              <div className={cn("relative min-h-48 rounded-lg border border-border p-3", classNames?.note)}>
+                {paragraphs.length === 0 ? (
+                  <p className="text-muted-foreground">{labels.emptyNote}</p>
+                ) : (
+                  paragraphs.map((paragraph) => (
+                    <p key={paragraph.id} id={paragraph.id} className="mb-2 last:mb-0">
+                      {paragraph.text}
+                    </p>
+                  ))
                 )}
-                style={{ left: `${Math.min(88, Math.max(4, cursor.x))}%`, top: `${Math.min(82, Math.max(4, cursor.y))}%` }}
-                aria-label={labels.pointer(cursor.name, cursor.note)}
-                onClick={() => onFocus?.(cursor.id)}
-              >
-                <MousePointer2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                <span className="min-w-0 text-xs text-card-foreground">
-                  <span className="block truncate font-medium">{cursor.name}</span>
-                  <span className="block truncate text-muted-foreground">{cursor.away ? labels.away : (cursor.note ?? labels.here)}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {cursors.length === 0 ? <p className="text-xs text-muted-foreground">{labels.emptyPointers}</p> : null}
-          {suggestions.length > 0 ? (
-            <div>
-              <h3 className="text-xs font-medium text-muted-foreground">{labels.suggestions}</h3>
-              <ul className="mt-2 flex flex-col gap-2">
-                {suggestions.map((suggestion) => {
-                  const name = names.get(suggestion.cursorId) ?? suggestion.cursorId
-                  return (
-                    <li key={suggestion.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-2">
-                      <p className="min-w-0 flex-1">
-                        <span className="text-xs text-muted-foreground">{name}</span>
-                        <span className="mt-0.5 block">{suggestion.text}</span>
-                      </p>
-                      {suggestion.accepted ? (
-                        <Badge variant="secondary">
-                          <Check aria-hidden="true" />
-                          {labels.accepted}
-                        </Badge>
-                      ) : (
-                        <Button
-                          type="button"
-                          size="sm"
-                          aria-label={labels.acceptNamed(name)}
-                          onClick={() => {
-                            onAccept?.(suggestion.id)
-                            setLive(labels.acceptedLive(suggestion.text))
-                          }}
-                        >
-                          {labels.accept}
-                        </Button>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
+                {cursors.map((cursor, index) => (
+                  <button
+                    key={cursor.id}
+                    type="button"
+                    className={cn(
+                      "absolute z-10 flex max-w-40 items-start gap-1 rounded-md bg-card/90 px-1 py-0.5 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      cursor.away && "opacity-60",
+                      RINGS[index % RINGS.length],
+                      classNames?.pointer,
+                    )}
+                    style={{ left: `${Math.min(88, Math.max(4, cursor.x))}%`, top: `${Math.min(82, Math.max(4, cursor.y))}%` }}
+                    aria-label={labels.pointer(cursor.name, cursor.note)}
+                    onClick={() => onFocus?.(cursor.id)}
+                  >
+                    <MousePointer2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                    <span className="min-w-0 text-xs text-card-foreground">
+                      <span className="block truncate font-medium">{cursor.name}</span>
+                      <span className="block truncate text-muted-foreground">{cursor.away ? labels.away : (cursor.note ?? labels.here)}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {cursors.length === 0 ? <p className="text-xs text-muted-foreground">{labels.emptyPointers}</p> : null}
+              {suggestions.length > 0 ? (
+                <div>
+                  <h3 className="text-xs font-medium text-muted-foreground">{labels.suggestions}</h3>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {suggestions.map((suggestion) => {
+                      const name = names.get(suggestion.cursorId) ?? suggestion.cursorId
+                      return (
+                        <li key={suggestion.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-2">
+                          <p className="min-w-0 flex-1">
+                            <span className="text-xs text-muted-foreground">{name}</span>
+                            <span className="mt-0.5 block">{suggestion.text}</span>
+                          </p>
+                          {suggestion.accepted ? (
+                            <Badge variant="secondary">
+                              <Check aria-hidden="true" />
+                              {labels.accepted}
+                            </Badge>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              aria-label={labels.acceptNamed(name)}
+                              onClick={() => {
+                                onAccept?.(suggestion.id)
+                                setLive(labels.acceptedLive(suggestion.text))
+                              }}
+                            >
+                              {labels.accept}
+                            </Button>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ) : null}
             </div>
-          ) : null}
-        </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

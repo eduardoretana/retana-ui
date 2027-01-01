@@ -266,12 +266,12 @@ export function ToolApproval({
       ) : null}
       <div className={cn("flex flex-wrap items-center gap-2", classNames?.actions)}>
         {hint ? (
-          <p className="me-auto flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="flex basis-full items-center gap-1 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5" aria-hidden />
             {hint}
           </p>
         ) : null}
-        <Button type="button" disabled={busy || blocked} onClick={() => decide("approved")}>
+        <Button type="button" className="ms-auto" disabled={busy || blocked} onClick={() => decide("approved")}>
           {approveLabel}
         </Button>
         <Button type="button" variant="outline" disabled={busy} onClick={() => decide("rejected")}>

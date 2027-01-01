@@ -272,7 +272,15 @@ function CopyText({ value, label }: { value: string; label: string }) {
         })
       }}
     >
-      {copied ? "Copied" : label}
+      {/* Todas las etiquetas comparten celda: el botón mide lo de la más ancha y no se mueve al cambiar. */}
+      <span className="inline-grid">
+        <span className={cn("col-start-1 row-start-1", copied && "invisible")} aria-hidden={copied || undefined}>
+          {label}
+        </span>
+        <span className={cn("col-start-1 row-start-1", !copied && "invisible")} aria-hidden={!copied || undefined}>
+          Copied
+        </span>
+      </span>
     </Button>
   )
 }

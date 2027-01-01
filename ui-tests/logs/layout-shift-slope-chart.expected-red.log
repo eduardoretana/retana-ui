@@ -1,0 +1,42 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ × __tests__/layout-shift-slope-chart.test.tsx > LS-RESERVE slope-chart: el alto se reserva antes de medir el ancho > la fila de columnas y el área de la gráfica existen con su alto aunque el ancho sea 0 54ms
+   → expected null not to be null
+ × __tests__/layout-shift-slope-chart.test.tsx > LS-RESERVE slope-chart: el alto se reserva antes de medir el ancho > respeta el alto explícito 6ms
+   → Cannot read properties of null (reading 'style')
+ ✓ __tests__/layout-shift-slope-chart.test.tsx > LS-RESERVE slope-chart: el alto se reserva antes de medir el ancho > sin ancho todavía no dibuja el SVG ni las etiquetas (no hay coordenadas) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/layout-shift-slope-chart.test.tsx > LS-RESERVE slope-chart: el alto se reserva antes de medir el ancho > la fila de columnas y el área de la gráfica existen con su alto aunque el ancho sea 0
+AssertionError: expected null not to be null
+ ❯ __tests__/layout-shift-slope-chart.test.tsx:16:22
+     14|     const { container } = render(<SlopeChart data={data} label="Pedido…
+     15|     const plot = container.querySelector("[data-slot=slope-chart-plot]…
+     16|     expect(plot).not.toBeNull()
+       |                      ^
+     17|     expect(plot!.style.height).toBe("200px")
+     18|     expect(container.querySelector("[data-slot=slope-chart-columns]"))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __tests__/layout-shift-slope-chart.test.tsx > LS-RESERVE slope-chart: el alto se reserva antes de medir el ancho > respeta el alto explícito
+TypeError: Cannot read properties of null (reading 'style')
+ ❯ __tests__/layout-shift-slope-chart.test.tsx:23:68
+     21|   it("respeta el alto explícito", () => {
+     22|     const { container } = render(<SlopeChart data={data} label="Pedido…
+     23|     expect((container.querySelector("[data-slot=slope-chart-plot]") as…
+       |                                                                    ^
+     24|   })
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  12:19:28
+   Duration  1.71s (environment 59%, import 19%, setup 11%, transform 7%, tests 4%)
+
+exit=1

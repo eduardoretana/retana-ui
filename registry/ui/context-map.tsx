@@ -12,6 +12,7 @@ import * as React from "react"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const MAP_KINDS = ["system", "tools", "memory", "file", "chat", "result", "summary"] as const
 
@@ -67,6 +68,8 @@ export type ContextMapProps<TMeta = unknown> = {
   /** A block id, or null when the free space is the one open. */
   selectedId?: string | null
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onSelect?: (id: string | null) => void
@@ -128,6 +131,7 @@ export function ContextMap<TMeta = unknown>({
   status,
   selectedId,
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onSelect,
@@ -174,66 +178,72 @@ export function ContextMap<TMeta = unknown>({
         ) : null}
       </header>
       {caption ? <p className="text-xs text-muted-foreground">{caption}</p> : null}
-      {loading ? (
+      {loading && blocks.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-40 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-40 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && blocks.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : blocks.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && blocks.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <ul aria-label={heading} className="flex min-h-44 flex-wrap gap-1">
-            {blocks.map((block) => {
-              const open = selectedId === block.id
-              return (
-                <li key={block.id} className="min-w-32 flex-1" style={{ flexGrow: Math.max(block.tokens, 1) }}>
-                  <button
-                    type="button"
-                    aria-pressed={open}
-                    aria-label={labels.select(block.label, labels.kind[block.kind], block.tokens)}
-                    className={cn(
-                      "h-full w-full rounded-md border px-2 py-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      KIND_CLASS[block.kind],
-                      open && "ring-2 ring-ring",
-                      classNames?.tile,
-                    )}
-                    onClick={() => onSelect?.(block.id)}
-                  >
-                    <span className="block font-medium">{block.label}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">
-                      {labels.kind[block.kind]} · {labels.tokens(block.tokens)}
-                    </span>
-                    {open && block.detail ? <span className="mt-1 block text-xs">{block.detail}</span> : null}
-                  </button>
-                </li>
-              )
-            })}
-            {usage.free > 0 ? (
-              <li className="min-w-32 flex-1" style={{ flexGrow: usage.free }}>
-                <button
-                  type="button"
-                  aria-pressed={selectedId === null}
-                  aria-label={labels.freeNamed(usage.free)}
-                  className="h-full w-full rounded-md border border-dashed border-border px-2 py-2 text-start text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  onClick={() => onSelect?.(null)}
-                >
-                  <span className="block font-medium">{labels.free}</span>
-                  <span className="mt-1 block text-xs">{labels.tokens(usage.free)}</span>
-                </button>
-              </li>
-            ) : null}
-          </ul>
-        </div>
+          ) : blocks.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <ul aria-label={heading} className="flex min-h-44 flex-wrap gap-1">
+                {blocks.map((block) => {
+                  const open = selectedId === block.id
+                  return (
+                    <li key={block.id} className="min-w-32 flex-1" style={{ flexGrow: Math.max(block.tokens, 1) }}>
+                      <button
+                        type="button"
+                        aria-pressed={open}
+                        aria-label={labels.select(block.label, labels.kind[block.kind], block.tokens)}
+                        className={cn(
+                          "h-full w-full rounded-md border px-2 py-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          KIND_CLASS[block.kind],
+                          open && "ring-2 ring-ring",
+                          classNames?.tile,
+                        )}
+                        onClick={() => onSelect?.(block.id)}
+                      >
+                        <span className="block font-medium">{block.label}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {labels.kind[block.kind]} · {labels.tokens(block.tokens)}
+                        </span>
+                        {open && block.detail ? <span className="mt-1 block text-xs">{block.detail}</span> : null}
+                      </button>
+                    </li>
+                  )
+                })}
+                {usage.free > 0 ? (
+                  <li className="min-w-32 flex-1" style={{ flexGrow: usage.free }}>
+                    <button
+                      type="button"
+                      aria-pressed={selectedId === null}
+                      aria-label={labels.freeNamed(usage.free)}
+                      className="h-full w-full rounded-md border border-dashed border-border px-2 py-2 text-start text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      onClick={() => onSelect?.(null)}
+                    >
+                      <span className="block font-medium">{labels.free}</span>
+                      <span className="mt-1 block text-xs">{labels.tokens(usage.free)}</span>
+                    </button>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

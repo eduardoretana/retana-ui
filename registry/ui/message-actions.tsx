@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const MESSAGE_ACTIONS = ["copy", "regenerate", "feedback", "speak"] as const
 
@@ -154,103 +155,107 @@ export function MessageActions({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && !shown ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
           <Skeleton className="h-16 w-full motion-reduce:animate-none" />
         </div>
-      ) : error && !shown ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : !shown ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && !shown ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <p className="leading-6">{shown}</p>
-          <div
-            role="toolbar"
-            aria-label={labels.bar}
-            className={cn("flex flex-wrap items-center gap-1", quiet && "opacity-100 [@media(hover:hover)]:opacity-40 hover:opacity-100 focus-within:opacity-100")}
-          >
-            {actions.includes("copy") ? (
-              <Button type="button" size="sm" variant="outline" onClick={copy}>
-                {labels.copy}
-              </Button>
-            ) : null}
-            {actions.includes("regenerate") ? (
-              <Button type="button" size="sm" variant="outline" aria-busy={regenerating || undefined} onClick={() => onRegenerate?.()}>
-                {regenerating ? <span className="size-3 animate-spin rounded-full border border-current border-t-transparent motion-reduce:animate-none" aria-hidden="true" /> : null}
-                {regenerating ? labels.againBusy : labels.again}
-              </Button>
-            ) : null}
-            {actions.includes("regenerate") && total > 1 ? (
-              <span className="inline-flex items-center gap-1">
-                <Button type="button" size="sm" variant="outline" aria-label={labels.previous} disabled={version <= 0} onClick={() => onVersionChange?.(version - 1)}>
-                  ‹
-                </Button>
-                <span className="text-xs">{labels.version(version + 1, total)}</span>
-                <Button type="button" size="sm" variant="outline" aria-label={labels.next} disabled={version >= total - 1} onClick={() => onVersionChange?.(version + 1)}>
-                  ›
-                </Button>
-              </span>
-            ) : null}
-            {actions.includes("feedback") ? (
-              <>
-                <Button type="button" size="sm" variant={feedback === "up" ? "default" : "outline"} aria-pressed={feedback === "up"} onClick={() => vote("up")}>
-                  {labels.up}
-                </Button>
-                <Button type="button" size="sm" variant={feedback === "down" ? "default" : "outline"} aria-pressed={feedback === "down"} aria-expanded={down} onClick={() => vote("down")}>
-                  {labels.down}
-                </Button>
-              </>
-            ) : null}
-            {actions.includes("speak") ? (
-              <Button type="button" size="sm" variant={speaking ? "default" : "outline"} aria-pressed={speaking} onClick={() => onSpeak?.(!speaking)}>
-                {speaking ? (
-                  <span aria-hidden="true" className="inline-flex items-end gap-0.5">
-                    {Array.from({ length: 4 }, (_, index) => (
-                      <span key={index} className="h-3 w-0.5 bg-chart-2 motion-safe:animate-pulse motion-reduce:animate-none" />
-                    ))}
+          ) : !shown ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <p className="leading-6">{shown}</p>
+              <div
+                role="toolbar"
+                aria-label={labels.bar}
+                className={cn("flex flex-wrap items-center gap-1", quiet && "opacity-100 [@media(hover:hover)]:opacity-40 hover:opacity-100 focus-within:opacity-100")}
+              >
+                {actions.includes("copy") ? (
+                  <Button type="button" size="sm" variant="outline" onClick={copy}>
+                    {labels.copy}
+                  </Button>
+                ) : null}
+                {actions.includes("regenerate") ? (
+                  <Button type="button" size="sm" variant="outline" aria-busy={regenerating || undefined} onClick={() => onRegenerate?.()}>
+                    {regenerating ? <span className="size-3 animate-spin rounded-full border border-current border-t-transparent motion-reduce:animate-none" aria-hidden="true" /> : null}
+                    {regenerating ? labels.againBusy : labels.again}
+                  </Button>
+                ) : null}
+                {actions.includes("regenerate") && total > 1 ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Button type="button" size="sm" variant="outline" aria-label={labels.previous} disabled={version <= 0} onClick={() => onVersionChange?.(version - 1)}>
+                      ‹
+                    </Button>
+                    <span className="text-xs">{labels.version(version + 1, total)}</span>
+                    <Button type="button" size="sm" variant="outline" aria-label={labels.next} disabled={version >= total - 1} onClick={() => onVersionChange?.(version + 1)}>
+                      ›
+                    </Button>
                   </span>
                 ) : null}
-                {speaking ? labels.stop : labels.speak}
-              </Button>
-            ) : null}
-          </div>
-          {speaking ? <p role="status">{labels.reading}</p> : null}
-          {down ? (
-            <div className="flex flex-col gap-2">
-              <div role="group" aria-label={labels.why} className="flex flex-wrap gap-1">
-                {reasons.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={reason === item}
-                    className={cn(
-                      "rounded-md border px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      reason === item ? "border-ring bg-muted" : "border-border",
-                    )}
-                    onClick={() => setReason(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
+                {actions.includes("feedback") ? (
+                  <>
+                    <Button type="button" size="sm" variant={feedback === "up" ? "default" : "outline"} aria-pressed={feedback === "up"} onClick={() => vote("up")}>
+                      {labels.up}
+                    </Button>
+                    <Button type="button" size="sm" variant={feedback === "down" ? "default" : "outline"} aria-pressed={feedback === "down"} aria-expanded={down} onClick={() => vote("down")}>
+                      {labels.down}
+                    </Button>
+                  </>
+                ) : null}
+                {actions.includes("speak") ? (
+                  <Button type="button" size="sm" variant={speaking ? "default" : "outline"} aria-pressed={speaking} onClick={() => onSpeak?.(!speaking)}>
+                    {speaking ? (
+                      <span aria-hidden="true" className="inline-flex items-end gap-0.5">
+                        {Array.from({ length: 4 }, (_, index) => (
+                          <span key={index} className="h-3 w-0.5 bg-chart-2 motion-safe:animate-pulse motion-reduce:animate-none" />
+                        ))}
+                      </span>
+                    ) : null}
+                    {speaking ? labels.stop : labels.speak}
+                  </Button>
+                ) : null}
               </div>
-              {reason === other ? (
-                <Input aria-label={labels.otherField} value={custom} onChange={(event) => setCustom(event.target.value)} onKeyDown={(event) => event.key === "Enter" && sendReason()} />
+              {speaking ? <p role="status">{labels.reading}</p> : null}
+              {down ? (
+                <div className="flex flex-col gap-2">
+                  <div role="group" aria-label={labels.why} className="flex flex-wrap gap-1">
+                    {reasons.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-pressed={reason === item}
+                        className={cn(
+                          "rounded-md border px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          reason === item ? "border-ring bg-muted" : "border-border",
+                        )}
+                        onClick={() => setReason(item)}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                  {reason === other ? (
+                    <Input aria-label={labels.otherField} value={custom} onChange={(event) => setCustom(event.target.value)} onKeyDown={(event) => event.key === "Enter" && sendReason()} />
+                  ) : null}
+                  <Button type="button" size="sm" className="self-start" onClick={sendReason}>
+                    {labels.send}
+                  </Button>
+                </div>
               ) : null}
-              <Button type="button" size="sm" className="self-start" onClick={sendReason}>
-                {labels.send}
-              </Button>
             </div>
-          ) : null}
-        </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

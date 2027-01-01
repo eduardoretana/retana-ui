@@ -11,6 +11,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export type DiffDecision = "accept" | "reject"
 
@@ -140,6 +141,7 @@ export function InlineDiff({
   decisions = {},
   label,
   loading = false,
+  loadingRows = 1,
   error,
   onDecide,
   onDecideAll,
@@ -153,6 +155,8 @@ export function InlineDiff({
   decisions?: Readonly<Record<string, DiffDecision>>
   label?: string
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   onDecide?: (id: string, decision: DiffDecision | "undo") => void
   onDecideAll?: (decision: DiffDecision) => void
@@ -201,93 +205,99 @@ export function InlineDiff({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && edits.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-24 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-24 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && edits.length === 0 && !original ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : edits.length === 0 ? (
-        <p className="text-muted-foreground">{error || labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && edits.length === 0 && !original ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <p className="leading-7">
-            {segments.map((segment, index) => {
-              if (segment.type === "same") return <span key={`same-${index}`}>{segment.text}</span>
-              const decision = decisions[segment.id]
-              if (decision === "accept") return <span key={segment.id}>{segment.insert}</span>
-              if (decision === "reject") return <span key={segment.id}>{segment.remove}</span>
-              const place = edits.findIndex((edit) => edit.id === segment.id) + 1
-              return (
-                <button
-                  key={segment.id}
-                  type="button"
-                  ref={(node) => {
-                    if (node) refs.current.set(segment.id, node)
-                    else refs.current.delete(segment.id)
-                  }}
-                  tabIndex={segment.id === active?.id ? 0 : -1}
-                  aria-label={labels.suggestion(place, edits.length, segment.remove, segment.insert)}
-                  className="mx-0.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  onClick={() => setHot(segment.id)}
-                  onKeyDown={(event) => {
-                    const key = event.key.toLowerCase()
-                    if (key === "y" || event.key === "Enter") {
-                      event.preventDefault()
-                      decide(segment.id, "accept")
-                    } else if (key === "n" || event.key === "Backspace") {
-                      event.preventDefault()
-                      decide(segment.id, "reject")
-                    } else if (event.key === "Escape") {
-                      event.preventDefault()
-                      setHot(null)
-                    }
-                  }}
-                >
-                  {segment.remove ? <del className="rounded-sm bg-destructive/10 text-destructive no-underline line-through">{segment.remove}</del> : null}
-                  {segment.remove && segment.insert ? " " : null}
-                  {segment.insert ? <ins className="rounded-sm bg-primary/10 text-foreground no-underline">{segment.insert}</ins> : null}
-                </button>
-              )
-            })}
-          </p>
-          {pending.length === 0 ? (
-            <p role="status">{labels.done}</p>
-          ) : active ? (
-            <p className="text-xs text-muted-foreground">{labels.suggestion(edits.findIndex((edit) => edit.id === active.id) + 1, edits.length, active.remove, active.insert)}</p>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" aria-label={labels.previous} onClick={() => step(-1)} disabled={pending.length === 0}>
-              {labels.previous}
-            </Button>
-            <Button type="button" size="sm" variant="outline" aria-label={labels.next} onClick={() => step(1)} disabled={pending.length === 0}>
-              {labels.next}
-            </Button>
-            <Button type="button" size="sm" onClick={() => active && decide(active.id, "accept")} disabled={!active}>
-              {labels.accept}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => active && decide(active.id, "reject")} disabled={!active}>
-              {labels.reject}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => onDecideAll?.("accept")} disabled={pending.length === 0}>
-              {labels.acceptAll}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => onDecideAll?.("reject")} disabled={pending.length === 0}>
-              {labels.rejectAll}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => onUndo?.()} disabled={Object.keys(decisions).length === 0}>
-              {labels.undo}
-            </Button>
-          </div>
-        </div>
+          ) : edits.length === 0 ? (
+            <p className="text-muted-foreground">{error || labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <p className="leading-7">
+                {segments.map((segment, index) => {
+                  if (segment.type === "same") return <span key={`same-${index}`}>{segment.text}</span>
+                  const decision = decisions[segment.id]
+                  if (decision === "accept") return <span key={segment.id}>{segment.insert}</span>
+                  if (decision === "reject") return <span key={segment.id}>{segment.remove}</span>
+                  const place = edits.findIndex((edit) => edit.id === segment.id) + 1
+                  return (
+                    <button
+                      key={segment.id}
+                      type="button"
+                      ref={(node) => {
+                        if (node) refs.current.set(segment.id, node)
+                        else refs.current.delete(segment.id)
+                      }}
+                      tabIndex={segment.id === active?.id ? 0 : -1}
+                      aria-label={labels.suggestion(place, edits.length, segment.remove, segment.insert)}
+                      className="mx-0.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      onClick={() => setHot(segment.id)}
+                      onKeyDown={(event) => {
+                        const key = event.key.toLowerCase()
+                        if (key === "y" || event.key === "Enter") {
+                          event.preventDefault()
+                          decide(segment.id, "accept")
+                        } else if (key === "n" || event.key === "Backspace") {
+                          event.preventDefault()
+                          decide(segment.id, "reject")
+                        } else if (event.key === "Escape") {
+                          event.preventDefault()
+                          setHot(null)
+                        }
+                      }}
+                    >
+                      {segment.remove ? <del className="rounded-sm bg-destructive/10 text-destructive no-underline line-through">{segment.remove}</del> : null}
+                      {segment.remove && segment.insert ? " " : null}
+                      {segment.insert ? <ins className="rounded-sm bg-primary/10 text-foreground no-underline">{segment.insert}</ins> : null}
+                    </button>
+                  )
+                })}
+              </p>
+              {pending.length === 0 ? (
+                <p role="status">{labels.done}</p>
+              ) : active ? (
+                <p className="text-xs text-muted-foreground">{labels.suggestion(edits.findIndex((edit) => edit.id === active.id) + 1, edits.length, active.remove, active.insert)}</p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant="outline" aria-label={labels.previous} onClick={() => step(-1)} disabled={pending.length === 0}>
+                  {labels.previous}
+                </Button>
+                <Button type="button" size="sm" variant="outline" aria-label={labels.next} onClick={() => step(1)} disabled={pending.length === 0}>
+                  {labels.next}
+                </Button>
+                <Button type="button" size="sm" onClick={() => active && decide(active.id, "accept")} disabled={!active}>
+                  {labels.accept}
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => active && decide(active.id, "reject")} disabled={!active}>
+                  {labels.reject}
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => onDecideAll?.("accept")} disabled={pending.length === 0}>
+                  {labels.acceptAll}
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => onDecideAll?.("reject")} disabled={pending.length === 0}>
+                  {labels.rejectAll}
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => onUndo?.()} disabled={Object.keys(decisions).length === 0}>
+                  {labels.undo}
+                </Button>
+              </div>
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

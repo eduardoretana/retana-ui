@@ -288,7 +288,7 @@ export type TableSceneSpec = {
 
 export const filled: TableSceneSpec = { mode: "checks", openId: "ped-1048" }
 export const empty: TableSceneSpec = { mode: "checks", empty: true }
-export const loading: TableSceneSpec = { mode: "checks", loading: true }
+export const loading: TableSceneSpec = { ...filled, loading: true }
 export const error: TableSceneSpec = { mode: "checks", fail: true }
 export const nested: TableSceneSpec = { mode: "lines", openId: "ped-1048" }
 export const subtasks: TableSceneSpec = { mode: "tasks" }

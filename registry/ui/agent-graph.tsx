@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const GRAPH_KINDS = ["person", "agent", "tool"] as const
 export const GRAPH_PULSES = ["quiet", "working", "waiting", "failed"] as const
@@ -71,6 +72,8 @@ export type AgentGraphProps<TMeta = unknown> = {
   nodes?: readonly GraphNode<TMeta>[]
   links?: readonly GraphLink<TMeta>[]
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onOpen?: (id: string) => void
@@ -133,6 +136,7 @@ export function AgentGraph<TMeta = unknown>({
   nodes = [],
   links = [],
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onOpen,
@@ -166,80 +170,86 @@ export function AgentGraph<TMeta = unknown>({
         <Badge variant="outline">{labels.tools(tools)}</Badge>
         <Badge variant="outline">{labels.calls(graphTraffic(links))}</Badge>
       </header>
-      {loading ? (
+      {loading && nodes.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-48 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-48 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && nodes.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : nodes.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && nodes.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div className={cn("relative", classNames?.map)} style={{ height: `${rows * 6.25}rem` }}>
-            <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
-              {links.map((link) => {
-                const from = byId.get(link.from)
-                const to = byId.get(link.to)
-                if (!from || !to) return null
-                const x1 = ((from.column + 0.5) / cols) * 100
-                const y1 = ((from.row + 0.5) / rows) * 100
-                const x2 = ((to.column + 0.5) / cols) * 100
-                const y2 = ((to.row + 0.5) / rows) * 100
-                return (
-                  <line
-                    key={link.id}
-                    x1={`${x1}%`}
-                    y1={`${y1}%`}
-                    x2={`${x2}%`}
-                    y2={`${y2}%`}
-                    className={TONE_STROKE[link.tone]}
-                    strokeWidth={1 + Math.min(link.calls, 6)}
-                  />
-                )
-              })}
-            </svg>
-            {nodes.map((node) => (
-              <Button
-                key={node.id}
-                type="button"
-                variant="outline"
-                className={cn(
-                  "absolute z-10 h-auto w-36 flex-col items-start gap-0.5 px-2 py-1.5 whitespace-normal",
-                  PULSE_BORDER[node.pulse],
-                  classNames?.node,
-                )}
-                style={{
-                  left: `${((node.column + 0.5) / cols) * 100}%`,
-                  top: `${((node.row + 0.5) / rows) * 100}%`,
-                  transform: "translate(-50%, -50%)",
-                }}
-                aria-label={labels.open(node.name)}
-                onClick={() => onOpen?.(node.id)}
-              >
-                <span className="font-medium">{node.name}</span>
-                <span className="text-xs text-muted-foreground">{labels.pulse[node.pulse]}</span>
-              </Button>
-            ))}
-          </div>
-          <ul className="sr-only">
-            {links.map((link) => {
-              const from = byId.get(link.from)
-              const to = byId.get(link.to)
-              if (!from || !to) return null
-              return <li key={link.id}>{labels.link(from.name, to.name, link.calls, labels.tone[link.tone])}</li>
-            })}
-          </ul>
-          {busiest && fromName && toName ? <p className="text-xs text-muted-foreground">{labels.busiest(fromName, toName, busiest.calls)}</p> : null}
-        </div>
+          ) : nodes.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div className={cn("relative", classNames?.map)} style={{ height: `${rows * 6.25}rem` }}>
+                <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+                  {links.map((link) => {
+                    const from = byId.get(link.from)
+                    const to = byId.get(link.to)
+                    if (!from || !to) return null
+                    const x1 = ((from.column + 0.5) / cols) * 100
+                    const y1 = ((from.row + 0.5) / rows) * 100
+                    const x2 = ((to.column + 0.5) / cols) * 100
+                    const y2 = ((to.row + 0.5) / rows) * 100
+                    return (
+                      <line
+                        key={link.id}
+                        x1={`${x1}%`}
+                        y1={`${y1}%`}
+                        x2={`${x2}%`}
+                        y2={`${y2}%`}
+                        className={TONE_STROKE[link.tone]}
+                        strokeWidth={1 + Math.min(link.calls, 6)}
+                      />
+                    )
+                  })}
+                </svg>
+                {nodes.map((node) => (
+                  <Button
+                    key={node.id}
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      "absolute z-10 h-auto w-36 flex-col items-start gap-0.5 px-2 py-1.5 whitespace-normal",
+                      PULSE_BORDER[node.pulse],
+                      classNames?.node,
+                    )}
+                    style={{
+                      left: `${((node.column + 0.5) / cols) * 100}%`,
+                      top: `${((node.row + 0.5) / rows) * 100}%`,
+                      transform: "translate(-50%, -50%)",
+                    }}
+                    aria-label={labels.open(node.name)}
+                    onClick={() => onOpen?.(node.id)}
+                  >
+                    <span className="font-medium">{node.name}</span>
+                    <span className="text-xs text-muted-foreground">{labels.pulse[node.pulse]}</span>
+                  </Button>
+                ))}
+              </div>
+              <ul className="sr-only">
+                {links.map((link) => {
+                  const from = byId.get(link.from)
+                  const to = byId.get(link.to)
+                  if (!from || !to) return null
+                  return <li key={link.id}>{labels.link(from.name, to.name, link.calls, labels.tone[link.tone])}</li>
+                })}
+              </ul>
+              {busiest && fromName && toName ? <p className="text-xs text-muted-foreground">{labels.busiest(fromName, toName, busiest.calls)}</p> : null}
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

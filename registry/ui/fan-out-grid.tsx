@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const FAN_STATUSES = ["waiting", "running", "retrying", "done", "failed"] as const
 
@@ -52,6 +53,8 @@ export type FanOutGridProps<TMeta = unknown> = {
   cells?: readonly FanCell<TMeta>[]
   job?: string
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 4. */
+  loadingRows?: number
   error?: string
   title?: string
   onOpen?: (id: string) => void
@@ -102,6 +105,7 @@ export function FanOutGrid<TMeta = unknown>({
   cells = [],
   job,
   loading = false,
+  loadingRows = 4,
   error,
   title,
   onOpen,
@@ -135,68 +139,71 @@ export function FanOutGrid<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && cells.length === 0 ? (
         <div role="status" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-16 motion-reduce:animate-none" />
-          <Skeleton className="h-16 motion-reduce:animate-none" />
-          <Skeleton className="h-16 motion-reduce:animate-none" />
-          <Skeleton className="h-16 motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-16 motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && cells.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : cells.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && cells.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {cells.map((cell) => {
-              const open = openId === cell.id
-              return (
-                <li key={cell.id} className={cn("rounded-lg border px-2 py-2", CELL[cell.status], classNames?.cell)}>
-                  <button
-                    type="button"
-                    className="w-full rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    aria-expanded={open}
-                    aria-label={labels.open(cell.title)}
-                    onClick={() => {
-                      setOpenId(open ? null : cell.id)
-                      onOpen?.(cell.id)
-                    }}
-                  >
-                    <span className="block font-medium">{cell.title}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{labels.status[cell.status]}</span>
-                    {cell.worker ? <span className="block text-xs text-muted-foreground">{labels.worker(cell.worker)}</span> : null}
-                  </button>
-                  {open && cell.detail ? <p className="mt-1 text-xs">{cell.detail}</p> : null}
-                  {cell.status === "failed" || cell.status === "retrying" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="mt-2"
-                      aria-label={labels.retryNamed(cell.title)}
-                      onClick={() => {
-                        onRetry?.(cell.id)
-                        setLive(labels.retried(cell.title))
-                      }}
-                    >
-                      <RotateCcw aria-hidden="true" />
-                      {labels.retry}
-                    </Button>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+          ) : cells.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {cells.map((cell) => {
+                  const open = openId === cell.id
+                  return (
+                    <li key={cell.id} className={cn("rounded-lg border px-2 py-2", CELL[cell.status], classNames?.cell)}>
+                      <button
+                        type="button"
+                        className="w-full rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        aria-expanded={open}
+                        aria-label={labels.open(cell.title)}
+                        onClick={() => {
+                          setOpenId(open ? null : cell.id)
+                          onOpen?.(cell.id)
+                        }}
+                      >
+                        <span className="block font-medium">{cell.title}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">{labels.status[cell.status]}</span>
+                        {cell.worker ? <span className="block text-xs text-muted-foreground">{labels.worker(cell.worker)}</span> : null}
+                      </button>
+                      {open && cell.detail ? <p className="mt-1 text-xs">{cell.detail}</p> : null}
+                      {cell.status === "failed" || cell.status === "retrying" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="mt-2"
+                          aria-label={labels.retryNamed(cell.title)}
+                          onClick={() => {
+                            onRetry?.(cell.id)
+                            setLive(labels.retried(cell.title))
+                          }}
+                        >
+                          <RotateCcw aria-hidden="true" />
+                          {labels.retry}
+                        </Button>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

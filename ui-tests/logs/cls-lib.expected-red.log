@@ -1,0 +1,32 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/cls-lib.test.ts [ __tests__/cls-lib.test.ts ]
+Error: Failed to resolve import "../scripts/cls-lib.ts" from "__tests__/cls-lib.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/emil-2026-12-02-layout-shift/retana-ui/__tests__/cls-lib.test.ts:3:69
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { evaluateBudget, sessionCls, totalCls } from "../scripts/cls-lib.ts";
+     |                                                        ^
+  3  |  const shift = (t, v, input = false) => ({
+  4  |  	t,
+ ❯ TransformPluginContext._formatLog node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:8736:39
+ ❯ TransformPluginContext.error node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:8733:14
+ ❯ normalizeUrl node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:26423:18
+ ❯ node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:26493:30
+ ❯ TransformPluginContext.transform node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:26459:4
+ ❯ EnvironmentPluginContainer.transform node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:8515:14
+ ❯ loadAndTransform node_modules/.pnpm/vite@8.3.1_@types+node@20.19.43_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:19998:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  09:45:12
+   Duration  988ms (environment 68%, transform 18%, setup 13%)
+
+exit=1

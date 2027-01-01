@@ -104,7 +104,11 @@ function LoadingScene({ locale, log }: SceneRenderProps) {
   const waiting = sim.state.segments.every((segment) => segment.value === 0)
   return (
     <div className="flex flex-col gap-3">
-      {waiting ? <SceneStatus tone="loading">{sceneText(locale, "Leyendo el inventario del taller…", "Reading the workshop inventory…")}</SceneStatus> : null}
+      <SceneStatus tone="loading">
+        {waiting
+          ? sceneText(locale, "Leyendo el inventario del taller…", "Reading the workshop inventory…")
+          : sceneText(locale, "Inventario leído.", "Inventory read.")}
+      </SceneStatus>
       <Meter fixture={sim.state} locale={locale} />
     </div>
   )

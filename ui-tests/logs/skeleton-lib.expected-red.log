@@ -1,0 +1,49 @@
+
+ RUN  v5.0.2 /workspace/emil-2026-12-02-layout-shift/retana-ui
+
+ ✓ __tests__/skeleton-lib.test.ts > judgeParity > compares the first paint with the filled scene when loading does not resolve 2ms
+ ✓ __tests__/skeleton-lib.test.ts > judgeParity > compares with the resolved scene when loading settles by itself 0ms
+ × __tests__/skeleton-lib.test.ts > judgeParity > uses the resolved scene when the config says loading settles by itself, even if the height held 6ms
+   → expected { piece: 'usage-meter', …(8) } to match object { resolves: true, content: 324, …(2) }
+(5 matching properties omitted from actual)
+ ✓ __tests__/skeleton-lib.test.ts > judgeParity > fails a row that could not be measured 0ms
+ ✓ __tests__/skeleton-lib.test.ts > shard > splits a list into stable, disjoint parts that cover it 1ms
+ ✓ __tests__/skeleton-lib.test.ts > shard > rejects a malformed or out-of-range shard 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __tests__/skeleton-lib.test.ts > judgeParity > uses the resolved scene when the config says loading settles by itself, even if the height held
+AssertionError: expected { piece: 'usage-meter', …(8) } to match object { resolves: true, content: 324, …(2) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "content": 324,
+-   "delta": 0,
+-   "ok": true,
+-   "resolves": true,
++   "content": 368,
++   "delta": -44,
++   "ok": false,
++   "resolves": false,
+  }
+
+ ❯ __tests__/skeleton-lib.test.ts:18:20
+     16|   it("uses the resolved scene when the config says loading settles by …
+     17|     const result = judgeParity({ piece: "usage-meter", width: 390, L0:…
+     18|     expect(result).toMatchObject({ resolves: true, content: 324, delta…
+       |                    ^
+     19|   })
+     20|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:58:15
+   Duration  750ms (environment 75%, setup 16%, transform 7%, tests 2%, worker 1%)
+
+exit=1

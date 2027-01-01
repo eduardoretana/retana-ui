@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const TRACE_KINDS = ["run", "note", "tool"] as const
 export const TRACE_STATUSES = ["ok", "slow", "error", "running"] as const
@@ -70,6 +71,8 @@ export type TraceWaterfallProps<TMeta = unknown> = {
   collapsed?: readonly string[]
   onCollapsedChange?: (ids: string[]) => void
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   title?: string
   onOpen?: (id: string) => void
@@ -177,6 +180,7 @@ export function TraceWaterfall<TMeta = unknown>({
   collapsed: collapsedProp,
   onCollapsedChange,
   loading = false,
+  loadingRows = 2,
   error,
   title,
   onOpen,
@@ -215,76 +219,81 @@ export function TraceWaterfall<TMeta = unknown>({
         <Badge variant="outline">{labels.cost(totals.costCents)}</Badge>
         {totals.errors > 0 ? <Badge variant="destructive">{labels.errors(totals.errors)}</Badge> : null}
       </header>
-      {loading ? (
+      {loading && spans.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-10 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-10 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-10 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && spans.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : spans.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && spans.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <div className="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
-            <span>{labels.axis("0.0")}</span>
-            <span>{labels.axis(formatTraceSeconds(windowMs / 2))}</span>
-            <span>{labels.axis(formatTraceSeconds(windowMs))}</span>
-          </div>
-          <ul className="flex flex-col gap-1.5">
-            {rootsFirst.map((span) => {
-              if (hidden.has(span.id)) return null
-              const kids = childrenOf(spans, span.id)
-              const open = !collapsed.includes(span.id)
-              const depth = depthOf(spans, span.id)
-              const left = ((span.startMs / windowMs) * 100).toFixed(2)
-              const width = Math.max(1.5, (span.durationMs / windowMs) * 100).toFixed(2)
-              const slowest = span.id === totals.slowestId
-              return (
-                <li key={span.id} className={cn("flex flex-col gap-1", classNames?.span)} style={{ paddingInlineStart: `${depth * 0.75}rem` }}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {kids.length > 0 ? (
-                      <Button type="button" size="sm" variant="ghost" aria-expanded={open} aria-label={labels.fold(span.title, open)} onClick={() => toggle(span.id)}>
-                        <ChevronDown aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
-                      </Button>
-                    ) : (
-                      <span className="size-8" aria-hidden="true" />
-                    )}
-                    <button
-                      type="button"
-                      className="min-w-0 flex-1 rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      aria-label={labels.open(span.title)}
-                      onClick={() => onOpen?.(span.id)}
-                    >
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">{span.title}</span>
-                        <Badge variant="outline">{labels.kind[span.kind]}</Badge>
-                        <Badge variant={span.status === "error" ? "destructive" : "secondary"}>{labels.status[span.status]}</Badge>
-                        {slowest ? <Badge variant="outline">{labels.slowest}</Badge> : null}
-                        <span className="text-xs text-muted-foreground">{span.agent}</span>
-                        <span className="ms-auto text-xs text-muted-foreground">
-                          {labels.duration(formatTraceSeconds(span.durationMs))}
-                          {span.costCents ? ` · ${labels.cost(span.costCents)}` : ""}
-                        </span>
-                      </span>
-                    </button>
-                  </div>
-                  <div className="relative h-2 rounded-full bg-muted" aria-hidden="true">
-                    <span className={cn("absolute top-0 h-full rounded-full", BAR[span.status])} style={{ left: `${left}%`, width: `${width}%` }} />
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+          ) : spans.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
+                <span>{labels.axis("0.0")}</span>
+                <span>{labels.axis(formatTraceSeconds(windowMs / 2))}</span>
+                <span>{labels.axis(formatTraceSeconds(windowMs))}</span>
+              </div>
+              <ul className="flex flex-col gap-1.5">
+                {rootsFirst.map((span) => {
+                  if (hidden.has(span.id)) return null
+                  const kids = childrenOf(spans, span.id)
+                  const open = !collapsed.includes(span.id)
+                  const depth = depthOf(spans, span.id)
+                  const left = ((span.startMs / windowMs) * 100).toFixed(2)
+                  const width = Math.max(1.5, (span.durationMs / windowMs) * 100).toFixed(2)
+                  const slowest = span.id === totals.slowestId
+                  return (
+                    <li key={span.id} className={cn("flex flex-col gap-1", classNames?.span)} style={{ paddingInlineStart: `${depth * 0.75}rem` }}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {kids.length > 0 ? (
+                          <Button type="button" size="sm" variant="ghost" aria-expanded={open} aria-label={labels.fold(span.title, open)} onClick={() => toggle(span.id)}>
+                            <ChevronDown aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+                          </Button>
+                        ) : (
+                          <span className="size-8" aria-hidden="true" />
+                        )}
+                        <button
+                          type="button"
+                          className="min-w-0 flex-1 rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          aria-label={labels.open(span.title)}
+                          onClick={() => onOpen?.(span.id)}
+                        >
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium">{span.title}</span>
+                            <Badge variant="outline">{labels.kind[span.kind]}</Badge>
+                            <Badge variant={span.status === "error" ? "destructive" : "secondary"}>{labels.status[span.status]}</Badge>
+                            {slowest ? <Badge variant="outline">{labels.slowest}</Badge> : null}
+                            <span className="text-xs text-muted-foreground">{span.agent}</span>
+                            <span className="ms-auto text-xs text-muted-foreground">
+                              {labels.duration(formatTraceSeconds(span.durationMs))}
+                              {span.costCents ? ` · ${labels.cost(span.costCents)}` : ""}
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                      <div className="relative h-2 rounded-full bg-muted" aria-hidden="true">
+                        <span className={cn("absolute top-0 h-full rounded-full", BAR[span.status])} style={{ left: `${left}%`, width: `${width}%` }} />
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

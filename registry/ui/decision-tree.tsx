@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export type DecisionOption<TMeta = unknown> = {
   id: string
@@ -67,6 +68,8 @@ export type DecisionTreeProps<TMeta = unknown> = {
   /** Choices already on the path, in order. */
   path?: readonly DecisionChoice[]
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onChoose?: (forkId: string, optionId: string) => void
@@ -114,6 +117,7 @@ export function DecisionTree<TMeta = unknown>({
   forks = [],
   path = [],
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onChoose,
@@ -153,87 +157,93 @@ export function DecisionTree<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && forks.length === 0 ? (
         <div role="status">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-28 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-28 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && forks.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : forks.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && forks.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          {trail.length > 0 ? (
-            <div>
-              <h3 className="text-xs font-medium text-muted-foreground">{labels.path}</h3>
-              <ol className="mt-1 flex flex-col gap-1">
-                {trail.map((step, index) => (
-                  <li key={step.id} className="text-sm">
-                    {index + 1}. {step.title}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
-          {current ? (
-            <div>
-              <h3 className="font-medium">{current.prompt}</h3>
-              {current.detail ? <p className="mt-1 text-xs text-muted-foreground">{current.detail}</p> : null}
-              <div role="radiogroup" aria-label={current.prompt} className="mt-2 flex flex-col gap-2">
-                {current.options.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={false}
-                    className={cn(
-                      "rounded-lg border border-border px-3 py-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      classNames?.option,
-                    )}
-                    aria-label={labels.choose(option.title)}
-                    onClick={() => {
-                      onChoose?.(current.id, option.id)
-                      setLive(labels.chose(option.title))
+          ) : forks.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              {trail.length > 0 ? (
+                <div>
+                  <h3 className="text-xs font-medium text-muted-foreground">{labels.path}</h3>
+                  <ol className="mt-1 flex flex-col gap-1">
+                    {trail.map((step, index) => (
+                      <li key={step.id} className="text-sm">
+                        {index + 1}. {step.title}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+              {current ? (
+                <div>
+                  <h3 className="font-medium">{current.prompt}</h3>
+                  {current.detail ? <p className="mt-1 text-xs text-muted-foreground">{current.detail}</p> : null}
+                  <div role="radiogroup" aria-label={current.prompt} className="mt-2 flex flex-col gap-2">
+                    {current.options.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={false}
+                        className={cn(
+                          "rounded-lg border border-border px-3 py-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          classNames?.option,
+                        )}
+                        aria-label={labels.choose(option.title)}
+                        onClick={() => {
+                          onChoose?.(current.id, option.id)
+                          setLive(labels.chose(option.title))
+                        }}
+                      >
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium">{option.title}</span>
+                          {option.preferred ? <Badge variant="secondary">{labels.preferred}</Badge> : null}
+                          {option.risk ? <Badge variant={option.risk === "high" ? "destructive" : "outline"}>{labels.risk[option.risk]}</Badge> : null}
+                        </span>
+                        {option.detail ? <span className="mt-1 block text-xs text-muted-foreground">{option.detail}</span> : null}
+                      </button>
+                    ))}
+                  </div>
+                  <form
+                    className="mt-2 flex flex-wrap gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      const text = draft.trim()
+                      if (!text) return
+                      onCustom?.(current.id, text)
+                      setLive(labels.wrote(text))
+                      setDraft("")
                     }}
                   >
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{option.title}</span>
-                      {option.preferred ? <Badge variant="secondary">{labels.preferred}</Badge> : null}
-                      {option.risk ? <Badge variant={option.risk === "high" ? "destructive" : "outline"}>{labels.risk[option.risk]}</Badge> : null}
-                    </span>
-                    {option.detail ? <span className="mt-1 block text-xs text-muted-foreground">{option.detail}</span> : null}
-                  </button>
-                ))}
-              </div>
-              <form
-                className="mt-2 flex flex-wrap gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  const text = draft.trim()
-                  if (!text) return
-                  onCustom?.(current.id, text)
-                  setLive(labels.wrote(text))
-                  setDraft("")
-                }}
-              >
-                <Input aria-label={labels.customNamed} value={draft} placeholder={labels.custom} onChange={(event) => setDraft(event.target.value)} className="h-8 max-w-sm" />
-                <Button type="submit" size="sm" variant="outline">
-                  {labels.write}
-                </Button>
-              </form>
+                    <Input aria-label={labels.customNamed} value={draft} placeholder={labels.custom} onChange={(event) => setDraft(event.target.value)} className="h-8 max-w-sm" />
+                    <Button type="submit" size="sm" variant="outline">
+                      {labels.write}
+                    </Button>
+                  </form>
+                </div>
+              ) : (
+                <p className="text-muted-foreground">{labels.done}</p>
+              )}
             </div>
-          ) : (
-            <p className="text-muted-foreground">{labels.done}</p>
           )}
-        </div>
+        </LoadingVeil>
       )}
     </section>
   )

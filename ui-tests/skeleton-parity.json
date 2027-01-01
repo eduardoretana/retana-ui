@@ -1,0 +1,152 @@
+{
+  "tolerance": 2,
+  "widths": [
+    390,
+    1440
+  ],
+  "note": "Alto del marco de escena en ?scene=loading al primer pintado contra el contenido que lo reemplaza (?scene=filled, o la misma escena cuando se resuelve sola). scripts/measure-skeletons.ts lo mide en navegador; __tests__/skeleton-parity.test.tsx compara la estructura en jsdom para las piezas con LoadingVeil. Las piezas con resolves: true tienen una escena de carga que se resuelve sola; su contenido es la misma escena tres segundos después (L1), no la escena llena.",
+  "pieces": [
+    {
+      "id": "agent-cursors",
+      "veil": true
+    },
+    {
+      "id": "agent-graph",
+      "veil": true
+    },
+    {
+      "id": "agent-inbox",
+      "veil": true
+    },
+    {
+      "id": "agent-lanes",
+      "veil": true
+    },
+    {
+      "id": "agent-ledger",
+      "veil": true
+    },
+    {
+      "id": "agent-plan",
+      "veil": true
+    },
+    {
+      "id": "agent-queue",
+      "veil": true
+    },
+    {
+      "id": "agent-steering",
+      "veil": true
+    },
+    {
+      "id": "approval-card",
+      "veil": true
+    },
+    {
+      "id": "autonomy-dial",
+      "veil": true
+    },
+    {
+      "id": "candidate-card",
+      "veil": false,
+      "resolves": true
+    },
+    {
+      "id": "cited-answer",
+      "veil": true
+    },
+    {
+      "id": "conflict-radar",
+      "veil": true
+    },
+    {
+      "id": "context-map",
+      "veil": true
+    },
+    {
+      "id": "context-window",
+      "veil": true
+    },
+    {
+      "id": "decision-inbox",
+      "veil": true
+    },
+    {
+      "id": "decision-tree",
+      "veil": true
+    },
+    {
+      "id": "delegate-board",
+      "veil": true
+    },
+    {
+      "id": "email-draft",
+      "veil": true
+    },
+    {
+      "id": "expandable-table",
+      "veil": false
+    },
+    {
+      "id": "fan-out-grid",
+      "veil": true
+    },
+    {
+      "id": "inline-diff",
+      "veil": true
+    },
+    {
+      "id": "memory-panel",
+      "veil": true
+    },
+    {
+      "id": "message-actions",
+      "veil": true
+    },
+    {
+      "id": "parallel-attempts",
+      "veil": true
+    },
+    {
+      "id": "permission-request",
+      "veil": true
+    },
+    {
+      "id": "plan-vs-actual",
+      "veil": true
+    },
+    {
+      "id": "planning-grid",
+      "veil": false
+    },
+    {
+      "id": "prompt-library",
+      "veil": true
+    },
+    {
+      "id": "review-center",
+      "veil": true
+    },
+    {
+      "id": "time-off-request",
+      "veil": false
+    },
+    {
+      "id": "time-off-stats",
+      "veil": false
+    },
+    {
+      "id": "tool-approval",
+      "veil": false
+    },
+    {
+      "id": "trace-waterfall",
+      "veil": true
+    },
+    {
+      "id": "usage-meter",
+      "veil": false,
+      "resolves": true
+    }
+  ]
+}

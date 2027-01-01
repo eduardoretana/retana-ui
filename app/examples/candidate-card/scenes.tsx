@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react"
 import { SceneStatus } from "@/app/catalog/scene-frame"
 import { formatSceneCall, sceneText, type Scene, type SceneFrame, type SceneRenderProps } from "@/app/catalog/scene-types"
 import { useSceneSim } from "@/app/catalog/use-scene-sim"
+import { LoadingVeil } from "@/registry/lib/loading-veil"
 import { atsLabelsEn, type AtsCandidate } from "@/registry/lib/ats"
 import { CandidateCard } from "@/registry/ui/candidate-card"
 
@@ -96,16 +97,11 @@ function LoadingScene({ locale, log }: SceneRenderProps) {
   useEffect(() => {
     void call("load", (current) => current, (current) => ({ ...current, ready: true }), { silent: true, delay: 800 })
   }, [call])
-  if (!sim.state.ready) {
-    return (
-      <div aria-busy="true" className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
-        <div className="h-8 rounded-md bg-muted" />
-        <div className="h-3 w-2/3 rounded-md bg-muted" />
-        <SceneStatus tone="loading">{sceneText(locale, "Cargando a Mariana Cuevas…", "Loading Mariana Cuevas…")}</SceneStatus>
-      </div>
-    )
-  }
-  return <CardScene locale={locale} log={log} initial={{ candidate: loading, stageId: "entrevista" }} />
+  return (
+    <LoadingVeil active={!sim.state.ready} label={sceneText(locale, "Cargando a Mariana Cuevas…", "Loading Mariana Cuevas…")}>
+      <CardScene locale={locale} log={log} initial={{ candidate: loading, stageId: "entrevista" }} />
+    </LoadingVeil>
+  )
 }
 
 function ErrorScene(props: SceneRenderProps) {

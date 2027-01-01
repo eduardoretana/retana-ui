@@ -595,11 +595,30 @@ export function PageHeader({
               <div ref={secondary} className="flex shrink-0 gap-2 pr-2">
                 <Button variant="outline" size="sm" onClick={toggleFollow}>
                   {following ? <BellRing data-icon="inline-start" aria-hidden="true" /> : <Bell data-icon="inline-start" aria-hidden="true" />}
-                  {following ? "Following" : "Follow"}
+                  {/* Todas las etiquetas comparten celda: el botón mide lo de la más ancha y no se mueve al cambiar. */}
+                  <span className="inline-grid">
+                    <span className={cn("col-start-1 row-start-1", following && "invisible")} aria-hidden={following || undefined}>
+                      Follow
+                    </span>
+                    <span className={cn("col-start-1 row-start-1", !following && "invisible")} aria-hidden={!following || undefined}>
+                      Following
+                    </span>
+                  </span>
                 </Button>
                 <Button variant="outline" size="sm" disabled={archived || sharing === "sending"} aria-busy={sharing === "sending" || undefined} onClick={shareUpdate}>
                   {sharing === "sent" ? <Check data-icon="inline-start" aria-hidden="true" /> : <Megaphone data-icon="inline-start" aria-hidden="true" />}
-                  {sharing === "sending" ? "Sharing" : sharing === "sent" ? "Shared" : "Share update"}
+                  {/* Todas las etiquetas comparten celda: el botón mide lo de la más ancha y no se mueve al cambiar. */}
+                  <span className="inline-grid">
+                    <span className={cn("col-start-1 row-start-1", sharing !== "idle" && "invisible")} aria-hidden={sharing !== "idle" || undefined}>
+                      Share update
+                    </span>
+                    <span className={cn("col-start-1 row-start-1", sharing !== "sending" && "invisible")} aria-hidden={sharing !== "sending" || undefined}>
+                      Sharing
+                    </span>
+                    <span className={cn("col-start-1 row-start-1", sharing !== "sent" && "invisible")} aria-hidden={sharing !== "sent" || undefined}>
+                      Shared
+                    </span>
+                  </span>
                 </Button>
               </div>
             </motion.div>

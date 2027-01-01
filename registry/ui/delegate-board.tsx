@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const DELEGATE_MODES = ["manual", "auto"] as const
 
@@ -86,6 +87,8 @@ export type DelegateBoardProps<TMeta = unknown> = {
   mode?: DelegateMode
   defaultMode?: DelegateMode
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   title?: string
   onModeChange?: (mode: DelegateMode) => void
@@ -169,6 +172,7 @@ export function DelegateBoard<TMeta = unknown>({
   mode: modeProp,
   defaultMode = "manual",
   loading = false,
+  loadingRows = 2,
   error,
   title,
   onModeChange,
@@ -229,116 +233,121 @@ export function DelegateBoard<TMeta = unknown>({
           ))}
         </div>
       </header>
-      {loading ? (
+      {loading && tasks.length === 0 ? (
         <div role="status" className="flex gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-28 flex-1" />
-          <Skeleton className="h-28 flex-1" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-28 flex-1" key={index} />
+          ))}
         </div>
-      ) : error && tasks.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
       ) : (
-        <DndContext
-          sensors={sensors}
-          onDragStart={(event) => setPreviewId(String(event.active.id))}
-          onDragCancel={() => setPreviewId(null)}
-          onDragEnd={onDragEnd}
-          accessibility={{
-            announcements: {
-              onDragStart({ active }) {
-                return labels.picked(names.get(String(active.id)) ?? String(active.id))
-              },
-              onDragOver({ over }) {
-                if (!over) return ""
-                const id = String(over.id)
-                if (id === TRAY) return labels.waiting
-                const agent = agents.find((item) => `agent:${item.id}` === id)
-                return agent?.name ?? ""
-              },
-              onDragEnd({ active, over }) {
-                const task = names.get(String(active.id)) ?? String(active.id)
-                if (!over) return labels.cancelled
-                const id = String(over.id)
-                if (id === TRAY) return labels.moved(task, labels.waiting)
-                const agent = agents.find((item) => `agent:${item.id}` === id)
-                return labels.moved(task, agent?.name ?? id)
-              },
-              onDragCancel() {
-                return labels.cancelled
-              },
-            },
-          }}
-        >
-          {error ? (
-            <p role="alert" className="mb-2 text-destructive">
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && tasks.length === 0 ? (
+            <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          {mode === "auto" && waiting.length > 0 ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={agents.length === 0}
-              onClick={() => onPlace?.(firstFreeAssignments(tasks, agents))}
+          ) : (
+            <DndContext
+              sensors={sensors}
+              onDragStart={(event) => setPreviewId(String(event.active.id))}
+              onDragCancel={() => setPreviewId(null)}
+              onDragEnd={onDragEnd}
+              accessibility={{
+                announcements: {
+                  onDragStart({ active }) {
+                    return labels.picked(names.get(String(active.id)) ?? String(active.id))
+                  },
+                  onDragOver({ over }) {
+                    if (!over) return ""
+                    const id = String(over.id)
+                    if (id === TRAY) return labels.waiting
+                    const agent = agents.find((item) => `agent:${item.id}` === id)
+                    return agent?.name ?? ""
+                  },
+                  onDragEnd({ active, over }) {
+                    const task = names.get(String(active.id)) ?? String(active.id)
+                    if (!over) return labels.cancelled
+                    const id = String(over.id)
+                    if (id === TRAY) return labels.moved(task, labels.waiting)
+                    const agent = agents.find((item) => `agent:${item.id}` === id)
+                    return labels.moved(task, agent?.name ?? id)
+                  },
+                  onDragCancel() {
+                    return labels.cancelled
+                  },
+                },
+              }}
             >
-              {labels.place}
-            </Button>
-          ) : null}
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            <Column id={TRAY} title={labels.waiting} count={waiting.length} className={classNames?.column}>
-              {waiting.length === 0 ? <p className="text-xs text-muted-foreground">{labels.empty}</p> : null}
-              {waiting.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  agents={agents}
-                  labels={labels}
-                  className={classNames?.task}
-                  onAssign={onAssign}
-                  onUnassign={onUnassign}
-                  onPreview={setPreviewId}
-                />
-              ))}
-            </Column>
-            {agents.length === 0 ? (
-              <p className="self-center text-xs text-muted-foreground">{labels.noAgents}</p>
-            ) : (
-              agents.map((agent) => {
-                const mine = tasks.filter((task) => task.agentId === agent.id)
-                const load = agentLoad(agent.id, tasks, agent.bookedMinutes)
-                const extra = preview && preview.agentId !== agent.id ? preview.minutes : 0
-                const when = formatClock(clockMinutes + load + extra)
-                return (
-                  <Column
-                    key={agent.id}
-                    id={`agent:${agent.id}`}
-                    title={agent.name}
-                    detail={agent.role}
-                    count={mine.length}
-                    when={extra > 0 ? labels.previewAt(when) : labels.freeAt(when)}
-                    className={classNames?.column}
-                  >
-                    {mine.map((task) => (
-                      <TaskCard
-                        key={task.id}
-                        task={task}
-                        agents={agents}
-                        labels={labels}
-                        className={classNames?.task}
-                        onAssign={onAssign}
-                        onUnassign={onUnassign}
-                        onPreview={setPreviewId}
-                      />
-                    ))}
-                  </Column>
-                )
-              })
-            )}
-          </div>
-        </DndContext>
+              {error ? (
+                <p role="alert" className="mb-2 text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              {mode === "auto" && waiting.length > 0 ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={agents.length === 0}
+                  onClick={() => onPlace?.(firstFreeAssignments(tasks, agents))}
+                >
+                  {labels.place}
+                </Button>
+              ) : null}
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                <Column id={TRAY} title={labels.waiting} count={waiting.length} className={classNames?.column}>
+                  {waiting.length === 0 ? <p className="text-xs text-muted-foreground">{labels.empty}</p> : null}
+                  {waiting.map((task) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      agents={agents}
+                      labels={labels}
+                      className={classNames?.task}
+                      onAssign={onAssign}
+                      onUnassign={onUnassign}
+                      onPreview={setPreviewId}
+                    />
+                  ))}
+                </Column>
+                {agents.length === 0 ? (
+                  <p className="self-center text-xs text-muted-foreground">{labels.noAgents}</p>
+                ) : (
+                  agents.map((agent) => {
+                    const mine = tasks.filter((task) => task.agentId === agent.id)
+                    const load = agentLoad(agent.id, tasks, agent.bookedMinutes)
+                    const extra = preview && preview.agentId !== agent.id ? preview.minutes : 0
+                    const when = formatClock(clockMinutes + load + extra)
+                    return (
+                      <Column
+                        key={agent.id}
+                        id={`agent:${agent.id}`}
+                        title={agent.name}
+                        detail={agent.role}
+                        count={mine.length}
+                        when={extra > 0 ? labels.previewAt(when) : labels.freeAt(when)}
+                        className={classNames?.column}
+                      >
+                        {mine.map((task) => (
+                          <TaskCard
+                            key={task.id}
+                            task={task}
+                            agents={agents}
+                            labels={labels}
+                            className={classNames?.task}
+                            onAssign={onAssign}
+                            onUnassign={onUnassign}
+                            onPreview={setPreviewId}
+                          />
+                        ))}
+                      </Column>
+                    )
+                  })
+                )}
+              </div>
+            </DndContext>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

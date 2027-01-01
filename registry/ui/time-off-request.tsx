@@ -19,6 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 import { balanceLeft, businessSpan, requestedUnits, type AbsencePortion, type Holiday } from "@/registry/retana/lib/time-off"
 
 export type AbsenceKind = {
@@ -158,74 +159,78 @@ export function TimeOffRequest({
     <section className={cn("rounded-xl border border-border bg-card p-3 text-sm text-card-foreground", className)} aria-busy={loading || undefined}>
       <h2 className="font-medium">{labels.title}</h2>
       {error ? <p role="alert" className="mt-2 text-destructive">{error}</p> : null}
-      {loading ? (
-        <div aria-label={labels.loading} className="mt-3 grid gap-2">
+      {loading && available == null ? (
+        <div role="status" aria-label={labels.loading} className="mt-3 grid gap-2">
           <Skeleton className="h-8 w-full motion-reduce:animate-none" />
           <Skeleton className="h-16 w-full motion-reduce:animate-none" />
         </div>
-      ) : available == null ? (
-        <p className="mt-3 text-muted-foreground">{labels.empty}</p>
       ) : (
-        <form className="mt-3 flex flex-col gap-3" onSubmit={submit}>
-          <label className="grid gap-1">
-            <span className="text-xs text-muted-foreground">{labels.kind}</span>
-            <Select value={kindId} onValueChange={setKindId}>
-              <SelectTrigger aria-label={labels.kind} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.id} value={option.id}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <label className="grid gap-1">
-              <span className="text-xs text-muted-foreground">{labels.start}</span>
-              <Input type="date" value={start} aria-label={labels.start} onChange={(event) => setStart(event.target.value)} required />
-            </label>
-            {portion === "day" ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {available == null ? (
+            <p className="mt-3 text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <form className="mt-3 flex flex-col gap-3" onSubmit={submit}>
               <label className="grid gap-1">
-                <span className="text-xs text-muted-foreground">{labels.end}</span>
-                <Input type="date" value={end} min={start || undefined} aria-label={labels.end} onChange={(event) => setEnd(event.target.value)} required />
+                <span className="text-xs text-muted-foreground">{labels.kind}</span>
+                <Select value={kindId} onValueChange={setKindId}>
+                  <SelectTrigger aria-label={labels.kind} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {options.map((option) => (
+                      <SelectItem key={option.id} value={option.id}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </label>
-            ) : null}
-          </div>
-          <label className="grid gap-1">
-            <span className="text-xs text-muted-foreground">{labels.note}</span>
-            <Textarea value={note} placeholder={labels.notePlaceholder} aria-label={labels.note} onChange={(event) => setNote(event.target.value)} />
-          </label>
-          <div className="rounded-lg border border-border bg-muted/40 p-3" role="region" aria-label={labels.summary}>
-            <p className="text-xs font-medium">{labels.summary}</p>
-            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-              <dt className="text-muted-foreground">{labels.requested}</dt>
-              <dd className="text-end tabular-nums">{labels.amount(requested)}</dd>
-              <dt className="text-muted-foreground">{labels.available}</dt>
-              <dd className="text-end tabular-nums">{labels.amount(available)}</dd>
-              <dt className="text-muted-foreground">{labels.pending}</dt>
-              <dd className="text-end tabular-nums">{labels.amount(pending)}</dd>
-              <dt className="text-muted-foreground">{labels.remaining}</dt>
-              <dd className="text-end font-medium tabular-nums">{labels.amount(remaining ?? 0)}</dd>
-            </dl>
-            {span && span.skipped.length > 0 ? (
-              <ul className="mt-2 text-xs text-muted-foreground">
-                {span.skipped.map((day) => (
-                  <li key={`${day.date}-${day.reason}`}>
-                    {labels.skipped}: {day.date} · {day.name ?? labels.weekend}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {requested <= 0 && start ? <p className="mt-2 text-xs">{labels.none}</p> : null}
-            {remaining != null && remaining < 0 ? <p className="mt-2 text-xs text-destructive">{labels.shortfall}</p> : null}
-          </div>
-          <Button type="submit" disabled={blocked} className="h-auto whitespace-normal">
-            {labels.submit}
-          </Button>
-        </form>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="grid gap-1">
+                  <span className="text-xs text-muted-foreground">{labels.start}</span>
+                  <Input type="date" value={start} aria-label={labels.start} onChange={(event) => setStart(event.target.value)} required />
+                </label>
+                {portion === "day" ? (
+                  <label className="grid gap-1">
+                    <span className="text-xs text-muted-foreground">{labels.end}</span>
+                    <Input type="date" value={end} min={start || undefined} aria-label={labels.end} onChange={(event) => setEnd(event.target.value)} required />
+                  </label>
+                ) : null}
+              </div>
+              <label className="grid gap-1">
+                <span className="text-xs text-muted-foreground">{labels.note}</span>
+                <Textarea value={note} placeholder={labels.notePlaceholder} aria-label={labels.note} onChange={(event) => setNote(event.target.value)} />
+              </label>
+              <div className="rounded-lg border border-border bg-muted/40 p-3" role="region" aria-label={labels.summary}>
+                <p className="text-xs font-medium">{labels.summary}</p>
+                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                  <dt className="text-muted-foreground">{labels.requested}</dt>
+                  <dd className="text-end tabular-nums">{labels.amount(requested)}</dd>
+                  <dt className="text-muted-foreground">{labels.available}</dt>
+                  <dd className="text-end tabular-nums">{labels.amount(available)}</dd>
+                  <dt className="text-muted-foreground">{labels.pending}</dt>
+                  <dd className="text-end tabular-nums">{labels.amount(pending)}</dd>
+                  <dt className="text-muted-foreground">{labels.remaining}</dt>
+                  <dd className="text-end font-medium tabular-nums">{labels.amount(remaining ?? 0)}</dd>
+                </dl>
+                {span && span.skipped.length > 0 ? (
+                  <ul className="mt-2 text-xs text-muted-foreground">
+                    {span.skipped.map((day) => (
+                      <li key={`${day.date}-${day.reason}`}>
+                        {labels.skipped}: {day.date} · {day.name ?? labels.weekend}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {requested <= 0 && start ? <p className="mt-2 text-xs">{labels.none}</p> : null}
+                {remaining != null && remaining < 0 ? <p className="mt-2 text-xs text-destructive">{labels.shortfall}</p> : null}
+              </div>
+              <Button type="submit" disabled={blocked} className="h-auto whitespace-normal">
+                {labels.submit}
+              </Button>
+            </form>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

@@ -299,17 +299,22 @@ export function SlopeChart({
           if (event.currentTarget.matches(":focus-visible") && !empty && !active) setActive(byEnd[0].item.key)
         }}
       >
-        {width > 0 ? (
-          <>
-            <div className="relative h-7" aria-hidden="true">
+        {/* La fila de columnas y el área se pintan desde el servidor con su alto: medir el ancho solo llena el dibujo. */}
+        <div data-slot="slope-chart-columns" className="relative h-7" aria-hidden="true">
+          {width > 0 ? (
+            <>
               <span data-slot="slope-chart-column" className="absolute top-0 max-w-[45%] -translate-x-1/2 truncate text-sm whitespace-nowrap text-muted-foreground" style={{ left: x0 }}>
                 {startLabel}
               </span>
               <span data-slot="slope-chart-column" className="absolute top-0 max-w-[45%] -translate-x-1/2 truncate text-sm whitespace-nowrap text-muted-foreground" style={{ left: x1 }}>
                 {endLabel}
               </span>
-            </div>
-            <div data-slot="slope-chart-plot" className={cn("relative", classNames?.plot)} style={{ height: plotHeight }}>
+            </>
+          ) : null}
+        </div>
+        <div data-slot="slope-chart-plot" className={cn("relative", classNames?.plot)} style={{ height: plotHeight }}>
+          {width > 0 ? (
+            <>
               <svg className="block overflow-visible" width={width} height={plotHeight} aria-hidden="true" focusable="false">
                 <line className="stroke-border" strokeWidth={1} x1={x0} x2={x0} y1={0} y2={plotHeight} />
                 <line className="stroke-border" strokeWidth={1} x1={x1} x2={x1} y1={0} y2={plotHeight} />
@@ -389,9 +394,9 @@ export function SlopeChart({
                   </div>
                 )
               })}
-            </div>
-          </>
-        ) : null}
+            </>
+          ) : null}
+        </div>
         <motion.div
           ref={tip}
           data-slot="slope-chart-tooltip"

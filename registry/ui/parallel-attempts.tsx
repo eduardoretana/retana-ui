@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export const ATTEMPT_STATUSES = ["running", "done", "failed"] as const
 
@@ -59,6 +60,8 @@ export type ParallelAttemptsProps<TMeta = unknown> = {
   task?: string
   pickedId?: string | null
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   title?: string
   onPick?: (id: string) => void
@@ -100,6 +103,7 @@ export function ParallelAttempts<TMeta = unknown>({
   task,
   pickedId,
   loading = false,
+  loadingRows = 2,
   error,
   title,
   onPick,
@@ -132,68 +136,73 @@ export function ParallelAttempts<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && attempts.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-16 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-16 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-16 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && attempts.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : attempts.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {error ? (
-            <li role="alert" className="text-destructive">
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && attempts.length === 0 ? (
+            <p role="alert" className="text-destructive">
               {error}
-            </li>
-          ) : null}
-          {attempts.map((attempt) => {
-            const percent = Math.max(0, Math.min(100, Math.round(attempt.progress * 100)))
-            const chosen = pickedId === attempt.id
-            return (
-              <li key={attempt.id} className={cn("rounded-lg border border-border px-3 py-2", chosen && "border-primary", classNames?.attempt)}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-medium">{attempt.approach}</h3>
-                  <Badge variant={attempt.status === "failed" ? "destructive" : "outline"}>{labels.status[attempt.status]}</Badge>
-                  {attempt.id === leader && !pickedId ? <Badge variant="secondary">{labels.ahead}</Badge> : null}
-                  {chosen ? <Badge variant="secondary">{labels.chosen}</Badge> : null}
-                  <span className="ms-auto text-xs text-muted-foreground">{attempt.agent}</span>
-                </div>
-                {attempt.note ? <p className="mt-1 text-xs text-muted-foreground">{attempt.note}</p> : null}
-                <Progress
-                  value={percent}
-                  aria-label={labels.progress(attempt.approach, percent)}
-                  aria-valuenow={percent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  className="mt-2"
-                />
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  {typeof attempt.score === "number" ? <span className="text-xs">{labels.score(attempt.score)}</span> : null}
-                  {attempt.status === "done" && !chosen ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="ms-auto"
-                      aria-label={labels.pickNamed(attempt.approach)}
-                      onClick={() => {
-                        onPick?.(attempt.id)
-                        setLive(labels.picked(attempt.approach))
-                      }}
-                    >
-                      <Check aria-hidden="true" />
-                      {labels.pick}
-                    </Button>
-                  ) : null}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
+            </p>
+          ) : attempts.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <ol className="flex flex-col gap-2">
+              {error ? (
+                <li role="alert" className="text-destructive">
+                  {error}
+                </li>
+              ) : null}
+              {attempts.map((attempt) => {
+                const percent = Math.max(0, Math.min(100, Math.round(attempt.progress * 100)))
+                const chosen = pickedId === attempt.id
+                return (
+                  <li key={attempt.id} className={cn("rounded-lg border border-border px-3 py-2", chosen && "border-primary", classNames?.attempt)}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-medium">{attempt.approach}</h3>
+                      <Badge variant={attempt.status === "failed" ? "destructive" : "outline"}>{labels.status[attempt.status]}</Badge>
+                      {attempt.id === leader && !pickedId ? <Badge variant="secondary">{labels.ahead}</Badge> : null}
+                      {chosen ? <Badge variant="secondary">{labels.chosen}</Badge> : null}
+                      <span className="ms-auto text-xs text-muted-foreground">{attempt.agent}</span>
+                    </div>
+                    {attempt.note ? <p className="mt-1 text-xs text-muted-foreground">{attempt.note}</p> : null}
+                    <Progress
+                      value={percent}
+                      aria-label={labels.progress(attempt.approach, percent)}
+                      aria-valuenow={percent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="mt-2"
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {typeof attempt.score === "number" ? <span className="text-xs">{labels.score(attempt.score)}</span> : null}
+                      {attempt.status === "done" && !chosen ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="ms-auto"
+                          aria-label={labels.pickNamed(attempt.approach)}
+                          onClick={() => {
+                            onPick?.(attempt.id)
+                            setLive(labels.picked(attempt.approach))
+                          }}
+                        >
+                          <Check aria-hidden="true" />
+                          {labels.pick}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

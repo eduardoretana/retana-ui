@@ -112,7 +112,9 @@ const groups: AdaptiveGroup<Account>[] = [
 export function Demo() {
   const frameRef = useRef<HTMLDivElement>(null)
   const sizedByUser = useRef(false)
-  const [width, setWidth] = useState(720)
+  // null: the frame follows the available width (CSS) until the user drags the edge.
+  const [width, setWidth] = useState<number | null>(null)
+  const [frameWidth, setFrameWidth] = useState<number | null>(null)
   const [filtered, setFiltered] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const locale = "en"
@@ -123,7 +125,7 @@ export function Demo() {
     const frame = frameRef.current
     if (!frame) return
     const observer = new ResizeObserver(() => {
-      if (!sizedByUser.current) setWidth(Math.max(280, Math.round(frame.clientWidth)))
+      setFrameWidth(Math.round(frame.clientWidth))
     })
     observer.observe(frame)
     return () => observer.disconnect()
@@ -134,7 +136,7 @@ export function Demo() {
     sizedByUser.current = true
     handle.setPointerCapture(event.pointerId)
     const startX = event.clientX
-    const startWidth = width
+    const startWidth = width ?? Math.round(handle.parentElement?.clientWidth ?? 720)
     const move = (pointer: PointerEvent) => {
       setWidth(Math.min(1100, Math.max(280, startWidth + pointer.clientX - startX)))
     }
@@ -149,9 +151,9 @@ export function Demo() {
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col gap-8">
       <div ref={frameRef} className="w-full max-w-full">
-        <p className="mb-2 text-sm text-muted-foreground">Arrastra el borde. Ancho {width}px.</p>
+        <p className="mb-2 text-sm text-muted-foreground">Arrastra el borde. Ancho {(width ?? frameWidth) == null ? "completo" : `${width ?? frameWidth}px`}.</p>
         <div className="min-w-0 max-w-full overflow-x-auto contain-paint">
-          <div className="relative" style={{ width }}>
+          <div className="relative" style={{ width: width ?? "100%" }}>
             <AdaptiveTable
               title="Pipeline"
               locale={locale}

@@ -27,7 +27,8 @@ import {
   type OrganModel,
 } from "@/registry/retana/ui/organ-viewer"
 
-// Matches the lg breakpoint where the sidebar is shown.
+// Matches the lg breakpoint where the sidebar is shown. CSS (`lg:`) decides what is visible, so the
+// server HTML already has the right layout; `wide` only closes the sheet when the viewport grows.
 const WIDE = "(min-width: 64rem)"
 function subscribeWide(onChange: () => void) {
   const query = matchMedia(WIDE)
@@ -78,18 +79,17 @@ export function AnatomyWorkspace({
   return (
     <div className={cn("flex h-svh flex-col", className)}>
       <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
-        {!wide && (
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Open anatomy"
-            onClick={() => setOpen(true)}
-          >
-            <PanelLeftIcon
-              aria-hidden="true"
-            />
-          </Button>
-        )}
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Open anatomy"
+          className="lg:hidden"
+          onClick={() => setOpen(true)}
+        >
+          <PanelLeftIcon
+            aria-hidden="true"
+          />
+        </Button>
         <h1 className="font-medium">{model.name}</h1>
         <p className="truncate text-sm text-muted-foreground">
           {model.structures.length} structures
@@ -106,14 +106,12 @@ export function AnatomyWorkspace({
         </Button>
       </header>
       <div className="flex min-h-0 flex-1">
-        {wide && (
-          <aside
-            aria-label="Anatomy"
-            className="flex w-72 shrink-0 flex-col border-r"
-          >
-            {tree("min-h-0 flex-1 overflow-auto rounded-none border-0")}
-          </aside>
-        )}
+        <aside
+          aria-label="Anatomy"
+          className="hidden w-72 shrink-0 flex-col border-r lg:flex"
+        >
+          {tree("min-h-0 flex-1 overflow-auto rounded-none border-0")}
+        </aside>
         <main className="flex min-w-0 flex-1 flex-col gap-4 p-4">
           <OrganViewer
             model={model}

@@ -23483,6 +23483,11 @@
           "path": "registry/ui/agent-queue.tsx",
           "type": "registry:component",
           "target": "@ui/agent-queue.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -23597,6 +23602,11 @@
           "path": "registry/ui/agent-ledger.tsx",
           "type": "registry:component",
           "target": "@ui/agent-ledger.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -23716,6 +23726,11 @@
           "path": "registry/ui/agent-steering.tsx",
           "type": "registry:component",
           "target": "@ui/agent-steering.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -23830,6 +23845,11 @@
           "path": "registry/ui/autonomy-dial.tsx",
           "type": "registry:component",
           "target": "@ui/autonomy-dial.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -23939,6 +23959,11 @@
           "path": "registry/ui/decision-inbox.tsx",
           "type": "registry:component",
           "target": "@ui/decision-inbox.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24059,6 +24084,11 @@
           "path": "registry/ui/delegate-board.tsx",
           "type": "registry:component",
           "target": "@ui/delegate-board.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24173,6 +24203,11 @@
           "path": "registry/ui/agent-inbox.tsx",
           "type": "registry:component",
           "target": "@ui/agent-inbox.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24283,6 +24318,11 @@
           "path": "registry/ui/agent-plan.tsx",
           "type": "registry:component",
           "target": "@ui/agent-plan.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24383,6 +24423,11 @@
           "path": "registry/ui/plan-vs-actual.tsx",
           "type": "registry:component",
           "target": "@ui/plan-vs-actual.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24492,6 +24537,11 @@
           "path": "registry/ui/trace-waterfall.tsx",
           "type": "registry:component",
           "target": "@ui/trace-waterfall.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24606,6 +24656,11 @@
           "path": "registry/ui/agent-lanes.tsx",
           "type": "registry:component",
           "target": "@ui/agent-lanes.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24710,6 +24765,11 @@
           "path": "registry/ui/approval-card.tsx",
           "type": "registry:component",
           "target": "@ui/approval-card.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -24816,6 +24876,11 @@
             "path": "registry/ui/agent-graph.tsx",
             "type": "registry:component",
             "target": "@ui/agent-graph.tsx"
+          },
+          {
+            "path": "registry/lib/loading-veil.tsx",
+            "type": "registry:lib",
+            "target": "@lib/loading-veil.tsx"
           }
         ]
       },
@@ -24925,6 +24990,11 @@
             "path": "registry/ui/agent-cursors.tsx",
             "type": "registry:component",
             "target": "@ui/agent-cursors.tsx"
+          },
+          {
+            "path": "registry/lib/loading-veil.tsx",
+            "type": "registry:lib",
+            "target": "@lib/loading-veil.tsx"
           }
         ]
       },
@@ -25034,6 +25104,11 @@
             "path": "registry/ui/fan-out-grid.tsx",
             "type": "registry:component",
             "target": "@ui/fan-out-grid.tsx"
+          },
+          {
+            "path": "registry/lib/loading-veil.tsx",
+            "type": "registry:lib",
+            "target": "@lib/loading-veil.tsx"
           }
         ]
       },
@@ -25149,6 +25224,11 @@
             "path": "registry/ui/parallel-attempts.tsx",
             "type": "registry:component",
             "target": "@ui/parallel-attempts.tsx"
+          },
+          {
+            "path": "registry/lib/loading-veil.tsx",
+            "type": "registry:lib",
+            "target": "@lib/loading-veil.tsx"
           }
         ]
       },
@@ -25255,6 +25335,11 @@
             "path": "registry/ui/conflict-radar.tsx",
             "type": "registry:component",
             "target": "@ui/conflict-radar.tsx"
+          },
+          {
+            "path": "registry/lib/loading-veil.tsx",
+            "type": "registry:lib",
+            "target": "@lib/loading-veil.tsx"
           }
         ]
       },
@@ -25362,6 +25447,11 @@
             "path": "registry/ui/decision-tree.tsx",
             "type": "registry:component",
             "target": "@ui/decision-tree.tsx"
+          },
+          {
+            "path": "registry/lib/loading-veil.tsx",
+            "type": "registry:lib",
+            "target": "@lib/loading-veil.tsx"
           }
         ]
       },
@@ -25467,6 +25557,11 @@
               "path": "registry/ui/context-map.tsx",
               "type": "registry:component",
               "target": "@ui/context-map.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -25578,6 +25673,11 @@
               "path": "registry/ui/context-window.tsx",
               "type": "registry:component",
               "target": "@ui/context-window.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -25691,6 +25791,11 @@
               "path": "registry/ui/memory-panel.tsx",
               "type": "registry:component",
               "target": "@ui/memory-panel.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -25797,6 +25902,11 @@
               "path": "registry/ui/cited-answer.tsx",
               "type": "registry:component",
               "target": "@ui/cited-answer.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -25899,6 +26009,11 @@
               "path": "registry/ui/prompt-library.tsx",
               "type": "registry:component",
               "target": "@ui/prompt-library.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -26006,6 +26121,11 @@
               "path": "registry/ui/review-center.tsx",
               "type": "registry:component",
               "target": "@ui/review-center.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -26117,6 +26237,11 @@
               "path": "registry/ui/permission-request.tsx",
               "type": "registry:component",
               "target": "@ui/permission-request.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -26202,6 +26327,11 @@
               "path": "registry/ui/inline-diff.tsx",
               "type": "registry:component",
               "target": "@ui/inline-diff.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -26304,6 +26434,11 @@
               "path": "registry/ui/email-draft.tsx",
               "type": "registry:component",
               "target": "@ui/email-draft.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -26405,6 +26540,11 @@
               "path": "registry/ui/message-actions.tsx",
               "type": "registry:component",
               "target": "@ui/message-actions.tsx"
+            },
+            {
+              "path": "registry/lib/loading-veil.tsx",
+              "type": "registry:lib",
+              "target": "@lib/loading-veil.tsx"
             }
           ]
         },
@@ -26642,6 +26782,11 @@
           "target": "@ui/expandable-table.tsx"
         },
         {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
+        },
+        {
           "path": "registry/lib/expandable-table.ts",
           "type": "registry:lib",
           "target": "@lib/expandable-table.ts"
@@ -26820,6 +26965,11 @@
           "path": "registry/ui/time-off-stats.tsx",
           "type": "registry:component",
           "target": "@ui/time-off-stats.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         }
       ]
     },
@@ -26923,6 +27073,11 @@
           "path": "registry/ui/time-off-request.tsx",
           "type": "registry:component",
           "target": "@ui/time-off-request.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         },
         {
           "path": "registry/lib/time-off.ts",
@@ -27202,6 +27357,11 @@
           "path": "registry/ui/planning-grid.tsx",
           "type": "registry:component",
           "target": "@ui/planning-grid.tsx"
+        },
+        {
+          "path": "registry/lib/loading-veil.tsx",
+          "type": "registry:lib",
+          "target": "@lib/loading-veil.tsx"
         },
         {
           "path": "registry/lib/planning-grid.ts",

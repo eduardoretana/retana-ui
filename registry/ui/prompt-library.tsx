@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export type PromptVariable<TMeta = unknown> = {
   name: string
@@ -61,6 +62,8 @@ export type PromptLibraryProps<TMeta = unknown> = {
   selectedId?: string | null
   values?: Readonly<Record<string, string>>
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 1. */
+  loadingRows?: number
   error?: string
   title?: string
   onSelect?: (id: string) => void
@@ -132,6 +135,7 @@ export function PromptLibrary<TMeta = unknown>({
   selectedId,
   values = {},
   loading = false,
+  loadingRows = 1,
   error,
   title,
   onSelect,
@@ -183,149 +187,155 @@ export function PromptLibrary<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && templates.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
           <Skeleton className="h-8 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-24 w-full motion-reduce:animate-none" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-24 w-full motion-reduce:animate-none" key={index} />
+          ))}
         </div>
-      ) : error && templates.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : templates.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {error ? (
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && templates.length === 0 ? (
             <p role="alert" className="text-destructive">
               {error}
             </p>
-          ) : null}
-          <Input
-            aria-label={labels.search}
-            value={query}
-            placeholder={labels.search}
-            className="h-8"
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setQuery("")
-              if (event.key === "ArrowDown") {
-                event.preventDefault()
-                move("next")
-              }
-            }}
-          />
-          {shown.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{labels.emptySearch}</p>
+          ) : templates.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
           ) : (
-            <div role="listbox" aria-label={labels.list} className="flex flex-col gap-1">
-              {shown.map((template) => {
-                const chosen = template.id === selected?.id
-                return (
-                  <button
-                    key={template.id}
-                    type="button"
-                    role="option"
-                    aria-selected={chosen}
-                    tabIndex={chosen ? 0 : -1}
-                    className={cn(
-                      "rounded-md border border-border px-2 py-1.5 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      chosen && "border-primary",
-                      classNames?.template,
+            <div className="flex flex-col gap-3">
+              {error ? (
+                <p role="alert" className="text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <Input
+                aria-label={labels.search}
+                value={query}
+                placeholder={labels.search}
+                className="h-8"
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setQuery("")
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault()
+                    move("next")
+                  }
+                }}
+              />
+              {shown.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{labels.emptySearch}</p>
+              ) : (
+                <div role="listbox" aria-label={labels.list} className="flex flex-col gap-1">
+                  {shown.map((template) => {
+                    const chosen = template.id === selected?.id
+                    return (
+                      <button
+                        key={template.id}
+                        type="button"
+                        role="option"
+                        aria-selected={chosen}
+                        tabIndex={chosen ? 0 : -1}
+                        className={cn(
+                          "rounded-md border border-border px-2 py-1.5 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          chosen && "border-primary",
+                          classNames?.template,
+                        )}
+                        onClick={() => onSelect?.(template.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "ArrowDown") {
+                            event.preventDefault()
+                            move("next")
+                          }
+                          if (event.key === "ArrowUp") {
+                            event.preventDefault()
+                            move("prev")
+                          }
+                          if (event.key === "Home") {
+                            event.preventDefault()
+                            move("first")
+                          }
+                          if (event.key === "End") {
+                            event.preventDefault()
+                            move("last")
+                          }
+                        }}
+                      >
+                        <span className="font-medium">{template.title}</span>
+                        {template.category ? <span className="mt-0.5 block text-xs text-muted-foreground">{template.category}</span> : null}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              {selected ? (
+                <div className="flex flex-col gap-3">
+                  <p className="leading-8">
+                    {promptParts(selected.body).map((part, index) =>
+                      part.type === "text" ? (
+                        <span key={`${part.text}-${index}`}>{part.text}</span>
+                      ) : (
+                        <Input
+                          key={`${part.name}-${index}`}
+                          aria-label={labels.field(part.name, descriptions.get(part.name))}
+                          value={values[part.name] ?? ""}
+                          placeholder={part.name}
+                          autoComplete="off"
+                          className="mx-1 inline-block h-8 w-auto min-w-24 max-w-full"
+                          style={{ width: `${Math.max((values[part.name] || part.name).length, 8) + 3}ch` }}
+                          onChange={(event) => onValue?.(part.name, event.target.value)}
+                        />
+                      ),
                     )}
-                    onClick={() => onSelect?.(template.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === "ArrowDown") {
-                        event.preventDefault()
-                        move("next")
-                      }
-                      if (event.key === "ArrowUp") {
-                        event.preventDefault()
-                        move("prev")
-                      }
-                      if (event.key === "Home") {
-                        event.preventDefault()
-                        move("first")
-                      }
-                      if (event.key === "End") {
-                        event.preventDefault()
-                        move("last")
-                      }
-                    }}
-                  >
-                    <span className="font-medium">{template.title}</span>
-                    {template.category ? <span className="mt-0.5 block text-xs text-muted-foreground">{template.category}</span> : null}
-                  </button>
-                )
-              })}
+                  </p>
+                  {names.length > 0 ? (
+                    <ul className="flex flex-col gap-1">
+                      {names.map((name) =>
+                        descriptions.get(name) ? (
+                          <li key={name} className="text-xs text-muted-foreground">
+                            {name}: {descriptions.get(name)}
+                          </li>
+                        ) : null,
+                      )}
+                    </ul>
+                  ) : null}
+                  <div>
+                    <h3 className="text-xs font-medium text-muted-foreground">{labels.preview}</h3>
+                    <p className="mt-1">{preview}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{ready ? labels.ready : labels.missing(missing.length)}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        onCopy?.(preview)
+                        setLive(labels.copied)
+                      }}
+                    >
+                      {labels.copy}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!ready}
+                      aria-label={labels.useNamed(selected.title)}
+                      onClick={() => {
+                        if (!ready) return
+                        onUse?.(preview, selected.id)
+                        setLive(labels.used(selected.title))
+                      }}
+                    >
+                      {labels.use}
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
             </div>
           )}
-          {selected ? (
-            <div className="flex flex-col gap-3">
-              <p className="leading-8">
-                {promptParts(selected.body).map((part, index) =>
-                  part.type === "text" ? (
-                    <span key={`${part.text}-${index}`}>{part.text}</span>
-                  ) : (
-                    <Input
-                      key={`${part.name}-${index}`}
-                      aria-label={labels.field(part.name, descriptions.get(part.name))}
-                      value={values[part.name] ?? ""}
-                      placeholder={part.name}
-                      autoComplete="off"
-                      className="mx-1 inline-block h-8 w-auto min-w-24 max-w-full"
-                      style={{ width: `${Math.max((values[part.name] || part.name).length, 8) + 3}ch` }}
-                      onChange={(event) => onValue?.(part.name, event.target.value)}
-                    />
-                  ),
-                )}
-              </p>
-              {names.length > 0 ? (
-                <ul className="flex flex-col gap-1">
-                  {names.map((name) =>
-                    descriptions.get(name) ? (
-                      <li key={name} className="text-xs text-muted-foreground">
-                        {name}: {descriptions.get(name)}
-                      </li>
-                    ) : null,
-                  )}
-                </ul>
-              ) : null}
-              <div>
-                <h3 className="text-xs font-medium text-muted-foreground">{labels.preview}</h3>
-                <p className="mt-1">{preview}</p>
-              </div>
-              <p className="text-xs text-muted-foreground">{ready ? labels.ready : labels.missing(missing.length)}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    onCopy?.(preview)
-                    setLive(labels.copied)
-                  }}
-                >
-                  {labels.copy}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!ready}
-                  aria-label={labels.useNamed(selected.title)}
-                  onClick={() => {
-                    if (!ready) return
-                    onUse?.(preview, selected.id)
-                    setLive(labels.used(selected.title))
-                  }}
-                >
-                  {labels.use}
-                </Button>
-              </div>
-            </div>
-          ) : null}
-        </div>
+        </LoadingVeil>
       )}
     </section>
   )

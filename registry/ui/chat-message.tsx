@@ -223,7 +223,15 @@ export function ChatMessage({
               <>
                 <Button type="button" variant="ghost" size="xs" onClick={() => void copy()} aria-label={copied ? copiedLabel : copyLabel}>
                   {copied ? <Check /> : <Copy />}
-                  {copied ? copiedLabel : copyLabel}
+                  {/* Las dos etiquetas comparten celda: el botón mide siempre lo de la más ancha y no se mueve al copiar. */}
+                  <span className="inline-grid">
+                    <span className={cn("col-start-1 row-start-1", copied && "invisible")} aria-hidden={copied || undefined}>
+                      {copyLabel}
+                    </span>
+                    <span className={cn("col-start-1 row-start-1", !copied && "invisible")} aria-hidden={!copied || undefined}>
+                      {copiedLabel}
+                    </span>
+                  </span>
                 </Button>
                 {onRegenerate ? (
                   <Button type="button" variant="ghost" size="xs" onClick={onRegenerate}>

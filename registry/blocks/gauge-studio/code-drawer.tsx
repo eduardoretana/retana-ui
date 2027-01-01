@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { Check, Copy } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 
 export const CodeDrawer = ({
@@ -42,7 +43,15 @@ export const CodeDrawer = ({
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => void copy()}>
               {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
-              {copied ? "Copied" : "Copy"}
+              {/* Todas las etiquetas comparten celda: el botón mide lo de la más ancha y no se mueve al cambiar. */}
+              <span className="inline-grid">
+                <span className={cn("col-start-1 row-start-1", copied && "invisible")} aria-hidden={copied || undefined}>
+                  Copy
+                </span>
+                <span className={cn("col-start-1 row-start-1", !copied && "invisible")} aria-hidden={!copied || undefined}>
+                  Copied
+                </span>
+              </span>
             </Button>
             <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)}>
               Close

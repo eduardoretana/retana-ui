@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 
 export type DecisionChoice = {
   id: string
@@ -52,6 +53,8 @@ export type DecisionInboxProps<TMeta = unknown> = {
   items?: readonly DecisionItem<TMeta>[]
   title?: string
   loading?: boolean
+  /** Skeleton rows shown while loading with no data yet. Default 2. */
+  loadingRows?: number
   error?: string
   onAnswer?: (id: string, choiceId: string) => void
   onDismiss?: (id: string) => void
@@ -84,6 +87,7 @@ export function DecisionInbox<TMeta = unknown>({
   items = [],
   title,
   loading = false,
+  loadingRows = 2,
   error,
   onAnswer,
   onDismiss,
@@ -112,75 +116,80 @@ export function DecisionInbox<TMeta = unknown>({
       <p className="sr-only" aria-live="polite">
         {live}
       </p>
-      {loading ? (
+      {loading && items.length === 0 ? (
         <div role="status" className="flex flex-col gap-2">
           <span className="sr-only">{labels.loading}</span>
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+          {Array.from({ length: loadingRows }, (_, index) => (
+            <Skeleton className="h-16 w-full" key={index} />
+          ))}
         </div>
-      ) : error && items.length === 0 ? (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      ) : items.length === 0 ? (
-        <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {error ? (
-            <li role="alert" className="text-destructive">
+        <LoadingVeil active={loading} label={labels.loading}>
+          {error && items.length === 0 ? (
+            <p role="alert" className="text-destructive">
               {error}
-            </li>
-          ) : null}
-          {items.map((item) => {
-            const answer = item.choices.find((choice) => choice.id === item.answerId)
-            return (
-              <li key={item.id} className={cn("rounded-lg border border-border px-3 py-2", classNames?.item)}>
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <h3 className="font-medium">{item.title}</h3>
-                  {item.agent ? <p className="text-xs text-muted-foreground">{labels.from(item.agent)}</p> : null}
-                </div>
-                {item.detail && !answer ? <p className="mt-1 text-xs text-muted-foreground">{item.detail}</p> : null}
-                {answer ? (
-                  <div className="mt-2 flex items-center gap-2">
-                    <Check aria-hidden="true" className="size-4 text-primary" />
-                    <p>{labels.answered(answer.label)}</p>
-                    {onDismiss ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        className="ms-auto"
-                        aria-label={labels.dismissNamed(item.title)}
-                        onClick={() => onDismiss(item.id)}
-                      >
-                        {labels.dismiss}
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {item.choices.map((choice) => (
-                      <Button
-                        key={choice.id}
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className={classNames?.choice}
-                        aria-label={labels.choose(item.title, choice.label)}
-                        onClick={() => {
-                          onAnswer?.(item.id, choice.id)
-                          setLive(labels.answered(choice.label))
-                        }}
-                      >
-                        {choice.label}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+            </p>
+          ) : items.length === 0 ? (
+            <p className="text-muted-foreground">{labels.empty}</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {error ? (
+                <li role="alert" className="text-destructive">
+                  {error}
+                </li>
+              ) : null}
+              {items.map((item) => {
+                const answer = item.choices.find((choice) => choice.id === item.answerId)
+                return (
+                  <li key={item.id} className={cn("rounded-lg border border-border px-3 py-2", classNames?.item)}>
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <h3 className="font-medium">{item.title}</h3>
+                      {item.agent ? <p className="text-xs text-muted-foreground">{labels.from(item.agent)}</p> : null}
+                    </div>
+                    {item.detail && !answer ? <p className="mt-1 text-xs text-muted-foreground">{item.detail}</p> : null}
+                    {answer ? (
+                      <div className="mt-2 flex items-center gap-2">
+                        <Check aria-hidden="true" className="size-4 text-primary" />
+                        <p>{labels.answered(answer.label)}</p>
+                        {onDismiss ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="ms-auto"
+                            aria-label={labels.dismissNamed(item.title)}
+                            onClick={() => onDismiss(item.id)}
+                          >
+                            {labels.dismiss}
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {item.choices.map((choice) => (
+                          <Button
+                            key={choice.id}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className={classNames?.choice}
+                            aria-label={labels.choose(item.title, choice.label)}
+                            onClick={() => {
+                              onAnswer?.(item.id, choice.id)
+                              setLive(labels.answered(choice.label))
+                            }}
+                          >
+                            {choice.label}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </LoadingVeil>
       )}
     </section>
   )

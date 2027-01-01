@@ -20,6 +20,7 @@ import {
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { LoadingVeil } from "@/registry/retana/lib/loading-veil"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -356,127 +357,131 @@ export function ExpandableTable<T extends ExpandableNode>({
           {error}
         </p>
       ) : null}
-      {loading ? (
-        <div className="flex flex-col gap-2" aria-label={labels.loading}>
+      {loading && rows.length === 0 ? (
+        <div className="flex flex-col gap-2" role="status" aria-label={labels.loading}>
           <Skeleton className="h-8 w-full motion-reduce:animate-none" />
           <Skeleton className="h-8 w-full motion-reduce:animate-none" />
           <Skeleton className="h-8 w-2/3 motion-reduce:animate-none" />
         </div>
-      ) : data.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-muted-foreground">
-          {rows.length === 0 ? labels.empty : labels.noMatches}
-        </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full min-w-[36rem] border-collapse text-start">
-            <thead className="bg-muted/50 text-xs text-muted-foreground">
-              {table.getHeaderGroups().map((group) => (
-                <tr key={group.id}>
-                  {group.headers.map((header) => (
-                    <th key={header.id} className={cn("font-medium", pad, header.column.id === "select" && "w-10", header.column.id === "expand" && "w-10")}>
-                      {header.column.id === "select" ? (
-                        <Checkbox
-                          aria-label={labels.selectPage}
-                          checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? "indeterminate" : false}
-                          onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
-                        />
-                      ) : header.column.id === "expand" || header.column.id === "actions" ? null : (
-                        flexRender(header.column.columnDef.header, header.getContext())
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {pageRows.map((row) => {
-                const title = rowTitle(row.original)
-                const open = row.getIsExpanded()
-                const canOpen = row.getCanExpand()
-                return (
-                  <React.Fragment key={row.id}>
-                    <tr className="border-t border-border" data-depth={row.depth}>
-                      <td className={pad}>
-                        <Checkbox
-                          aria-label={labels.select(title)}
-                          checked={row.getIsSelected()}
-                          onCheckedChange={(value) => row.toggleSelected(value === true)}
-                        />
-                      </td>
-                      <td className={pad}>
-                        {canOpen ? (
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="ghost"
-                            className="size-7"
-                            aria-expanded={open}
-                            aria-label={open ? labels.collapse(title) : labels.expand(title)}
-                            onClick={() => row.toggleExpanded()}
-                            onKeyDown={(event) => {
-                              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
-                              event.preventDefault()
-                              row.toggleExpanded(event.key === "ArrowRight")
-                            }}
-                          >
-                            <ChevronRight className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-90")} aria-hidden />
-                          </Button>
-                        ) : null}
-                      </td>
-                      {row.getVisibleCells().filter((cell) => !["select", "expand", "actions"].includes(cell.column.id)).map((cell) => {
-                        const align = (cell.column.columnDef.meta as { align?: string } | undefined)?.align
-                        return (
-                          <td key={cell.id} className={cn(pad, align === "end" && "text-end tabular-nums")}>
-                            <span className="inline-flex min-w-0 items-center" style={{ paddingInlineStart: cell.column.id === columns[0]?.id ? `${row.depth * 1.1}rem` : undefined }}>
-                              {row.depth > 0 && cell.column.id === columns[0]?.id ? (
-                                <span className="me-2 inline-block size-3 border-b border-s border-border" aria-hidden />
-                              ) : null}
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                            </span>
-                          </td>
-                        )
-                      })}
-                      <td className={cn(pad, "text-end")}>
-                        {actions && actions.length > 0 ? (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button type="button" size="icon-sm" variant="ghost" className="size-7" aria-label={labels.actions(title)}>
-                                <MoreHorizontal className="size-4" aria-hidden />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              {actions.map((action) => (
-                                <DropdownMenuItem key={action.id} onSelect={() => onAction?.(action.id, row.original)}>
-                                  {action.label}
-                                </DropdownMenuItem>
-                              ))}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        ) : null}
-                      </td>
+        <LoadingVeil active={loading} label={labels.loading}>
+          {data.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-muted-foreground">
+              {rows.length === 0 ? labels.empty : labels.noMatches}
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-border">
+              <table className="w-full min-w-[36rem] border-collapse text-start">
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
+                  {table.getHeaderGroups().map((group) => (
+                    <tr key={group.id}>
+                      {group.headers.map((header) => (
+                        <th key={header.id} className={cn("font-medium", pad, header.column.id === "select" && "w-10", header.column.id === "expand" && "w-10")}>
+                          {header.column.id === "select" ? (
+                            <Checkbox
+                              aria-label={labels.selectPage}
+                              checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? "indeterminate" : false}
+                              onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
+                            />
+                          ) : header.column.id === "expand" || header.column.id === "actions" ? null : (
+                            flexRender(header.column.columnDef.header, header.getContext())
+                          )}
+                        </th>
+                      ))}
                     </tr>
-                    {hasDetail ? (
-                      <tr>
-                        <td colSpan={columns.length + 3} className="p-0">
-                          <div
-                            className={cn(
-                              "grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none",
-                              open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                            )}
-                          >
-                            <div className="overflow-hidden" aria-hidden={open ? undefined : true}>
-                              <div className="border-t border-border bg-muted/30 p-3">{open ? renderDetail?.(row.original) : null}</div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : null}
-                  </React.Fragment>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                  ))}
+                </thead>
+                <tbody>
+                  {pageRows.map((row) => {
+                    const title = rowTitle(row.original)
+                    const open = row.getIsExpanded()
+                    const canOpen = row.getCanExpand()
+                    return (
+                      <React.Fragment key={row.id}>
+                        <tr className="border-t border-border" data-depth={row.depth}>
+                          <td className={pad}>
+                            <Checkbox
+                              aria-label={labels.select(title)}
+                              checked={row.getIsSelected()}
+                              onCheckedChange={(value) => row.toggleSelected(value === true)}
+                            />
+                          </td>
+                          <td className={pad}>
+                            {canOpen ? (
+                              <Button
+                                type="button"
+                                size="icon-sm"
+                                variant="ghost"
+                                className="size-7"
+                                aria-expanded={open}
+                                aria-label={open ? labels.collapse(title) : labels.expand(title)}
+                                onClick={() => row.toggleExpanded()}
+                                onKeyDown={(event) => {
+                                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+                                  event.preventDefault()
+                                  row.toggleExpanded(event.key === "ArrowRight")
+                                }}
+                              >
+                                <ChevronRight className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-90")} aria-hidden />
+                              </Button>
+                            ) : null}
+                          </td>
+                          {row.getVisibleCells().filter((cell) => !["select", "expand", "actions"].includes(cell.column.id)).map((cell) => {
+                            const align = (cell.column.columnDef.meta as { align?: string } | undefined)?.align
+                            return (
+                              <td key={cell.id} className={cn(pad, align === "end" && "text-end tabular-nums")}>
+                                <span className="inline-flex min-w-0 items-center" style={{ paddingInlineStart: cell.column.id === columns[0]?.id ? `${row.depth * 1.1}rem` : undefined }}>
+                                  {row.depth > 0 && cell.column.id === columns[0]?.id ? (
+                                    <span className="me-2 inline-block size-3 border-b border-s border-border" aria-hidden />
+                                  ) : null}
+                                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                </span>
+                              </td>
+                            )
+                          })}
+                          <td className={cn(pad, "text-end")}>
+                            {actions && actions.length > 0 ? (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button type="button" size="icon-sm" variant="ghost" className="size-7" aria-label={labels.actions(title)}>
+                                    <MoreHorizontal className="size-4" aria-hidden />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {actions.map((action) => (
+                                    <DropdownMenuItem key={action.id} onSelect={() => onAction?.(action.id, row.original)}>
+                                      {action.label}
+                                    </DropdownMenuItem>
+                                  ))}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            ) : null}
+                          </td>
+                        </tr>
+                        {hasDetail ? (
+                          <tr>
+                            <td colSpan={columns.length + 3} className="p-0">
+                              <div
+                                className={cn(
+                                  "grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none",
+                                  open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                                )}
+                              >
+                                <div className="overflow-hidden" aria-hidden={open ? undefined : true}>
+                                  <div className="border-t border-border bg-muted/30 p-3">{open ? renderDetail?.(row.original) : null}</div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : null}
+                      </React.Fragment>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </LoadingVeil>
       )}
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>{labels.rows(selectedCount)}</span>

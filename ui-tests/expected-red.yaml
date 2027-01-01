@@ -94,3 +94,252 @@
       signatures:
         - "MB-CARD-CONTRAST: every text on the hover card reaches 4.5:1 in light"
         - "MB-CARD-CONTRAST: every text on the active card reaches 4.5:1 in light"
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Rojo del gate de layout shift. layout-shift-fixes corre sobre las fuentes de CPL bf1682d4: anatomy-workspace decide el panel y el botón con matchMedia, record-header pliega las acciones con ResizeObserver y el CopyButton del catálogo cambia el ancho al copiar. 7 fallan; pasan los 2 guardas de compatibilidad (collapseActions apagado y menú con acciones propias). cls-lib no existe en CPL. Ojo: otros PR agregan entradas a este archivo; quien entre segundo a CPL debe combinarlas."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/blocks/anatomy-workspace.tsx, registry/ui/record-header.tsx, app/catalog/code-block.tsx @bf1682d4; scripts/cls-lib.ts no existe"
+  commands:
+    - name: fixes
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-fixes.test.tsx
+      note: "El repo documenta `pnpm exec vitest`, pero el pnpm de este box falla con 'packages field missing or empty' por pnpm-workspace.yaml; se llamó al binario local."
+      exit: 1
+      failed: 7
+      passed: 2
+      passing_in_red: [LS-CONTAINER collapseActions apagado, LS-CONTAINER menú con acciones propias]
+      log: ui-tests/logs/layout-shift-fixes.expected-red.log
+    - name: lib
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/cls-lib.test.ts
+      exit: 1
+      failed: 1
+      passed: 0
+      note: "Falla al resolver ../scripts/cls-lib.ts (el archivo no existe)."
+      log: ui-tests/logs/cls-lib.expected-red.log
+  log: ui-tests/logs/layout-shift-fixes.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Hallazgo de la pasada de flujos tras interacción (Fase 3 de fix-layout-shift): el botón Copy→Copied de registry/ui/code-block.tsx pasa de 74 a 85 px y se corre 11 px (1440 y 390). Rojo sobre CPL bf1682d4: la pieza solo monta la etiqueta activa."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/code-block.tsx@bf1682d4"
+  commands:
+    - name: code-block-label
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-code-block.test.tsx
+      exit: 1
+      failed: 3
+      passed: 0
+      log: ui-tests/logs/layout-shift-code-block.expected-red.log
+  log: ui-tests/logs/layout-shift-code-block.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Mismo hallazgo en registry/ui/chat-message.tsx: Copy→Copied cambia el botón de 74 a 85 px (medido en 1280). Rojo sobre CPL bf1682d4."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/chat-message.tsx@bf1682d4"
+  commands:
+    - name: chat-message-label
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-chat-message.test.tsx
+      exit: 1
+      failed: 2
+      passed: 0
+      log: ui-tests/logs/layout-shift-chat-message.expected-red.log
+  log: ui-tests/logs/layout-shift-chat-message.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "CLS-BUDGET corre en el commit rojo, antes de ui-tests/cls-budget.json, scripts/measure-cls.ts, el script cls y docs/layout-shift.md."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "ui-tests/cls-budget.json (ausente en bf1682d4)"
+  commands:
+    - name: cls-budget
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/cls-budget.test.ts
+      exit: 1
+      failed: 3
+      passed: 0
+      log: ui-tests/logs/cls-budget.expected-red.log
+  log: ui-tests/logs/cls-budget.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "slope-chart: el ancho arranca en 0 y solo con width > 0 se pintan la fila de columnas (h-7) y el área (plotHeight). CLS 0.5712 (390) y 0.2632 (1440) en CPL."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/slope-chart.tsx@bf1682d4"
+  commands:
+    - name: slope-chart-reserve
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-slope-chart.test.tsx
+      exit: 1
+      failed: 2
+      passed: 1
+      log: ui-tests/logs/layout-shift-slope-chart.expected-red.log
+  log: ui-tests/logs/layout-shift-slope-chart.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "pinned-steps: useMinWidth da false en el servidor y el modo fijado (pista 992→480 px) aparece al hidratar. CLS 0.4773 en 1440 en CPL."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/pinned-steps.tsx@bf1682d4"
+  commands:
+    - name: pinned-steps-css
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-pinned-steps.test.tsx
+      exit: 1
+      failed: 3
+      passed: 0
+      log: ui-tests/logs/layout-shift-pinned-steps.expected-red.log
+  log: ui-tests/logs/layout-shift-pinned-steps.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "adaptive-table: useElementWidth arranca en null (Infinity) y la tabla pasa del layout ancho al plegado al medir; filas de 41 a 57 px. CLS 0.3392 (390) y 0.0529 (1440) en CPL."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/adaptive-table.tsx@bf1682d4"
+  commands:
+    - name: adaptive-table-cq
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-adaptive-table.test.tsx
+      exit: 1
+      failed: 2
+      passed: 0
+      log: ui-tests/logs/layout-shift-adaptive-table.expected-red.log
+  log: ui-tests/logs/layout-shift-adaptive-table.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "command-palette: causa confirmada con JS apagado. cmdk pinta CommandEmpty (68 px) en el HTML del servidor porque cuenta 0 ítems hasta registrarlos en efectos; al hidratar desaparece y la lista sube 68 px. CLS 0.1091 (390) y 0.0308 (1440) en CPL."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/command-palette.tsx@bf1682d4"
+  commands:
+    - name: command-palette-ssr
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-command-palette.test.tsx
+      exit: 1
+      failed: 1
+      passed: 2
+      log: ui-tests/logs/layout-shift-command-palette.expected-red.log
+  log: ui-tests/logs/layout-shift-command-palette.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Medido con probe-labels2.mjs sobre el build previo: page-header Follow→Following 76→94 px (x 18) y Share update→Sharing→Shared 117→82→79 px (x 38) en 1440; contact-section Copy email→Copied 85→62 px; gauge-studio code-drawer Copy→Copied 68→80 px (x 12). Corrección en el commit del fix: la prueba de contact-section usaba la variante channels (sin botón de copiar, rojo por la razón equivocada); ahora usa la variante form por defecto y sigue roja sobre CPL por la celda compartida que falta."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/blocks/page-header.tsx, registry/blocks/contact-section.tsx, registry/blocks/gauge-studio/code-drawer.tsx @bf1682d4"
+  commands:
+    - name: labels-2
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-labels-2.test.tsx
+      exit: 1
+      failed: 4
+      passed: 0
+      log: ui-tests/logs/layout-shift-labels-2.expected-red.log
+  log: ui-tests/logs/layout-shift-labels-2.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Con la pieza ya en container queries, el CLS de /examples/adaptive-table siguió en 0.3392: con JS apagado el contenedor mide 718 px en un visor de 390 porque el demo fija width 720 y su ResizeObserver lo achica al hidratar. Corrección en el commit del fix: la prueba miraba width:720px en toda la página y chocaba con la muestra fija de 720 px; ahora mira solo el marco que se arrastra (sigue roja sobre CPL)."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "app/examples/adaptive-table/demo.tsx@bf1682d4"
+  commands:
+    - name: adaptive-table-demo
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/layout-shift-adaptive-table-demo.test.tsx
+      exit: 1
+      failed: 1
+      passed: 0
+      log: ui-tests/logs/layout-shift-adaptive-table-demo.expected-red.log
+  log: ui-tests/logs/layout-shift-adaptive-table-demo.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Medición antes (medicion/paridad2-antes.json): 72 de 76 medidas fuera de ±2 px; 35 piezas con escena loading cuyo alto difiere del contenido (time-off-core no tiene escena loading y se excluye). Este test compara en jsdom la estructura de la escena loading contra la llena para las 28 piezas que usarán LoadingVeil; las otras 7 (candidate-card, expandable-table, planning-grid, time-off-request, time-off-stats, tool-approval, usage-meter) las cubre scripts/measure-skeletons.ts en navegador."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "registry/ui/*.tsx (28 piezas agent/*) @bf1682d4"
+  commands:
+    - name: skeleton-parity
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/skeleton-parity.test.tsx
+      exit: 1
+      failed: 28
+      passed: 1
+      log: ui-tests/logs/skeleton-parity.expected-red.log
+  log: ui-tests/logs/skeleton-parity.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Prueba en navegador del alto del skeleton contra el contenido (±2 px, 390 y 1440). Corrida sobre el build 95f214e3 (ya con LoadingVeil en 32 piezas): quedan 8 medidas rojas en 4 piezas cuya diferencia viene de la escena o de la pieza y no del skeleton: candidate-card (la escena dibuja un skeleton propio de 140 px), expandable-table (la escena de carga no abre la fila que abre la llena), tool-approval (la pista cambia de largo y la fila de acciones se reacomoda) y usage-meter (el aviso de la escena desaparece al resolverse). Sobre CPL bf1682d4 fallan 72 de 76 medidas (medicion/paridad2-antes.json)."
+  red_on:
+    base: 95f214e3457a344293553b092d37b2b4520fa60d
+    source: "app/examples/candidate-card/scenes.tsx, app/examples/expandable-table/fixtures.ts, registry/ui/tool-approval.tsx, app/examples/usage-meter/scenes.tsx @95f214e3"
+  commands:
+    - name: skeletons-browser
+      run: CLS_PLAYWRIGHT=<carpeta con playwright> node --experimental-strip-types scripts/measure-skeletons.ts --base http://127.0.0.1:3422 --check
+      exit: 1
+      failed: 8
+      passed: 62
+      log: ui-tests/logs/skeletons-browser.expected-red.log
+  log: ui-tests/logs/skeletons-browser.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "judgeParity acepta que la configuración declare que la escena de carga se resuelve sola (usage-meter y candidate-card): con el aviso de la escena fijo el alto ya no cambia entre L0 y L1, y la inferencia por alto compararía contra la escena llena, que es otra."
+  red_on:
+    base: ac1400c606aa51e8f55ab2cb4b28fefbb6c62e71
+    source: "scripts/skeleton-lib.ts@ac1400c"
+  commands:
+    - name: skeleton-lib-resolves
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/skeleton-lib.test.ts
+      exit: 1
+      failed: 1
+      passed: 5
+      log: ui-tests/logs/skeleton-lib.expected-red.log
+  log: ui-tests/logs/skeleton-lib.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Medición sobre el build 4710a12d (medicion/despues-known.jsonl): slope-chart 0 / 0, pinned-steps 0 / 0, adaptive-table 0.0053 / 0.0049, command-palette 0 / 0 (390 / 1440). Las cuatro bajo 0.1: salen de known y quedan con el tope por defecto."
+  red_on:
+    base: 4710a12d0ebcb9344c43900862893fa89a11cba2
+    source: "ui-tests/cls-budget.json@4710a12d"
+  commands:
+    - name: cls-budget-known-vacio
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/cls-budget.test.ts
+      exit: 1
+      failed: 1
+      passed: 3
+      log: ui-tests/logs/cls-budget.expected-red.log
+  log: ui-tests/logs/cls-budget.expected-red.log
+- schema: uis.expected-red/v1
+  spec_id: cls-gate-layout-shift
+  profile: STANDARD
+  green_forbidden: true
+  note: "Compuerta de CLS en CI: Playwright como devDependency con lockfile, workflow .github/workflows/cls.yml con build único y medición en 4 shards (pnpm cls --check --shard i/4) más la paridad de skeletons, sin secretos y con tope de 20 minutos por job."
+  red_on:
+    base: bf1682d4dfb8696ddb01bf84aedda111f47b086c
+    source: "package.json, pnpm-lock.yaml, scripts/measure-cls.ts @e8e5da8"
+  commands:
+    - name: cls-ci
+      run: DEBUG_PRINT_LIMIT=0 ./node_modules/.bin/vitest run --reporter=verbose __tests__/cls-ci.test.ts
+      exit: 1
+      failed: 4
+      passed: 0
+      log: ui-tests/logs/cls-ci.expected-red.log
+  log: ui-tests/logs/cls-ci.expected-red.log
