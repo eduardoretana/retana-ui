@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import { CatalogBrowser } from "@/app/catalog/catalog-browser"
 import { SiteHeader } from "@/app/catalog/site-header"
-import { catalogCategories, getCatalog } from "@/lib/catalog"
+import { catalogCategories, getCatalog, toCatalogCard } from "@/lib/catalog"
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -22,7 +22,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
       <SiteHeader />
       <main>
         <CatalogBrowser
-          items={items}
+          items={items.map(toCatalogCard)}
           categories={catalogCategories(items)}
           initialQuery={params.q ?? ""}
           initialKind={params.type ?? "all"}
