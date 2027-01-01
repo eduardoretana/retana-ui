@@ -44,8 +44,13 @@ export function SyncedTranscript({ words, segments, currentTime = 0, onSeek, see
 
   React.useEffect(() => {
     if (paused || active < 0) return
-    const node = scroller.current?.querySelector<HTMLElement>(`[data-word="${active}"]`)
-    node?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "auto" })
+    const root = scroller.current
+    const node = root?.querySelector<HTMLElement>(`[data-word="${active}"]`)
+    if (!root || !node) return
+    const rootBox = root.getBoundingClientRect()
+    const nodeBox = node.getBoundingClientRect()
+    if (nodeBox.top < rootBox.top) root.scrollTop -= rootBox.top - nodeBox.top
+    else if (nodeBox.bottom > rootBox.bottom) root.scrollTop += nodeBox.bottom - rootBox.bottom
   }, [active, paused])
 
   return (

@@ -116,8 +116,9 @@ describe("catalog home stability", () => {
     container.innerHTML = html
     document.body.appendChild(container)
 
+    let root: ReturnType<typeof hydrateRoot> | undefined
     await act(async () => {
-      hydrateRoot(container, tree)
+      root = hydrateRoot(container, tree)
     })
 
     const hydration = errors.filter(
@@ -129,6 +130,9 @@ describe("catalog home stability", () => {
     )
     expect(hydration).toEqual([])
     spy.mockRestore()
+    await act(async () => {
+      root?.unmount()
+    })
     container.remove()
   })
 
@@ -155,6 +159,12 @@ describe("catalog home stability", () => {
     })
     await waitFor(() => {
       expect(document.querySelector("[data-word]")).toBeTruthy()
+    })
+    await waitFor(() => {
+      expect(document.querySelector("[cmdk-item]")).toBeTruthy()
+    })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
 
     expect(pageScrollY).toBe(0)

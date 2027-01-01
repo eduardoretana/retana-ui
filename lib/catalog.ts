@@ -7,6 +7,7 @@ import {
 
 export type {
   CatalogApiRow,
+  CatalogCard,
   CatalogExample,
   CatalogFile,
   CatalogFilters,
@@ -14,7 +15,7 @@ export type {
   CatalogKind,
 } from "./catalog-core.ts"
 
-export { catalogCategories, catalogKind, filterCatalog, projectRegistry } from "./catalog-core.ts"
+export { catalogCategories, catalogKind, filterCatalog, projectRegistry, toCatalogCard } from "./catalog-core.ts"
 
 export function getCatalog() {
   return projectRegistry((registry.items ?? []) as RegistryRecord[])

@@ -1,12 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState, type ComponentType, type ReactNode } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 
-import { previewMap } from "@/lib/generated/preview-map"
+import { CatalogPreview } from "@/app/catalog/catalog-preview"
 import {
   filterCatalog,
-  type CatalogItem,
+  type CatalogCard,
   type CatalogKind,
 } from "@/lib/catalog"
 import { cn } from "@/lib/utils"
@@ -38,7 +38,7 @@ export function CatalogBrowser({
   initialCategory = "all",
   renderPreview,
 }: {
-  items: CatalogItem[]
+  items: CatalogCard[]
   categories: string[]
   initialQuery?: string
   initialKind?: string
@@ -157,7 +157,7 @@ export function CatalogBrowser({
                   {renderPreview ? (
                     renderPreview(item.name)
                   ) : (
-                    <Preview name={item.name} />
+                    <CatalogPreview name={item.name} />
                   )}
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-4">
@@ -197,16 +197,6 @@ export function CatalogBrowser({
           ))}
         </ul>
       )}
-    </div>
-  )
-}
-
-function Preview({ name }: { name: string }) {
-  const Component = (previewMap as Record<string, ComponentType>)[name]
-  if (!Component) return null
-  return (
-    <div className="h-full">
-      <Component />
     </div>
   )
 }

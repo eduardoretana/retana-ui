@@ -46,6 +46,12 @@ export type CatalogFilters = {
   category: string
 }
 
+/** Fields the catalog grid needs to render, search, and filter a card. */
+export type CatalogCard = Pick<
+  CatalogItem,
+  "name" | "kind" | "title" | "titleEs" | "description" | "descriptionEs" | "categories"
+>
+
 type RegistryMeta = {
   titleEs?: string
   descriptionEs?: string
@@ -82,7 +88,7 @@ export function catalogKind(type: string): CatalogKind {
   return KIND_FROM_TYPE[type] ?? "component"
 }
 
-export function filterCatalog(items: CatalogItem[], filters: CatalogFilters) {
+export function filterCatalog<T extends CatalogCard>(items: T[], filters: CatalogFilters) {
   const query = filters.query.trim().toLowerCase()
   return items.filter((item) => {
     if (filters.kind !== "all" && item.kind !== filters.kind) return false
@@ -105,10 +111,22 @@ export function filterCatalog(items: CatalogItem[], filters: CatalogFilters) {
   })
 }
 
-export function catalogCategories(items: CatalogItem[]) {
+export function catalogCategories(items: readonly Pick<CatalogItem, "categories">[]) {
   return [...new Set(items.flatMap((item) => item.categories))].sort((a, b) =>
     a.localeCompare(b),
   )
+}
+
+export function toCatalogCard(item: CatalogItem): CatalogCard {
+  return {
+    name: item.name,
+    kind: item.kind,
+    title: item.title,
+    titleEs: item.titleEs,
+    description: item.description,
+    descriptionEs: item.descriptionEs,
+    categories: item.categories,
+  }
 }
 
 function asItem(raw: RegistryRecord): CatalogItem {
